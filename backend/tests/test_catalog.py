@@ -26,6 +26,15 @@ def test_category_keys_are_unique() -> None:
         ("GALLETAS DE AVENA", "pastries"),
         ("PATATA MALLA", "fruit_vegetables"),
         ("PATATAS ONDULADAS", "sweets_snacks"),
+        ("CACAHUETE CON SAL", "nuts"),
+        ("COCKTAIL TOSTADO", "nuts"),
+        # El chocolate con frutos secos es un dulce.
+        ("CHOCOLATE ALMENDRAS", "sweets_snacks"),
+        ("CACAHUETE CHOCOLATE", "sweets_snacks"),
+        ("ACEITUNA RELLENA ANCHOA", "preserves"),
+        ("BANDERILLAS", "preserves"),
+        ("ANCHOA EN OLIVA", "fish"),
+        ("TOMATE FRITO", "pantry"),
         ("ARTÍCULO DESCONOCIDO", None),
         # Las palabras deben coincidir enteras, salvo con asterisco.
         ("PANTALLA", None),

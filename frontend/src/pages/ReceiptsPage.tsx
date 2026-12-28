@@ -6,6 +6,7 @@ import { ConfirmButton } from '../components/ConfirmButton'
 import { EmptyState } from '../components/EmptyState'
 import { PageTitle } from '../components/PageTitle'
 import { QueryState } from '../components/QueryState'
+import { API_BASE } from '../demo'
 import { formatDate, formatMoney } from '../format'
 
 export function ReceiptsPage() {
@@ -85,7 +86,7 @@ function YourData() {
       <h2>Tus datos</h2>
       <p>El fichero CSV se abre con Excel y tiene una fila por producto de cada ticket.</p>
       <div className="button-row">
-        <a className="button-secondary" href="/api/export.csv" download>
+        <a className="button-secondary" href={`${API_BASE}/export.csv`} download>
           Exportar a CSV
         </a>
         <ConfirmButton

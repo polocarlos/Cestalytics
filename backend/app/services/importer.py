@@ -76,6 +76,12 @@ class ReceiptImporter:
                 message = "Ha ocurrido un error inesperado al leer este fichero."
                 return ImportResult(file_name, ImportStatus.ERROR, message)
 
+    def import_text(self, file_name: str, text: str) -> ImportResult:
+        """Importa un ticket del que ya se tiene el texto. Lo usa la demo."""
+        file_sha256 = hashlib.sha256(text.encode()).hexdigest()
+        with self._lock, Session(self._engine) as session, session.begin():
+            return _save_receipt(session, file_name, file_sha256, text)
+
     def refresh_products(self) -> None:
         """Recalcula los productos. Se llama una vez por subida, no por fichero."""
         with self._lock, Session(self._engine) as session, session.begin():
@@ -83,35 +89,36 @@ class ReceiptImporter:
 
     def _import(self, file_name: str, content: bytes) -> ImportResult:
         file_sha256 = hashlib.sha256(content).hexdigest()
-        now = datetime.now()
-
         with Session(self._engine) as session, session.begin():
             known_receipt = _find_by_hash(session, file_sha256)
             if known_receipt is not None:
-                return _register_duplicate(known_receipt, file_name, file_sha256, now)
-
+                return _register_duplicate(known_receipt, file_name, file_sha256)
             text = self._pdf_reader.read(content)
-            parser = find_parser(text)
-            if parser is None:
-                message = "No parece un ticket de Mercadona."
-                return ImportResult(file_name, ImportStatus.NOT_RECOGNIZED, message)
+            return _save_receipt(session, file_name, file_sha256, text)
 
-            parsed = parser.parse(text)
-            store = _find_or_create_store(session, parsed.store)
-            known_receipt = _find_by_number(session, store, parsed)
-            if known_receipt is not None:
-                return _register_duplicate(known_receipt, file_name, file_sha256, now)
 
-            _refresh_address(session, store, parsed)
-            raw_names = {line.raw_name for line in parsed.lines}
-            aliases = find_or_create_aliases(session, store.chain, raw_names)
-            receipt = _build_receipt(parsed, parser, store, aliases, now)
-            receipt.files.append(
-                ImportedFile(file_name=file_name, file_sha256=file_sha256, imported_at=now)
-            )
-            session.add(receipt)
-            session.flush()
-            return _describe_import(file_name, receipt, parsed)
+def _save_receipt(session: Session, file_name: str, file_sha256: str, text: str) -> ImportResult:
+    parser = find_parser(text)
+    if parser is None:
+        message = "No parece un ticket de Mercadona."
+        return ImportResult(file_name, ImportStatus.NOT_RECOGNIZED, message)
+
+    parsed = parser.parse(text)
+    store = _find_or_create_store(session, parsed.store)
+    known_receipt = _find_by_number(session, store, parsed)
+    if known_receipt is not None:
+        return _register_duplicate(known_receipt, file_name, file_sha256)
+
+    _refresh_address(session, store, parsed)
+    raw_names = {line.raw_name for line in parsed.lines}
+    aliases = find_or_create_aliases(session, store.chain, raw_names)
+    receipt = _build_receipt(parsed, parser, store, aliases)
+    receipt.files.append(
+        ImportedFile(file_name=file_name, file_sha256=file_sha256, imported_at=receipt.imported_at)
+    )
+    session.add(receipt)
+    session.flush()
+    return _describe_import(file_name, receipt, parsed)
 
 
 def _clean_file_name(original_name: str) -> str:
@@ -134,16 +141,14 @@ def _find_by_number(session: Session, store: Store, parsed: ParsedReceipt) -> Re
     return session.scalars(query).first()
 
 
-def _register_duplicate(
-    receipt: Receipt, file_name: str, file_sha256: str, now: datetime
-) -> ImportResult:
+def _register_duplicate(receipt: Receipt, file_name: str, file_sha256: str) -> ImportResult:
     first_file = receipt.files[0]
     message = f"Ya lo agregaste el {first_file.imported_at:%d/%m/%Y} como «{first_file.file_name}»."
 
     known_files = {(file.file_sha256, file.file_name) for file in receipt.files}
     if (file_sha256, file_name) not in known_files:
         receipt.files.append(
-            ImportedFile(file_name=file_name, file_sha256=file_sha256, imported_at=now)
+            ImportedFile(file_name=file_name, file_sha256=file_sha256, imported_at=datetime.now())
         )
     return ImportResult(file_name, ImportStatus.DUPLICATE, message, receipt.id)
 
@@ -179,7 +184,6 @@ def _build_receipt(
     parser: ReceiptParser,
     store: Store,
     aliases: dict[str, ProductAlias],
-    now: datetime,
 ) -> Receipt:
     review_reason = _find_review_reason(parsed)
     return Receipt(
@@ -194,7 +198,7 @@ def _build_receipt(
         sanitized_text=parsed.sanitized_text,
         parser_name=parser.name,
         parser_version=parser.version,
-        imported_at=now,
+        imported_at=datetime.now(),
         lines=[
             ReceiptLine(
                 position=position,

@@ -45,7 +45,7 @@ def use_nominatim(
     client: TestClient, *responses: list[dict[str, Any]] | Exception
 ) -> FakeNominatim:
     nominatim = FakeNominatim(*responses)
-    client.app.state.geocoder = make_geocoder(nominatim)  # type: ignore[attr-defined]
+    client.app.state.api.state.geocoder = make_geocoder(nominatim)  # type: ignore[attr-defined]
     return nominatim
 
 

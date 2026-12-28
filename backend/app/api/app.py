@@ -1,0 +1,49 @@
+"""API completa sobre una base de datos.
+
+La aplicación crea dos: una para los datos del usuario y otra para la demo. Como
+cada una tiene su propia base de datos, no se pueden mezclar.
+"""
+
+from pathlib import Path
+
+from fastapi import FastAPI
+from sqlalchemy.orm import Session
+
+from app.api import analytics, categories, data, health, imports, products, receipts, stores
+from app.db.database import apply_migrations, create_database_engine
+from app.services.geocoding import Geocoder
+from app.services.importer import ReceiptImporter
+from app.services.pdf_text import PdfTextReader
+from app.services.products import refresh_derived_data, sync_categories
+
+
+def create_api(title: str) -> FastAPI:
+    api = FastAPI(title=title, redoc_url=None)
+    for module in (
+        health,
+        imports,
+        receipts,
+        products,
+        categories,
+        analytics,
+        stores,
+        data,
+    ):
+        api.include_router(module.router)
+    return api
+
+
+def open_database(
+    api: FastAPI, database_path: Path, pdf_reader: PdfTextReader, geocoder: Geocoder
+) -> None:
+    """Prepara la base de datos y los servicios que usan las rutas."""
+    engine = create_database_engine(database_path)
+    apply_migrations(engine)
+    # Una versión nueva puede traer categorías o reglas distintas.
+    with Session(engine) as session, session.begin():
+        sync_categories(session)
+        refresh_derived_data(session)
+
+    api.state.engine = engine
+    api.state.geocoder = geocoder
+    api.state.importer = ReceiptImporter(engine, pdf_reader)

@@ -22,6 +22,16 @@ export default defineConfig({
     channel: process.env.PLAYWRIGHT_CHANNEL,
     trace: 'retain-on-failure',
   },
+  projects: [
+    { name: 'app', testMatch: 'app.spec.ts' },
+    // Genera las capturas del README. Es el único caso que usa Internet, para
+    // el fondo del mapa.
+    {
+      name: 'screenshots',
+      testMatch: 'screenshots.ts',
+      use: { viewport: { width: 1200, height: 860 } },
+    },
+  ],
   webServer: {
     // Sirve la web compilada: ejecuta antes «npm run build».
     command:

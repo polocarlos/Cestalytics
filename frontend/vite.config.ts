@@ -4,7 +4,10 @@ import { defineConfig } from 'vitest/config'
 export default defineConfig({
   plugins: [react()],
   server: {
-    proxy: { '/api': 'http://127.0.0.1:8000' },
+    proxy: {
+      '/api': 'http://127.0.0.1:8000',
+      '/demo-api': 'http://127.0.0.1:8000',
+    },
   },
   // La app se sirve desde el propio ordenador: un solo fichero grande no es un problema.
   build: { chunkSizeWarningLimit: 1000 },

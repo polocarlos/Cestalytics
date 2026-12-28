@@ -18,6 +18,11 @@ class Settings:
     # Servicio que busca las tiendas en el mapa. Se puede usar una instancia propia.
     nominatim_url: str = DEFAULT_NOMINATIM_URL
 
+    @property
+    def demo_database_path(self) -> Path:
+        """La demo usa otro fichero, junto a la base de datos del usuario."""
+        return self.database_path.with_name(f"demo-{self.database_path.name}")
+
 
 def load_settings() -> Settings:
     static_dir = os.environ.get("CESTALYTICS_STATIC_DIR")

@@ -142,3 +142,35 @@ test('sin conexión se puede situar una tienda a mano', async ({ page }) => {
   await page.getByRole('region', { name: 'Mapa de tiendas' }).click({ position: { x: 60, y: 200 } })
   await expect(page.getByRole('button', { name: 'Situar en el centro del mapa' })).toBeHidden()
 })
+
+test('la demo no se mezcla con los datos propios', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('main').getByRole('button', { name: 'Probar con datos de ejemplo' }).click()
+  await expect(page.getByText('Estás viendo tickets inventados.')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Lo que más ha subido' })).toBeVisible()
+  await expectAccessible(page)
+
+  await page.goto('/#/subir')
+  const downloadPromise = page.waitForEvent('download')
+  await page.getByRole('link', { name: 'Ejemplo 1' }).click()
+  const examplePath = await (await downloadPromise).path()
+  await page.getByLabel(/Elige los PDF/).setInputFiles(examplePath)
+  await expect(page.getByText('Se ha importado 1 ticket de 1.')).toBeVisible()
+
+  await page.getByRole('button', { name: 'Salir de la demo' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Sube tus tickets')
+  const ownReceipts = await page.request.get('/api/receipts')
+  expect(await ownReceipts.json()).toEqual([])
+})
+
+test('se puede abrir la demo aunque haya tickets propios', async ({ page }) => {
+  await uploadFiles(page, RECEIPTS)
+  await page
+    .getByRole('contentinfo')
+    .getByRole('button', { name: /datos de ejemplo/ })
+    .click()
+  await expect(page.getByText('Estás viendo tickets inventados.')).toBeVisible()
+
+  await page.getByRole('button', { name: 'Salir de la demo' }).click()
+  await expect(page.getByText('suman 13,77 € en 4 compras')).toBeVisible()
+})

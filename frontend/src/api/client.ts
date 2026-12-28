@@ -1,3 +1,5 @@
+import { API_BASE } from '../demo'
+
 const CONNECTION_ERROR = 'La aplicación no responde. Comprueba que el contenedor sigue en marcha.'
 
 /** Error con un mensaje que se puede mostrar tal cual. */
@@ -26,7 +28,7 @@ export function requestJson<Result>(
 async function send(path: string, options?: RequestInit): Promise<Response> {
   let response: Response
   try {
-    response = await fetch(`/api${path}`, options)
+    response = await fetch(`${API_BASE}${path}`, options)
   } catch {
     throw new ApiError(CONNECTION_ERROR)
   }

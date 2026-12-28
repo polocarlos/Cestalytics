@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { useUploadFiles } from '../api/queries'
 import type { ImportResult, ImportStatus } from '../api/types'
 import { ActionError } from '../components/ActionError'
+import { isDemo } from '../demo'
 import { PageTitle } from '../components/PageTitle'
 
 /** Se envían por partes para poder mostrar el avance. */
@@ -48,11 +49,30 @@ export function UploadPage() {
         Elige los PDF que Mercadona te envía por correo. No se guardan: solo se conservan los datos
         de la compra, sin los de la tarjeta.
       </p>
+      {isDemo && <ExampleFiles />}
       <DropArea isDisabled={isUploading} onFiles={(files) => void uploadFiles(files)} />
       <p role="status">{describeProgress(results, pendingCount)}</p>
       <ActionError error={upload.error} />
       {results.length > 0 && <ResultList results={results} />}
     </>
+  )
+}
+
+function ExampleFiles() {
+  return (
+    <p>
+      Para probar la subida, descarga estos tickets inventados:{' '}
+      {[1, 2, 3].map((number) => (
+        <a
+          key={number}
+          className="example-file"
+          href={`/ejemplos/ticket-de-ejemplo-${number}.pdf`}
+          download
+        >
+          Ejemplo {number}
+        </a>
+      ))}
+    </p>
   )
 }
 

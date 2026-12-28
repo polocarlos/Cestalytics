@@ -47,10 +47,10 @@ backend/
     parsers/      uno por supermercado; en la v1, Mercadona
     services/     importación, IVA, categorías, geocodificación, análisis
     db/           modelos y migraciones
+    demo/         generador de tickets inventados
     ai/           solo la interfaz, en su fase
   tests/
 frontend/src/     pantallas, componentes, cliente de la API
-demo/             generador de datos y PDF ficticios
 contrato/  docs/
 ```
 
@@ -69,6 +69,8 @@ contrato/  docs/
 | `GET /api/stores`, `PATCH /api/stores/{id}` | Tiendas y corrección de posición |
 | `POST /api/stores/{id}/geocode` | Busca coordenadas |
 | `GET /api/export.csv`, `DELETE /api/data` | Exportación y borrado total |
+
+La demo responde a las mismas rutas en `/demo-api`, sobre otra base de datos. Añade `POST /demo-api/reload`, que la crea desde cero.
 
 La importación es síncrona: extraer el texto de 209 tickets llevó menos de 2 segundos con 6 procesos. No hace falta una cola de tareas.
 

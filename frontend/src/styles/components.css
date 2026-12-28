@@ -61,6 +61,30 @@
   }
 }
 
+.demo-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-ink);
+  color: var(--color-white);
+}
+
+.demo-banner p {
+  margin: 0;
+}
+
+.demo-banner .link-button {
+  color: inherit;
+}
+
+.example-file {
+  margin-right: var(--space-3);
+  white-space: nowrap;
+}
+
 /* Botones */
 .button,
 .button-secondary,
@@ -203,10 +227,6 @@
 
 .empty-state {
   padding: 8vh 0;
-}
-
-.empty-state .button {
-  margin-top: var(--space-3);
 }
 
 /* Formularios */

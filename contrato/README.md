@@ -1,6 +1,6 @@
 # Contrato de Cestalytics
 
-**Estado: aprobado el 28 de diciembre de 2026.** Fases 1 a 4 terminadas.
+**Estado: aprobado el 28 de diciembre de 2026.** Fases 1 a 5 terminadas: la primera versión está completa.
 
 Cestalytics es una aplicación local que lee los tickets en PDF de Mercadona y muestra en qué se va el dinero y cómo cambian los precios.
 
@@ -34,3 +34,7 @@ Cestalytics es una aplicación local que lee los tickets en PDF de Mercadona y m
 ## Cambios al contrato
 
 Una vez aprobado, todo cambio de alcance se anota aquí con fecha y motivo.
+
+| Fecha | Cambio | Motivo |
+|---|---|---|
+| 28 de diciembre de 2026 | Categorías nuevas: «Frutos secos» y «Conservas y encurtidos» | «Dulces y aperitivos» mezclaba productos muy distintos |

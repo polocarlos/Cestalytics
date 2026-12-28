@@ -1,35 +1,65 @@
 # Cestalytics
 
-Aplicación local para analizar tickets de Mercadona en PDF: en qué se va el dinero y cómo cambian los precios. Tus datos se quedan en tu ordenador.
+Aplicación local que lee tus tickets de Mercadona en PDF y te enseña en qué se va el dinero y cómo cambian los precios. Tus datos se quedan en tu ordenador.
 
-> **En desarrollo.** Ya se pueden subir tickets y ver los análisis. Falta la demo con datos inventados. El plan y las decisiones están en [contrato/](contrato/README.md).
+![Resumen: gasto por mes y productos que más suben y bajan de precio](docs/capturas/resumen.png)
 
-## Qué hace
+## Pruébala
 
-- **Resumen:** gasto por mes y productos que más suben y bajan de precio.
-- **Productos:** evolución del precio de cada uno. En las bandejas de peso variable estima el importe habitual.
-- **Cesta:** gasto por categoría, porcentaje de primera necesidad e IVA pagado.
-- **Mapa:** compras por tienda, sobre OpenStreetMap.
-- **Tickets:** detalle de cada compra. Los repetidos no cuentan dos veces.
-
-Los PDF no se guardan, y los datos de la tarjeta se descartan al leerlos. Puedes corregir las categorías, exportarlo todo a CSV o borrarlo cuando quieras.
-
-La app solo usa Internet en la pantalla Mapa: descarga el fondo de OpenStreetMap y, si pulsas «Buscar tiendas», envía la dirección de las tiendas a su buscador, Nominatim. Cada tienda se busca una sola vez.
-
-## Arrancar
-
-Solo necesitas [Docker](https://docs.docker.com/get-started/get-docker/).
+Solo necesitas [Docker](https://docs.docker.com/get-started/get-docker/). Desde la carpeta del proyecto:
 
 ```bash
 docker compose up --build
 ```
 
-Abre <http://localhost:8080>. Para pararla, pulsa `Ctrl+C`. Los datos se conservan en un volumen de Docker entre una sesión y otra.
+Abre <http://localhost:8080> y pulsa **Probar con datos de ejemplo**. No hace falta tener tickets: la demo usa compras inventadas y una base de datos aparte.
 
-## Desarrollo
+Para usarla con los tuyos, pulsa **Subir tickets** y elige los PDF que Mercadona envía por correo cuando activas el ticket digital. Puedes subirlos todos a la vez.
 
-Para trabajar en el código con recarga automática, consulta [docs/desarrollo.md](docs/desarrollo.md).
+Para pararla, pulsa `Ctrl+C`. Tus datos se conservan entre una sesión y otra, salvo que ejecutes `docker compose down -v`, que los borra.
+
+## Qué hace
+
+- **Resumen:** gasto por mes y productos que más suben y bajan de precio.
+- **Productos:** evolución del precio de cada uno.
+- **Cesta:** gasto por categoría, porcentaje de primera necesidad e IVA pagado.
+- **Mapa:** compras por tienda, sobre OpenStreetMap.
+- **Tickets:** detalle de cada compra. Los repetidos no cuentan dos veces.
+
+También puedes corregir categorías, unir nombres del mismo producto, exportarlo todo a CSV o borrarlo.
+
+| Producto | Cesta | Mapa |
+|---|---|---|
+| ![Evolución del importe de una bandeja de carne](docs/capturas/producto.png) | ![Primera necesidad y gasto por categoría](docs/capturas/cesta.png) | ![Mapa con un círculo por tienda](docs/capturas/mapa.png) |
+
+## Detalles interesantes
+
+**IVA de cada producto.** El ticket no lo indica: solo dice cuánto suma cada tipo. Cestalytics busca los repartos de productos que cuadran al céntimo. Si un producto tiene el mismo tipo en todos, queda demostrado. El resto se deduce de tickets cercanos o se deja sin determinar. El código está en [vat.py](backend/app/services/vat.py).
+
+**Bandejas de peso variable.** Una bandeja de carne cuesta distinto en cada compra porque pesa distinto, y el ticket no dice cuánto. Se estima su importe habitual con la t de Student, y solo se avisa de una subida si es estadísticamente clara. El código está en [tray_prices.py](backend/app/services/tray_prices.py).
+
+**Nada se da por bueno sin comprobar.** Si los productos o el IVA de un ticket no suman el total, queda pendiente de revisión y no cuenta en los análisis.
+
+## Privacidad
+
+- Los PDF no se guardan. Los datos de la tarjeta se descartan al leerlos.
+- La aplicación solo es accesible desde tu ordenador.
+- Solo usa Internet en la pantalla Mapa. Descarga el fondo de OpenStreetMap y, si pulsas «Buscar tiendas», envía la dirección de las tiendas a su buscador, Nominatim.
+
+## Limitaciones
+
+- Solo lee tickets digitales de Mercadona, no escaneados ni fotografiados.
+- El ticket no indica el tamaño de los envases, así que un cambio de formato puede parecer un cambio de precio.
+- El gasto mostrado es el de los tickets que subas.
+
+## Tecnología
+
+Python, FastAPI, SQLAlchemy y SQLite en la API; React, TypeScript, Recharts y Leaflet en la web. Todo se ejecuta en un único contenedor.
+
+- [Guía de desarrollo](docs/desarrollo.md)
+- [Cómo añadir un supermercado](docs/nuevo-supermercado.md)
+- [Contrato del proyecto](contrato/README.md): alcance, decisiones y plan
 
 ## Licencia
 
-[MIT](LICENSE). Proyecto independiente, sin relación con Mercadona.
+[MIT](LICENSE). Proyecto independiente, sin relación con Mercadona. Mapas © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright).

@@ -66,9 +66,9 @@ Con 5 + 5 compras detecta bastante menos: una subida del 10 % se ve el 66 % y el
 
 ## Categorías
 
-Fruta y verdura; carne; pescado; charcutería y quesos; leche, yogures y huevos; pan y bollería; despensa; platos preparados; congelados; dulces y aperitivos; bebidas; higiene y cuidado personal; limpieza y hogar; otros. Las básicas de D2 que no coincidan con una categoría entera, como pan frente a bollería o agua frente a refrescos, serán subcategorías.
+Fruta y verdura; carne; pescado; charcutería y quesos; leche, yogures y huevos; pan y bollería; despensa; platos preparados; congelados; dulces y aperitivos; frutos secos; conservas y encurtidos; bebidas; higiene y cuidado personal; limpieza y hogar; otros. Las básicas de D2 que no coincidan con una categoría entera, como pan frente a bollería o agua frente a refrescos, serán subcategorías.
 
-Son 14 grupos, divididos en 21 categorías. Se asignan con reglas de palabras clave en `backend/app/categorization/catalog.toml`, con prioridad de la más específica a la más general. La corrección manual siempre gana. Lo no reconocido va a «Sin clasificar», visible y ordenado por gasto para corregir primero lo que más pesa.
+Son 16 grupos, divididos en 23 categorías. Se asignan con reglas de palabras clave en `backend/app/categorization/catalog.toml`, con prioridad de la más específica a la más general. La corrección manual siempre gana. Lo no reconocido va a «Sin clasificar», visible y ordenado por gasto para corregir primero lo que más pesa.
 
 Las reglas del repositorio usan palabras genéricas y no una copia de la lista de la compra del autor.
 

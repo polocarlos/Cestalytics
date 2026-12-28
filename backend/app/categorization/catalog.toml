@@ -181,14 +181,39 @@ key = "sweets_snacks"
 name = "Dulces y aperitivos"
 group = "Dulces y aperitivos"
 essential = false
+# Va antes que los frutos secos para que el chocolate con almendras sea un dulce.
 keywords = [
-    "chocolate", "chocolate cookies", "choco", "choc", "choc cacao", "cho leche", "porciones cacao",
-    "negro almendra*", "negro crujiente", "crema avellana", "nutticream", "turron*", "bombon*",
-    "polvoron*", "mazapan*", "chicle*", "caramelo*", "golosina*", "gominola*", "cintas fresa",
-    "tubos fresa", "cacahuete*", "almendra*", "nuez", "nueces", "pistacho*", "avellana*",
-    "anacardo*", "pipa", "pipas", "pi calabaza", "cocktail", "palomit*", "palomit* mantequilla", "nachos", "patatas",
-    "pat", "p tubo", "tortita*", "barrita*", "barrita cereal*", "barrita muesli", "aceituna*",
-    "aceituna r", "ac", "banderillas", "mini saladas", "tostado", "snack", "datil*",
+    "chocolate", "chocolate cookies", "choco", "choc", "choc cacao", "cho leche",
+    "porciones cacao", "cacahuete chocolate", "almendra chocolate", "negro almendra*",
+    "72 almendra*", "negro crujiente", "crema avellana", "crema cacahuete", "nutticream",
+    "turron*", "bombon*", "polvoron*", "mazapan*", "chicle*", "caramelo*", "golosina*",
+    "gominola*", "cintas fresa", "tubos fresa", "palomit*", "palomit* mantequilla", "nachos",
+    "patatas", "pat", "p tubo", "tortita*", "barrita*", "barrita cereal*", "barrita muesli",
+    "mini saladas", "snack", "datil*",
+]
+
+[[categories]]
+key = "nuts"
+name = "Frutos secos"
+group = "Frutos secos"
+essential = false
+# «Cocktail» es la mezcla de frutos secos. Se incluyen las pipas y semillas.
+keywords = [
+    "cacahuete*", "almendra*", "nuez", "nueces", "pistacho*", "avellana*", "anacardo*",
+    "macadamia", "pinon*", "pipa", "pipas", "pi calabaza", "cocktail", "frutos secos", "tostado",
+]
+
+[[categories]]
+key = "preserves"
+name = "Conservas y encurtidos"
+group = "Conservas y encurtidos"
+essential = false
+# Solo vegetales: el pescado en lata está en «Pescado y marisco».
+keywords = [
+    "aceituna*", "aceituna r", "aceituna* anchoa", "ac", "banderillas", "encurtido*",
+    "pepinillo*", "guindilla*", "jalapeno*", "cebollitas", "alcaparra*", "altramuz*",
+    "pimiento piquillo", "maiz", "melocoton alm*", "pina almibar", "tomate natural",
+    "tomate triturado", "tomate concentrado",
 ]
 
 [[categories]]
@@ -218,18 +243,16 @@ keywords = ["leche", "huevo*", "clara*"]
 
 [[categories]]
 key = "pantry"
-name = "Salsas, conservas y especias"
+name = "Salsas, especias y condimentos"
 group = "Despensa"
 essential = false
 keywords = [
-    "salsa*", "salsa yogur*", "ketchup", "mayonesa", "mostaza", "allioli", "crema vinagre", "crema tex",
-    "vinagre", "vinagre vino", "sal", "pimienta", "pimieta", "pimenton", "oregano", "comino*",
-    "curry", "albahaca", "cayena", "sazonador", "sazonador pasta", "ajo perejil", "aroma", "harina", "levadura",
-    "azucar", "sacarina", "edulcorante", "miel", "sirope", "sirope avellana",
-    "caramelo liquido", "mermelada", "leche conden*", "leche evaporada", "tomate frito",
-    "tomate concentrado", "tomate natural", "tom receta", "maiz", "pimiento piquillo",
-    "melocoton alm*", "cebolla crujiente", "cebolla caramelizada", "cebollitas", "guindilla*",
-    "jalapeno*", "pepinillo*", "coco rallado",
+    "salsa*", "salsa yogur*", "ketchup", "mayonesa", "mostaza", "allioli", "crema vinagre",
+    "crema tex", "vinagre", "vinagre vino", "sal", "pimienta", "pimieta", "pimenton", "oregano",
+    "comino*", "curry", "albahaca", "cayena", "sazonador", "sazonador pasta", "ajo perejil",
+    "aroma", "harina", "levadura", "azucar", "sacarina", "edulcorante", "miel", "sirope",
+    "sirope avellana", "caramelo liquido", "mermelada", "leche conden*", "leche evaporada",
+    "tomate frito", "tom receta", "cebolla crujiente", "cebolla caramelizada", "coco rallado",
 ]
 
 [[categories]]

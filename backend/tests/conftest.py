@@ -21,6 +21,6 @@ def client(tmp_path: Path) -> Iterator[TestClient]:
 def engine(client: TestClient) -> Engine:
     """La base de datos que usa el cliente de pruebas."""
     app = client.app
-    result = app.state.engine  # type: ignore[attr-defined]
+    result = app.state.api.state.engine  # type: ignore[attr-defined]
     assert isinstance(result, Engine)
     return result

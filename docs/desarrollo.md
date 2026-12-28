@@ -42,6 +42,7 @@ Son las mismas que ejecuta la integración continua.
 - `backend/app/services/`: lectura de PDF, importación, productos, IVA y estadística de bandejas.
 - `backend/app/categorization/`: categorías y palabras que las identifican, en `catalog.toml`.
 - `backend/app/db/`: tablas y migraciones.
+- `backend/app/demo/`: tickets inventados de la demo.
 - `backend/tests/`: tests con tickets inventados.
 - `frontend/src/pages/`: una pantalla por fichero.
 - `frontend/src/components/`: piezas que comparten las pantallas.
@@ -65,6 +66,13 @@ Un test comprueba que las migraciones y los modelos coinciden.
 
 Si existe `tickets/mercadona/`, `uv run pytest` importa también esos PDF en una base de datos temporal. La prueba solo compara recuentos y nunca muestra contenido. Sin esa carpeta, se omite.
 
+## Demo, PDF de ejemplo y capturas
+
+La demo se genera al pulsar «Probar con datos de ejemplo», a partir de los productos de `backend/app/demo/products.py`. Si cambias el generador, actualiza también:
+
+- Los PDF descargables: `uv run python -m scripts.make_example_pdfs`, desde `backend/`.
+- Las capturas del README: `npm run build` y `npm run screenshots`, desde `frontend/`.
+
 ## Datos personales
 
-`tickets/`, las bases de datos, `.env` y `config/secrets/` están excluidos de Git. No uses tickets reales en tests ni en capturas.
+`tickets/`, las bases de datos, `.env` y `config/secrets/` están excluidos de Git. No uses tickets reales en tests ni en capturas: para eso está la demo.

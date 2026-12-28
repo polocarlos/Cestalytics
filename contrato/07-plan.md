@@ -11,7 +11,7 @@ Cada fase termina con algo que se puede comprobar, y requiere aprobación para p
 
 **Aceptación**
 - [x] `docker compose up` muestra una página y la API responde en `localhost`.
-- [ ] La integración continua pasa.
+- [ ] La integración continua pasa en GitHub.
 - [x] `git check-ignore` confirma que tickets, bases de datos, `.env` y `config/secrets/` están excluidos.
 - [x] Se ha comprobado en GitHub que el repositorio es privado.
 
@@ -60,10 +60,10 @@ El botón «Probar con datos de ejemplo» de la pantalla vacía se añade en la 
 Datos ficticios, PDF de ejemplo, README con capturas, guía para añadir supermercados y revisión final.
 
 **Aceptación**
-- [ ] En un equipo limpio con Docker, siguiendo solo el README, se llega a la demo.
-- [ ] Todas las capturas proceden de la demo.
-- [ ] Se ha revisado **todo el historial** de Git, no solo la última versión, en busca de datos personales y claves.
-- [ ] El README indica la licencia MIT y que no hay relación con Mercadona.
+- [x] En un equipo limpio con Docker, siguiendo solo el README, se llega a la demo.
+- [x] Todas las capturas proceden de la demo.
+- [x] Se ha revisado **todo el historial** de Git, no solo la última versión, en busca de datos personales y claves.
+- [x] El README indica la licencia MIT y que no hay relación con Mercadona.
 - [ ] El autor da el visto bueno antes de hacer público el repositorio.
 
 Aquí termina la v1.

@@ -45,20 +45,20 @@ def real_client(tmp_path_factory: pytest.TempPathFactory) -> Iterator[TestClient
     database_path = tmp_path_factory.mktemp("real") / "test.db"
     app = create_app(Settings(database_path=database_path, static_dir=None))
     with TestClient(app, base_url="http://localhost") as client:
-        assert import_all(app.state.importer, "") == {"imported": len(PDF_FILES)}
-        app.state.importer.refresh_products()
+        assert import_all(app.state.api.state.importer, "") == {"imported": len(PDF_FILES)}
+        app.state.api.state.importer.refresh_products()
         yield client
 
 
 @pytest.fixture(scope="module")
 def real_engine(real_client: TestClient) -> Engine:
-    engine = real_client.app.state.engine  # type: ignore[attr-defined]
+    engine = real_client.app.state.api.state.engine  # type: ignore[attr-defined]
     assert isinstance(engine, Engine)
     return engine
 
 
 def test_renamed_files_are_duplicates(real_client: TestClient) -> None:
-    importer = real_client.app.state.importer  # type: ignore[attr-defined]
+    importer = real_client.app.state.api.state.importer  # type: ignore[attr-defined]
 
     assert import_all(importer, "renombrado ") == {"duplicate": len(PDF_FILES)}
     assert len(real_client.get("/api/receipts").json()) == len(PDF_FILES)

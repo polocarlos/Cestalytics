@@ -1,4 +1,6 @@
 import { useEffect, useRef } from 'react'
+import { isDemo } from '../demo'
+import { DemoBanner, EnterDemoButton } from './DemoControls'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
 
 const SECTIONS = [
@@ -26,6 +28,7 @@ export function Layout() {
 
   return (
     <>
+      <DemoBanner />
       <header className="site-header">
         <Link to="/" className="brand">
           Cestalytics
@@ -45,7 +48,10 @@ export function Layout() {
         <Outlet />
       </main>
       <footer className="site-footer">
-        Tus datos se quedan en este ordenador. Proyecto independiente, sin relación con Mercadona.
+        <p>
+          Tus datos se quedan en este ordenador. Proyecto independiente, sin relación con Mercadona.
+        </p>
+        {!isDemo && <EnterDemoButton className="link-button" />}
       </footer>
     </>
   )

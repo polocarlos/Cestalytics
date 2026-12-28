@@ -34,7 +34,7 @@ addopts = "-n 4 --dist loadfile"
 
 [tool.mypy]
 strict = true
-files = ["app", "tests"]
+files = ["app", "scripts", "tests"]
 
 [tool.ruff]
 line-length = 100

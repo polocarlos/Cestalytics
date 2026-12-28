@@ -10,6 +10,7 @@ import {
 } from 'recharts'
 import type { PricePoint, TypicalPrice, Unit } from '../api/types'
 import { formatDate, formatMoney, formatUnit, parseLocalDate } from '../format'
+import { getPriceTicks } from '../priceAxis'
 import { ChartFrame } from './ChartFrame'
 import { ChartTooltip } from './ChartTooltip'
 
@@ -34,6 +35,12 @@ export function PriceHistoryChart({
     euros: point.price_cents / 100,
     point,
   }))
+
+  const shownPrices = points.map((point) => point.price_cents)
+  if (typicalPrice) {
+    shownPrices.push(typicalPrice.low_cents, typicalPrice.high_cents)
+  }
+  const ticks = getPriceTicks(shownPrices)
 
   return (
     <ChartFrame
@@ -66,7 +73,8 @@ export function PriceHistoryChart({
           />
           <YAxis
             width={64}
-            domain={getPriceRange(points, typicalPrice)}
+            ticks={ticks}
+            domain={[ticks[0] ?? 0, ticks.at(-1) ?? 0]}
             tickFormatter={(euros: number) => formatMoney(euros * 100)}
             tickLine={false}
             axisLine={false}
@@ -104,19 +112,4 @@ export function PriceHistoryChart({
       </ResponsiveContainer>
     </ChartFrame>
   )
-}
-
-/** Deja aire por encima y por debajo, también si el precio no ha cambiado nunca. */
-function getPriceRange(points: PricePoint[], typicalPrice: TypicalPrice | null): [number, number] {
-  const prices = points.map((point) => point.price_cents)
-  if (typicalPrice) {
-    prices.push(typicalPrice.low_cents, typicalPrice.high_cents)
-  }
-  const lowest = Math.min(...prices)
-  const highest = Math.max(...prices)
-  const margin = Math.max(20, (highest - lowest) * 0.15)
-  // Se redondea a decenas de céntimo para que el eje muestre cifras limpias.
-  const start = Math.max(0, Math.floor((lowest - margin) / 10) * 10)
-  const end = Math.ceil((highest + margin) / 10) * 10
-  return [start / 100, end / 100]
 }

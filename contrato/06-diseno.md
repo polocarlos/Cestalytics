@@ -70,7 +70,7 @@ En una bandeja de peso variable, la etiqueta dice «Unos 5,10 € por bandeja, n
 | Importe de una bandeja variable | Puntos sin unir, con la banda del importe habitual |
 | Gasto mensual | Barras en un solo azul |
 | Gasto por categoría | Barras horizontales ordenadas |
-| Evolución por categoría | Pequeños gráficos repetidos con la misma escala, no una pila de 14 colores |
+| Evolución por categoría | Pequeños gráficos repetidos con la misma escala, no una pila de 16 colores |
 | Compras por tienda | Círculos en el mapa, con área proporcional a las compras, y lista equivalente debajo |
 
 No hay dobles ejes. Los meses sin tickets aparecen vacíos, con la nota «sin tickets», porque no equivalen a gasto cero. Cada gráfico tiene detalle al pasar el cursor y vista de tabla.
