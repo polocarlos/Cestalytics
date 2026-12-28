@@ -76,10 +76,10 @@ La importación es síncrona: extraer el texto de 209 tickets llevó menos de 2 
 
 ## Mapa y geocodificación
 
-1. Se geocodifica solo cuando el usuario lo pide, con aviso de que la dirección de la tienda se envía a Nominatim.
+1. Se geocodifica solo cuando el usuario lo pide, con aviso de que la dirección de la tienda y el nombre del supermercado se envían a Nominatim.
 2. El resultado se guarda en la tienda y no se repite.
 3. Se respeta el máximo de una petición por segundo, con identificación genérica de la app y sin datos del usuario.
-4. Si solo se encuentra la calle, o el código postal no coincide, la posición se marca como aproximada.
+4. Se hacen varios intentos, de más a menos preciso: la dirección completa, el nombre de la calle con el número y el código postal, el único supermercado de la cadena en ese código postal y, por último, el centro del código postal. Todo resultado debe estar en la misma zona, y se marca como aproximado si no es la dirección exacta.
 5. Si no hay resultado, el usuario coloca el marcador.
 6. Se muestra la atribución a OpenStreetMap.
 7. El repositorio **no incluye** un catálogo con las tiendas reales del autor.

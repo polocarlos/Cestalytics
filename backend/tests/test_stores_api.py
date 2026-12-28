@@ -6,7 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.services import geocoding
-from app.services.geocoding import Geocoder, GeocodingError
+from app.services.geocoding import Geocoder, GeocodingError, Location
 from tests.sample_receipts import CLASSIC_RECEIPT, REDUCED_VAT_RECEIPT, REFUND_RECEIPT, make_pdf
 
 
@@ -25,11 +25,20 @@ class FakeNominatim:
         return response
 
 
-def make_result(postal_code: str = "46999", house_number: str | None = "12") -> dict[str, Any]:
+def make_result(
+    postal_code: str = "46999",
+    house_number: str | None = "12",
+    category: str = "place",
+    lat: str = "39.5",
+) -> dict[str, Any]:
     address = {"postcode": postal_code}
     if house_number is not None:
         address["house_number"] = house_number
-    return {"lat": "39.5", "lon": "-0.4", "address": address}
+    return {"lat": lat, "lon": "-0.4", "category": category, "address": address}
+
+
+def find(nominatim: FakeNominatim, address: str = "C/ INVENTADA, 12") -> Location | None:
+    return make_geocoder(nominatim).find(address, "46999", "VILLAEJEMPLO", "mercadona")
 
 
 @pytest.fixture(autouse=True)
@@ -56,7 +65,7 @@ def upload(client: TestClient, *texts: str) -> None:
 
 def test_exact_address_needs_one_request() -> None:
     nominatim = FakeNominatim([make_result()])
-    location = make_geocoder(nominatim).find("C/ INVENTADA, 12", "46999", "VILLAEJEMPLO")
+    location = find(nominatim)
 
     assert location is not None
     assert location.is_exact
@@ -65,36 +74,78 @@ def test_exact_address_needs_one_request() -> None:
 
 
 @pytest.mark.parametrize(
-    "address", ["C/ INVENTADA, 12", "AVDA. INVENTADA, 12", "P.º INVENTADA, 12", "CR INVENTADA, 12"]
+    "address",
+    [
+        "C/ INVENTADA, 12",
+        "AVDA. INVENTADA, 12",
+        "P.º INVENTADA, 12",
+        "CR INVENTADA, 12",
+        "C/ INVENTADA (POL.IND. FICTICIO), 12",
+        "INVENTADA, 12",
+    ],
 )
-def test_second_search_leaves_out_the_street_type(address: str) -> None:
-    nominatim = FakeNominatim([], [make_result()])
-    location = make_geocoder(nominatim).find(address, "46999", "VILLAEJEMPLO")
+def test_next_searches_use_only_the_name_and_number(address: str) -> None:
+    nominatim = FakeNominatim([], [], [make_result()])
+    location = find(nominatim, address)
 
     assert location is not None
     assert location.is_exact
     assert nominatim.queries[1]["q"] == ["INVENTADA, 12, 46999 VILLAEJEMPLO"]
+    assert nominatim.queries[2]["q"] == ["INVENTADA, 12, 46999"]
 
 
 def test_street_without_number_is_approximate() -> None:
-    nominatim = FakeNominatim([make_result(house_number=None)], [])
-    location = make_geocoder(nominatim).find("C/ INVENTADA, 12", "46999", "VILLAEJEMPLO")
+    # La calle aparece en un código postal vecino.
+    location = find(FakeNominatim([], [], [make_result("46998", house_number=None)]))
 
     assert location is not None
     assert not location.is_exact
 
 
-def test_match_in_another_postal_code_is_discarded() -> None:
-    nominatim = FakeNominatim([], [make_result(postal_code="28001")])
+def test_exact_result_is_preferred_to_an_earlier_approximate_one() -> None:
+    street = make_result(house_number=None, lat="1")
+    location = find(FakeNominatim([street], [make_result(lat="2")]))
 
-    assert make_geocoder(nominatim).find("C/ INVENTADA, 12", "46999", "VILLAEJEMPLO") is None
+    assert location is not None
+    assert location.is_exact
+    assert location.lat == 2
+
+
+def test_street_with_the_same_name_in_another_city_is_discarded() -> None:
+    elsewhere = [make_result(postal_code="29660")]
+
+    assert find(FakeNominatim(elsewhere, elsewhere, elsewhere, [], [])) is None
+
+
+def test_only_supermarket_in_the_postal_code_is_approximate() -> None:
+    shops = [
+        make_result("46999", category="shop", lat="1"),
+        make_result("46998", category="shop", lat="2"),
+        make_result("46999", category="amenity", lat="3"),
+    ]
+    nominatim = FakeNominatim([], [], [], shops)
+    location = find(nominatim)
+
+    assert location is not None
+    assert (location.lat, location.is_exact) == (1, False)
+    assert nominatim.queries[3]["q"] == ["mercadona, VILLAEJEMPLO"]
+
+
+def test_several_supermarkets_fall_back_to_the_postal_code() -> None:
+    shops = [make_result(category="shop", lat="1"), make_result(category="shop", lat="2")]
+    nominatim = FakeNominatim([], [], [], shops, [make_result(house_number=None, lat="3")])
+    location = find(nominatim)
+
+    assert location is not None
+    assert (location.lat, location.is_exact) == (3, False)
+    assert nominatim.queries[4]["postalcode"] == ["46999"]
 
 
 def test_requests_are_spaced_out(monkeypatch: pytest.MonkeyPatch) -> None:
     waits: list[float] = []
     monkeypatch.setattr(geocoding, "SECONDS_BETWEEN_REQUESTS", 60)
     monkeypatch.setattr("app.services.geocoding.time.sleep", waits.append)
-    make_geocoder(FakeNominatim([], [])).find("C/ INVENTADA, 12", "46999", "VILLAEJEMPLO")
+    find(FakeNominatim([], [make_result()]))
 
     assert waits[0] == 0
     assert 59 < waits[1] <= 60
@@ -104,7 +155,7 @@ def test_connection_problems_are_explained() -> None:
     nominatim = FakeNominatim(URLError("sin red"))
 
     with pytest.raises(GeocodingError, match="no responde"):
-        make_geocoder(nominatim).find("C/ INVENTADA, 12", "46999", "VILLAEJEMPLO")
+        find(nominatim)
 
 
 def test_stores_count_purchases_and_subtract_refunds(client: TestClient) -> None:
@@ -132,14 +183,14 @@ def test_located_store_is_not_searched_again(client: TestClient) -> None:
 
 def test_store_can_be_placed_by_hand(client: TestClient) -> None:
     upload(client, CLASSIC_RECEIPT)
-    nominatim = use_nominatim(client, [], [])
+    nominatim = use_nominatim(client, [], [], [], [], [])
     assert client.post("/api/stores/1/geocode").status_code == 404
 
     placed = client.patch("/api/stores/1", json={"lat": 39.1, "lon": -0.2}).json()
     assert (placed["lat"], placed["lon"], placed["location_source"]) == (39.1, -0.2, "manual")
 
     client.post("/api/stores/1/geocode")
-    assert len(nominatim.queries) == 2
+    assert len(nominatim.queries) == 5
 
 
 def test_failures_do_not_change_the_store(client: TestClient) -> None:

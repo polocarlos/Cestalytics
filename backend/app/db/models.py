@@ -17,7 +17,7 @@ class ReceiptStatus(StrEnum):
 
 class LocationSource(StrEnum):
     NOMINATIM = "nominatim"
-    # Nominatim solo encontró la calle o una dirección cercana.
+    # Nominatim solo encontró la calle, el supermercado o la zona.
     APPROXIMATE = "approximate"
     MANUAL = "manual"
 

@@ -37,4 +37,5 @@ Una vez aprobado, todo cambio de alcance se anota aquí con fecha y motivo.
 
 | Fecha | Cambio | Motivo |
 |---|---|---|
+| 28 de diciembre de 2026 | La búsqueda de tiendas hace más intentos y admite posiciones aproximadas | Algunas direcciones del ticket no coinciden con las de OpenStreetMap |
 | 28 de diciembre de 2026 | Categorías nuevas: «Frutos secos» y «Conservas y encurtidos» | «Dulces y aperitivos» mezclaba productos muy distintos |

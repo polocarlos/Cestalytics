@@ -44,7 +44,7 @@ También puedes corregir categorías, unir nombres del mismo producto, exportarl
 
 - Los PDF no se guardan. Los datos de la tarjeta se descartan al leerlos.
 - La aplicación solo es accesible desde tu ordenador.
-- Solo usa Internet en la pantalla Mapa. Descarga el fondo de OpenStreetMap y, si pulsas «Buscar tiendas», envía la dirección de las tiendas a su buscador, Nominatim.
+- Solo usa Internet en la pantalla Mapa. Descarga el fondo de OpenStreetMap y, si pulsas «Buscar tiendas», envía la dirección de las tiendas y el nombre del supermercado a su buscador, Nominatim.
 
 ## Limitaciones
 

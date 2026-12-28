@@ -61,7 +61,7 @@ def geocode_store(
     store = _get_or_404(session, store_id)
     if store.lat is None:
         try:
-            location = geocoder.find(store.address, store.postal_code, store.city)
+            location = geocoder.find(store.address, store.postal_code, store.city, store.chain)
         except GeocodingError as error:
             raise HTTPException(status.HTTP_502_BAD_GATEWAY, str(error)) from error
         if location is None:

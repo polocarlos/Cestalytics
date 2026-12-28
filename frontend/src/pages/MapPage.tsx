@@ -113,8 +113,8 @@ function SearchPanel({ stores }: { stores: StoreActivity[] }) {
         {unlocated.length === 1
           ? 'Falta 1 tienda por situar.'
           : `Faltan ${unlocated.length} tiendas por situar.`}{' '}
-        Para buscarlas se envía su dirección, y nada más, a Nominatim, el buscador de OpenStreetMap.
-        El resultado se guarda y no se vuelve a pedir.
+        Para buscarlas se envían su dirección y el nombre del supermercado a Nominatim, el buscador
+        de OpenStreetMap. El resultado se guarda y no se vuelve a pedir.
       </p>
       <button type="button" className="button" onClick={() => void searchAll()}>
         Buscar tiendas

@@ -69,8 +69,12 @@ Datos ficticios, PDF de ejemplo, README con capturas, guía para añadir superme
 Aquí termina la v1.
 
 ## Fases posteriores
-- **Fase 6:** índice de precios personal y demo pública.
-- **Fase 7:** capa de IA, con contrato propio.
+
+Pendientes de aprobar. El orden es el propuesto.
+
+- **Fase 6. Índice de precios personal:** cuánto ha subido la cesta propia, comparado con el IPC de alimentos del INE. Antes hay que decidir cómo tratar los productos que se compran pocas veces.
+- **Fase 7. Demo pública:** la demo con datos inventados en Internet, para probarla sin instalar nada. No aceptará tickets reales.
+- **Fase 8. Funciones con IA:** clasificar los productos dudosos, unir nombres y preguntar en lenguaje natural. Requiere su propio contrato.
 
 ## Riesgos
 
