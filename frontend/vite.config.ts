@@ -6,7 +6,10 @@ export default defineConfig({
   server: {
     proxy: { '/api': 'http://127.0.0.1:8000' },
   },
+  // La app se sirve desde el propio ordenador: un solo fichero grande no es un problema.
+  build: { chunkSizeWarningLimit: 1000 },
   test: {
     environment: 'jsdom',
+    include: ['src/**/*.test.{ts,tsx}'],
   },
 })

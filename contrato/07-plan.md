@@ -43,10 +43,12 @@ Parsers, saneado, base de datos, duplicados e importación por la API.
 Subida, resumen, productos, cesta, primera necesidad, tickets y correcciones.
 
 **Aceptación**
-- [ ] El recorrido completo, de subir un PDF a corregir una categoría, pasa en Playwright.
-- [ ] Los totales de la interfaz coinciden con una consulta independiente a la base de datos.
-- [ ] Todo valor deducido o estimado está señalado.
-- [ ] Se cumplen los mínimos de [06-diseno.md](06-diseno.md).
+- [x] El recorrido completo, de subir un PDF a corregir una categoría, pasa en Playwright.
+- [x] Los totales de la interfaz coinciden con una consulta independiente a la base de datos.
+- [x] Todo valor deducido o estimado está señalado.
+- [x] Se cumplen los mínimos de [06-diseno.md](06-diseno.md).
+
+El botón «Probar con datos de ejemplo» de la pantalla vacía se añade en la fase 5, junto con la demo.
 
 ## Fase 4. Mapa
 **Aceptación**

@@ -1,0 +1,141 @@
+/** Formas de las respuestas de la API. El dinero va en céntimos y las cantidades, en milésimas. */
+
+export type Unit = 'unit' | 'kg'
+export type ValueSource = 'rule' | 'manual'
+export type ReceiptStatus = 'ok' | 'needs_review' | 'accepted'
+export type ImportStatus =
+  'imported' | 'needs_review' | 'duplicate' | 'scanned' | 'not_recognized' | 'error'
+
+export interface ImportResult {
+  file_name: string
+  status: ImportStatus
+  message: string
+  receipt_id: number | null
+  unrecognized_lines: string[]
+}
+
+export interface Store {
+  id: number
+  chain: string
+  address: string
+  postal_code: string
+  city: string
+}
+
+export interface ReceiptSummary {
+  id: number
+  kind: 'purchase' | 'refund'
+  purchased_at: string
+  total_cents: number
+  status: ReceiptStatus
+  review_reason: string | null
+  store: Store
+}
+
+export interface ReceiptLine {
+  product_id: number
+  raw_name: string
+  quantity_milli: number
+  unit: Unit
+  unit_price_cents: number
+  unit_price_source: 'printed' | 'computed'
+  amount_cents: number
+  vat_rate_bp: number | null
+  vat_source: 'proven' | 'inferred' | null
+}
+
+export interface VatTotal {
+  rate_bp: number
+  base_cents: number
+  tax_cents: number
+}
+
+export interface ReceiptDetail extends ReceiptSummary {
+  receipt_number: string
+  refund_of_number: string | null
+  lines: ReceiptLine[]
+  vat: VatTotal[]
+  files: { file_name: string; imported_at: string }[]
+}
+
+export interface Category {
+  id: number
+  key: string
+  name: string
+  group_name: string
+  is_essential: boolean
+}
+
+export interface Product {
+  id: number
+  display_name: string
+  raw_names: string[]
+  category_id: number | null
+  category_source: ValueSource
+  variable_weight: boolean
+  variable_weight_source: ValueSource
+  spent_cents: number
+  receipt_count: number
+  last_purchased_at: string
+}
+
+export interface PricePoint {
+  receipt_id: number
+  purchased_at: string
+  unit: Unit
+  price_cents: number
+}
+
+export interface TypicalPrice {
+  median_cents: number
+  low_cents: number
+  high_cents: number
+  purchase_count: number
+}
+
+export interface ProductPrices {
+  variable_weight: boolean
+  points: PricePoint[]
+  typical_price: TypicalPrice | null
+  price_change: { percent: number; is_significant: boolean; group_size: number } | null
+}
+
+export interface Summary {
+  spent_cents: number
+  purchase_count: number
+  average_purchase_cents: number | null
+  needs_review_count: number
+  months: { month: string; spent_cents: number; purchase_count: number }[]
+}
+
+export interface CategorySpending {
+  category_id: number | null
+  name: string
+  group_name: string
+  is_essential: boolean
+  spent_cents: number
+  cents_by_month: Record<string, number>
+}
+
+export interface Essentials {
+  essential_cents: number
+  unclassified_cents: number
+  spent_cents: number
+  months: { month: string; essential_cents: number; spent_cents: number }[]
+}
+
+export interface ProductPriceChange {
+  product_id: number
+  display_name: string
+  unit: Unit
+  percent: number
+  first_price_cents: number | null
+  last_price_cents: number | null
+  first_date: string
+  last_date: string
+}
+
+export interface Period {
+  start: string | null
+  end: string | null
+}

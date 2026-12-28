@@ -1,0 +1,132 @@
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { request, requestJson } from './client'
+import type {
+  Category,
+  CategorySpending,
+  Essentials,
+  ImportResult,
+  Period,
+  Product,
+  ProductPriceChange,
+  ProductPrices,
+  ReceiptDetail,
+  ReceiptSummary,
+  Summary,
+  VatTotal,
+} from './types'
+
+function useAnalysis<Result>(name: string, period: Period) {
+  const parameters = new URLSearchParams()
+  if (period.start) parameters.set('start', period.start)
+  if (period.end) parameters.set('end', period.end)
+
+  return useQuery({
+    queryKey: ['analytics', name, period.start, period.end],
+    queryFn: () => request<Result>(`/analytics/${name}?${parameters}`),
+    // Al cambiar el periodo se mantiene lo anterior hasta tener los datos nuevos.
+    placeholderData: keepPreviousData,
+  })
+}
+
+export const useSummary = (period: Period) => useAnalysis<Summary>('summary', period)
+export const useBasket = (period: Period) => useAnalysis<CategorySpending[]>('basket', period)
+export const useEssentials = (period: Period) => useAnalysis<Essentials>('essentials', period)
+export const useVat = (period: Period) => useAnalysis<VatTotal[]>('vat', period)
+export const usePriceChanges = (period: Period) =>
+  useAnalysis<ProductPriceChange[]>('price-changes', period)
+
+export function useCategories() {
+  return useQuery({
+    queryKey: ['categories'],
+    queryFn: () => request<Category[]>('/categories'),
+  })
+}
+
+export function useProducts() {
+  return useQuery({ queryKey: ['products'], queryFn: () => request<Product[]>('/products') })
+}
+
+export function useProductPrices(productId: number) {
+  return useQuery({
+    queryKey: ['products', productId, 'prices'],
+    queryFn: () => request<ProductPrices>(`/products/${productId}/prices`),
+  })
+}
+
+export function useReceipts() {
+  return useQuery({ queryKey: ['receipts'], queryFn: () => request<ReceiptSummary[]>('/receipts') })
+}
+
+export function useReceipt(receiptId: number) {
+  return useQuery({
+    queryKey: ['receipts', receiptId],
+    queryFn: () => request<ReceiptDetail>(`/receipts/${receiptId}`),
+  })
+}
+
+/** Casi cualquier cambio afecta a los análisis, así que se vuelve a pedir todo. */
+function useChange<Variables, Result>(change: (variables: Variables) => Promise<Result>) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: change,
+    onSuccess: () => queryClient.invalidateQueries(),
+  })
+}
+
+export function useUploadFiles() {
+  return useChange((files: File[]) => {
+    const form = new FormData()
+    for (const file of files) {
+      form.append('files', file)
+    }
+    return request<ImportResult[]>('/imports', { method: 'POST', body: form })
+  })
+}
+
+export interface ProductChanges {
+  category_id?: number | null
+  variable_weight?: boolean | null
+}
+
+export function useUpdateProduct(productId: number) {
+  return useChange((changes: ProductChanges) =>
+    requestJson<Product>(`/products/${productId}`, 'PATCH', changes),
+  )
+}
+
+export function useMergeProduct(productId: number) {
+  return useChange((sourceProductId: number) =>
+    requestJson<Product>(`/products/${productId}/merge`, 'POST', {
+      source_product_id: sourceProductId,
+    }),
+  )
+}
+
+export function useUnmergeProduct(productId: number) {
+  return useChange((rawName: string) =>
+    requestJson<Product>(`/products/${productId}/unmerge`, 'POST', { raw_name: rawName }),
+  )
+}
+
+export function useUpdateCategory() {
+  return useChange(({ id, isEssential }: { id: number; isEssential: boolean }) =>
+    requestJson<Category>(`/categories/${id}`, 'PATCH', { is_essential: isEssential }),
+  )
+}
+
+export function useAcceptReceipt(receiptId: number) {
+  return useChange(() =>
+    request<ReceiptDetail>(`/receipts/${receiptId}/accept`, { method: 'POST' }),
+  )
+}
+
+/** No refresca los datos: quien la usa debe salir antes de la pantalla del ticket borrado. */
+export function useDeleteReceipt(receiptId: number) {
+  return useMutation({
+    mutationFn: () => request<undefined>(`/receipts/${receiptId}`, { method: 'DELETE' }),
+  })
+}
+
+export function useDeleteAllData() {
+  return useChange(() => request<undefined>('/data', { method: 'DELETE' }))
+}

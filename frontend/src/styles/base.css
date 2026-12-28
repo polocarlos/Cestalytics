@@ -1,3 +1,4 @@
+/* Estilos de los elementos HTML. Las clases están en components.css. */
 *,
 *::before,
 *::after {
@@ -12,31 +13,128 @@ body {
   line-height: 1.5;
 }
 
+main {
+  max-width: 68rem;
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-3) var(--space-6);
+}
+
+main:focus {
+  outline: none;
+}
+
 :focus-visible {
   outline: 3px solid var(--color-light-blue);
   outline-offset: 2px;
 }
 
-.welcome {
-  max-width: 40rem;
-  margin: 0 auto;
-  padding: 20vh 1.5rem 3rem;
-}
-
-.welcome h1 {
+h1,
+h2,
+h3 {
   margin: 0;
-  color: var(--color-shelf-blue);
-  font-size: clamp(2.5rem, 9vw, 4rem);
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+h1 {
+  max-width: 32ch;
+  font-size: clamp(1.75rem, 5vw, 2.75rem);
   font-weight: 700;
-  line-height: 1.1;
 }
 
-.welcome p {
-  margin: 1rem 0 0;
-  font-size: 1.25rem;
+h2 {
+  font-size: 1.375rem;
+  font-weight: 650;
 }
 
-.welcome .welcome-status {
-  color: var(--color-slate);
+h3 {
   font-size: 1rem;
+  font-weight: 600;
+}
+
+p {
+  max-width: 70ch;
+  margin: var(--space-2) 0;
+}
+
+section {
+  margin-top: var(--space-5);
+}
+
+a {
+  color: var(--color-shelf-blue);
+  text-underline-offset: 0.2em;
+}
+
+table {
+  width: 100%;
+  margin-top: var(--space-3);
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: var(--space-2) var(--space-3) var(--space-2) 0;
+  border-bottom: 1px solid var(--color-line);
+  text-align: left;
+  vertical-align: baseline;
+}
+
+th:last-child,
+td:last-child {
+  padding-right: 0;
+}
+
+thead th {
+  color: var(--color-slate);
+  font-weight: 500;
+}
+
+select,
+input[type='search'],
+input[type='date'] {
+  display: block;
+  max-width: 100%;
+  min-height: 2.75rem;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-slate);
+  border-radius: 4px;
+  background: var(--color-white);
+  color: inherit;
+  font: inherit;
+}
+
+input[type='checkbox'] {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--color-shelf-blue);
+}
+
+summary {
+  width: fit-content;
+  margin-top: var(--space-3);
+  color: var(--color-shelf-blue);
+  cursor: pointer;
+}
+
+dialog {
+  max-width: min(28rem, calc(100vw - 2rem));
+  padding: var(--space-4);
+  border: 0;
+  border-radius: 8px;
+  color: inherit;
+}
+
+dialog::backdrop {
+  background: rgb(18 38 63 / 0.5);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .refreshing,
+  .drop-area {
+    transition:
+      opacity 150ms,
+      background-color 150ms;
+  }
 }

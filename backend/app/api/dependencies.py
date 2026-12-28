@@ -4,13 +4,21 @@ from collections.abc import Iterator
 from typing import Annotated, cast
 
 from fastapi import Depends, Request
+from sqlalchemy import Engine
 from sqlalchemy.orm import Session
 
 from app.services.importer import ReceiptImporter
 
 
-def get_session(request: Request) -> Iterator[Session]:
-    with Session(request.app.state.engine) as session:
+def get_engine(request: Request) -> Engine:
+    return cast(Engine, request.app.state.engine)
+
+
+EngineDependency = Annotated[Engine, Depends(get_engine)]
+
+
+def get_session(engine: EngineDependency) -> Iterator[Session]:
+    with Session(engine) as session:
         yield session
 
 

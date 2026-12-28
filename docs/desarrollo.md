@@ -28,7 +28,12 @@ Son las mismas que ejecuta la integración continua.
 | Carpeta | Órdenes |
 |---|---|
 | `backend/` | `uv run ruff check .`, `uv run ruff format --check .`, `uv run mypy`, `uv run pytest` |
-| `frontend/` | `npm run lint`, `npm run format:check`, `npm run test`, `npm run build` |
+| `frontend/` | `npm run lint`, `npm run format:check`, `npm run test`, `npm run build`, `npm run test:e2e` |
+
+`npm run test:e2e` recorre la aplicación completa en un navegador, con PDF inventados y una base de datos temporal. Necesita la web compilada con `npm run build` y un navegador:
+
+- Para descargar el de Playwright: `npx playwright install chromium`.
+- Para usar uno que ya tengas, define la variable `PLAYWRIGHT_CHANNEL`, por ejemplo con el valor `msedge` o `chrome`.
 
 ## Organización
 
@@ -38,7 +43,10 @@ Son las mismas que ejecuta la integración continua.
 - `backend/app/categorization/`: categorías y palabras que las identifican, en `catalog.toml`.
 - `backend/app/db/`: tablas y migraciones.
 - `backend/tests/`: tests con tickets inventados.
-- `frontend/src/api/`: llamadas a la API.
+- `frontend/src/pages/`: una pantalla por fichero.
+- `frontend/src/components/`: piezas que comparten las pantallas.
+- `frontend/src/api/`: llamadas a la API y forma de sus respuestas.
+- `frontend/e2e/`: pruebas en el navegador.
 - `frontend/src/styles/`: colores, tipografía y estilos generales.
 
 ## Cambiar la base de datos

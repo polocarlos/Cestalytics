@@ -2,7 +2,16 @@
 
 Aplicación local para analizar tickets de Mercadona en PDF: en qué se va el dinero y cómo cambian los precios. Tus datos se quedan en tu ordenador.
 
-> **En desarrollo.** Ya se pueden importar tickets, pero solo desde la documentación interactiva de la API (<http://localhost:8080/api/docs>). La pantalla de subida y los análisis llegarán en las próximas fases. El plan y las decisiones están en [contrato/](contrato/README.md).
+> **En desarrollo.** Ya se pueden subir tickets y ver los análisis. Faltan el mapa de tiendas y la demo con datos inventados. El plan y las decisiones están en [contrato/](contrato/README.md).
+
+## Qué hace
+
+- **Resumen:** gasto por mes y productos que más suben y bajan de precio.
+- **Productos:** evolución del precio de cada uno. En las bandejas de peso variable estima el importe habitual.
+- **Cesta:** gasto por categoría, porcentaje de primera necesidad e IVA pagado.
+- **Tickets:** detalle de cada compra. Los repetidos no cuentan dos veces.
+
+Los PDF no se guardan, y los datos de la tarjeta se descartan al leerlos. Puedes corregir las categorías, exportarlo todo a CSV o borrarlo cuando quieras.
 
 ## Arrancar
 

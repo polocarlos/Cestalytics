@@ -30,6 +30,7 @@ class StoreResponse(ResponseModel):
 
 
 class LineResponse(ResponseModel):
+    product_id: int
     raw_name: str
     quantity_milli: int
     unit: Unit

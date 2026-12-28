@@ -84,10 +84,16 @@ def split_alias(session: Session, alias: ProductAlias) -> Product:
 
 def refresh_derived_data(session: Session) -> None:
     """Recalcula todo lo que depende de las reglas o del conjunto de los tickets."""
+    refresh_corrections(session)
+    _refresh_vat(session)
+    session.flush()
+
+
+def refresh_corrections(session: Session) -> None:
+    """Recalcula solo lo que cambia al corregir o unir productos."""
     session.flush()
     _refresh_categories(session)
     _refresh_variable_weight(session)
-    _refresh_vat(session)
     session.flush()
 
 

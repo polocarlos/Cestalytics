@@ -31,6 +31,7 @@ El código sigue separado en `frontend/` y `backend/`. Para desarrollar con reca
 | Datos | SQLite, SQLAlchemy y Alembic | Un fichero y migraciones versionadas |
 | PDF | `pdfplumber` (MIT) | Mismo texto que PyMuPDF, cuya licencia AGPL impondría condiciones que no encajan con un proyecto MIT |
 | Web | React, TypeScript y Vite | Conocido y fácil de evaluar en un portfolio |
+| Datos en la web | TanStack Query y React Router | Evitan escribir a mano la caché y la navegación |
 | Gráficos | Recharts | Suficiente para líneas y barras |
 | Mapa | Leaflet, sin `react-leaflet` | La licencia Hippocratic de `react-leaflet` añade condiciones propias |
 | Calidad | pytest, Ruff, mypy, Vitest y Playwright | Tests por capa y un recorrido completo |
@@ -64,6 +65,7 @@ contrato/  docs/
 | `POST /api/products/{id}/merge`, `/unmerge` | Une o separa nombres |
 | `GET /api/products/{id}/prices` | Evolución del precio |
 | `GET /api/analytics/{summary,basket,essentials,vat,price-changes}` | Análisis, con filtro de fecha |
+| `GET /api/categories`, `PATCH /api/categories/{id}` | Categorías y cuáles son básicas |
 | `GET /api/stores`, `PATCH /api/stores/{id}` | Tiendas y corrección de posición |
 | `POST /api/stores/{id}/geocode` | Busca coordenadas |
 | `GET /api/export.csv`, `DELETE /api/data` | Exportación y borrado total |

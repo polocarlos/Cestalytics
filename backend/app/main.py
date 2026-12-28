@@ -8,7 +8,7 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy.orm import Session
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from app.api import categories, health, imports, products, receipts
+from app.api import analytics, categories, data, health, imports, products, receipts
 from app.api.security import LOCAL_HOSTS, LocalOriginMiddleware
 from app.db.database import apply_migrations, create_database_engine
 from app.services.importer import ReceiptImporter
@@ -48,6 +48,8 @@ def create_app(settings: Settings) -> FastAPI:
     app.include_router(receipts.router, prefix="/api")
     app.include_router(products.router, prefix="/api")
     app.include_router(categories.router, prefix="/api")
+    app.include_router(analytics.router, prefix="/api")
+    app.include_router(data.router, prefix="/api")
 
     # Va al final porque "/" captura cualquier ruta que no sea de la API.
     if settings.static_dir is not None:

@@ -4,7 +4,7 @@ La skill Frontend Design está instalada y se ha usado para esta propuesta.
 
 ## Idea
 
-El elemento reconocible es la **etiqueta de lineal**: la tarjeta de precio que hay en la estantería del supermercado, con nombre, precio grande y precio por kilo. Encabeza la ficha de cada producto y es el lenguaje de la app para hablar de precios. Todo lo demás es discreto.
+El elemento reconocible es la **etiqueta de lineal**: la tarjeta de precio que hay en la estantería del supermercado, con nombre, precio grande y precio por kilo. Encabeza la ficha de cada producto y es el lenguaje de la app para hablar de precios. En el resumen, las etiquetas cuelgan de una barra azul que recuerda al borde de la estantería. Todo lo demás es discreto.
 
 No se usan el verde ni el logotipo de Mercadona: la app es independiente y lo dice en el pie.
 

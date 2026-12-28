@@ -1,0 +1,51 @@
+import { useEffect, useRef } from 'react'
+import { Link, NavLink, Outlet, useLocation } from 'react-router'
+
+const SECTIONS = [
+  { path: '/', label: 'Resumen' },
+  { path: '/productos', label: 'Productos' },
+  { path: '/cesta', label: 'Cesta' },
+  { path: '/tickets', label: 'Tickets' },
+]
+
+export function Layout() {
+  const { pathname } = useLocation()
+  const mainRef = useRef<HTMLElement>(null)
+  const previousPath = useRef(pathname)
+
+  // Al cambiar de pantalla, el foco va al contenido. Así, quien usa teclado o
+  // lector de pantalla no vuelve a recorrer el menú.
+  useEffect(() => {
+    if (previousPath.current !== pathname) {
+      previousPath.current = pathname
+      mainRef.current?.focus({ preventScroll: true })
+      window.scrollTo(0, 0)
+    }
+  }, [pathname])
+
+  return (
+    <>
+      <header className="site-header">
+        <Link to="/" className="brand">
+          Cestalytics
+        </Link>
+        <nav aria-label="Principal">
+          {SECTIONS.map(({ path, label }) => (
+            <NavLink key={path} to={path} end={path === '/'}>
+              {label}
+            </NavLink>
+          ))}
+        </nav>
+        <Link to="/subir" className="button upload-link">
+          Subir tickets
+        </Link>
+      </header>
+      <main ref={mainRef} tabIndex={-1}>
+        <Outlet />
+      </main>
+      <footer className="site-footer">
+        Tus datos se quedan en este ordenador. Proyecto independiente, sin relación con Mercadona.
+      </footer>
+    </>
+  )
+}

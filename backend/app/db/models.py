@@ -166,6 +166,10 @@ class ReceiptLine(Base):
     def raw_name(self) -> str:
         return self.alias.raw_name
 
+    @property
+    def product_id(self) -> int:
+        return self.alias.product_id
+
 
 class ReceiptVat(Base):
     __tablename__ = "receipt_vat"

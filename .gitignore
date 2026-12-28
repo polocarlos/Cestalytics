@@ -10,6 +10,8 @@ config/secrets/
 node_modules/
 frontend/dist/
 frontend/coverage/
+frontend/test-results/
+frontend/playwright-report/
 *.tsbuildinfo
 
 # Byte-compiled / optimized / DLL files

@@ -1,0 +1,119 @@
+import path from 'node:path'
+import AxeBuilder from '@axe-core/playwright'
+import { expect, type Page, test } from '@playwright/test'
+
+const PDF_DIR = path.join(process.env.E2E_DIR ?? '', 'pdf')
+const RECEIPTS = ['compra-1.pdf', 'compra-2.pdf', 'compra-3.pdf', 'compra-4.pdf']
+const SCREENS = ['/', '/productos', '/cesta', '/tickets', '/subir']
+
+async function uploadFiles(page: Page, fileNames: string[]) {
+  await page.goto('/#/subir')
+  await page
+    .getByLabel(/Elige los PDF/)
+    .setInputFiles(fileNames.map((name) => path.join(PDF_DIR, name)))
+  await expect(page.getByText(/^Se han? importado/)).toBeVisible()
+}
+
+async function expectAccessible(page: Page) {
+  const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()
+  expect(results.violations.map(({ id, nodes }) => ({ id, target: nodes[0]?.target }))).toEqual([])
+}
+
+test.beforeEach(async ({ request }) => {
+  await request.delete('/api/data')
+})
+
+test('de subir un PDF a corregir una categoría', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('main').getByRole('link', { name: 'Subir tickets' }).click()
+  await uploadFiles(page, [...RECEIPTS, 'escaneado.pdf'])
+  await expect(page.getByText('Se han importado 4 tickets de 5.')).toBeVisible()
+  await expect(page.getByRole('listitem').first()).toContainText('parece escaneado')
+
+  // 4,00 + 2,00 + 2,15 en enero y 5,62 en febrero.
+  await page.getByRole('link', { name: 'Ver el resumen' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('5,62 € en 1 compra')
+  await expect(page.getByText('suman 13,77 € en 4 compras')).toBeVisible()
+  await expect(page.getByText('Sube un 25 %')).toBeVisible()
+
+  await page.getByRole('link', { name: 'Cesta', exact: true }).click()
+  await page.getByRole('link', { name: 'sin clasificar', exact: true }).click()
+  await page.getByRole('link', { name: 'Cosa rara' }).click()
+  await page.getByLabel('Categoría').selectOption('Limpieza y hogar')
+  await expect(page.getByText('Volver a la categoría automática')).toBeVisible()
+
+  await page.getByRole('link', { name: 'Cesta', exact: true }).click()
+  const row = page.getByRole('row', { name: /Limpieza y hogar/ })
+  await expect(row).toContainText('3,00 €')
+})
+
+test('unir y separar dos productos', async ({ page }) => {
+  await uploadFiles(page, RECEIPTS)
+  await page.goto('/#/productos?buscar=leche')
+  await page.getByRole('link', { name: 'Leche' }).click()
+  await page.getByText('Unir con otro producto').click()
+  await page.getByLabel(/Producto que se une/).selectOption('Cosa rara')
+  await page.getByRole('button', { name: 'Unir productos' }).click()
+  await expect(page.getByText('4,80 € en 3 tickets')).toBeVisible()
+
+  await page.getByRole('button', { name: 'Separar COSA RARA' }).click()
+  await expect(page.getByText('1,80 € en 2 tickets')).toBeVisible()
+})
+
+test('los filtros de fecha cambian los totales', async ({ page }) => {
+  await uploadFiles(page, RECEIPTS)
+  await page.goto('/#/')
+  await page.getByLabel('Periodo').selectOption('Entre dos fechas')
+  await page.getByLabel('Desde').fill('2026-01-01')
+  await page.getByLabel('Hasta').fill('2026-01-31')
+  await expect(page.getByRole('heading', { level: 1 })).toContainText(
+    'En enero de 2026 gastaste 8,15 € en 3 compras',
+  )
+})
+
+test('borrar pide confirmación', async ({ page }) => {
+  await uploadFiles(page, RECEIPTS)
+  await page.goto('/#/tickets')
+  await page.getByRole('link', { name: '27 feb 2026' }).click()
+  await page.getByRole('button', { name: 'Borrar ticket' }).click()
+  await page.getByRole('button', { name: 'Cancelar' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('5,62')
+
+  await page.getByRole('button', { name: 'Borrar ticket' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Borrar ticket' }).click()
+  await expect(page.getByText('3 tickets')).toBeVisible()
+
+  await page.getByRole('button', { name: 'Borrar todos los datos' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Borrar todos los datos' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Sube tus tickets')
+})
+
+test('todas las pantallas son accesibles y caben en un móvil', async ({ page }) => {
+  await uploadFiles(page, RECEIPTS)
+  await page.setViewportSize({ width: 360, height: 740 })
+  const receipts = await page.request.get('/api/receipts')
+  const products = await page.request.get('/api/products')
+  const [receipt] = (await receipts.json()) as { id: number }[]
+  const [product] = (await products.json()) as { id: number }[]
+  const details = [`/tickets/${receipt?.id}`, `/productos/${product?.id}`]
+
+  for (const screen of [...SCREENS, ...details]) {
+    await page.goto(`/#${screen}`)
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    await page.waitForLoadState('networkidle')
+    await expectAccessible(page)
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    )
+    expect(overflow, `${screen} no debe desplazarse en horizontal`).toBeLessThanOrEqual(0)
+  }
+})
+
+test('se puede llegar al contenido con el teclado', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Productos' }).focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('main')).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('main').getByRole('link', { name: 'Subir tickets' })).toBeFocused()
+})

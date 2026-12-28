@@ -18,7 +18,7 @@ from app.db.models import (
     ValueSource,
 )
 from app.parsers.base import ReceiptKind, Unit
-from app.services.products import merge_products, refresh_derived_data, split_alias
+from app.services.products import merge_products, refresh_corrections, split_alias
 from app.services.tray_prices import detect_price_change, estimate_typical_price
 
 router = APIRouter(prefix="/products")
@@ -113,7 +113,7 @@ def update_product(
             product.variable_weight = changes.variable_weight
             product.variable_weight_source = ValueSource.MANUAL
 
-    refresh_derived_data(session)
+    refresh_corrections(session)
     session.commit()
     return _load_product(session, product_id)
 
@@ -131,7 +131,7 @@ def merge_product(
         raise HTTPException(status.HTTP_409_CONFLICT, "Son de supermercados distintos.")
 
     merge_products(session, target, source)
-    refresh_derived_data(session)
+    refresh_corrections(session)
     session.commit()
     return _load_product(session, product_id)
 
@@ -149,7 +149,7 @@ def unmerge_product(
         raise HTTPException(status.HTTP_409_CONFLICT, "Este producto solo tiene un nombre.")
 
     new_product = split_alias(session, alias)
-    refresh_derived_data(session)
+    refresh_corrections(session)
     session.commit()
     return _load_product(session, new_product.id)
 
