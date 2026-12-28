@@ -35,6 +35,8 @@ export const formatMonth = (month: string) => monthFormat.format(parseLocalDate(
 export const formatShortMonth = (month: string) =>
   shortMonthFormat.format(parseLocalDate(`${month}-01`))
 
+export const formatPurchases = (count: number) => (count === 1 ? '1 compra' : `${count} compras`)
+
 export const formatUnit = (unit: Unit) => (unit === 'kg' ? 'por kilo' : 'por unidad')
 
 /** Describe la cantidad de una línea: «2 × 1,75 €» o «0,308 kg × 2,50 €/kg». */

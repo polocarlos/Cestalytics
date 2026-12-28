@@ -5,6 +5,7 @@ const SECTIONS = [
   { path: '/', label: 'Resumen' },
   { path: '/productos', label: 'Productos' },
   { path: '/cesta', label: 'Cesta' },
+  { path: '/mapa', label: 'Mapa' },
   { path: '/tickets', label: 'Tickets' },
 ]
 

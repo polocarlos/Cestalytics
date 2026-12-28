@@ -51,6 +51,8 @@
   .site-header nav {
     flex-basis: 100%;
     justify-content: space-between;
+    gap: var(--space-2);
+    font-size: 0.9375rem;
     order: 1;
   }
 
@@ -459,6 +461,56 @@
   .category-bars th {
     width: auto;
   }
+}
+
+/* Mapa */
+.store-map {
+  position: relative;
+  /* Evita que las capas internas de Leaflet tapen los diálogos y el menú. */
+  isolation: isolate;
+  margin-top: var(--space-3);
+}
+
+.map-canvas {
+  height: min(30rem, 70vh);
+  border: 1px solid var(--color-line);
+  border-radius: 4px;
+  background: var(--color-frost);
+  font: inherit;
+}
+
+.store-map-placing .map-canvas {
+  cursor: crosshair;
+}
+
+/* Marca el centro, que es donde se situará la tienda al usar el botón. */
+.store-map-placing .map-canvas::after {
+  content: '';
+  position: absolute;
+  z-index: 1000;
+  top: 50%;
+  left: 50%;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 3px solid var(--color-error);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.store-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-3);
+}
+
+.map-center-button {
+  margin-top: var(--space-2);
+}
+
+.leaflet-container a {
+  color: var(--color-shelf-blue);
 }
 
 /* Tickets y subida */

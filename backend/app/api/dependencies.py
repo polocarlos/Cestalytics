@@ -7,6 +7,7 @@ from fastapi import Depends, Request
 from sqlalchemy import Engine
 from sqlalchemy.orm import Session
 
+from app.services.geocoding import Geocoder
 from app.services.importer import ReceiptImporter
 
 
@@ -28,3 +29,10 @@ def get_importer(request: Request) -> ReceiptImporter:
 
 SessionDependency = Annotated[Session, Depends(get_session)]
 ImporterDependency = Annotated[ReceiptImporter, Depends(get_importer)]
+
+
+def get_geocoder(request: Request) -> Geocoder:
+    return cast(Geocoder, request.app.state.geocoder)
+
+
+GeocoderDependency = Annotated[Geocoder, Depends(get_geocoder)]

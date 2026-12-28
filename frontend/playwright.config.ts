@@ -32,6 +32,8 @@ export default defineConfig({
     env: {
       CESTALYTICS_DATABASE_PATH: path.join(workDir, 'e2e.db'),
       CESTALYTICS_STATIC_DIR: path.resolve('dist'),
+      // Dirección sin servicio: las pruebas nunca llaman a OpenStreetMap.
+      CESTALYTICS_NOMINATIM_URL: 'http://127.0.0.1:9',
     },
   },
 })

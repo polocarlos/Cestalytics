@@ -7,7 +7,7 @@ import { PageTitle } from '../components/PageTitle'
 import { PeriodFilter } from '../components/PeriodFilter'
 import { PriceShelf } from '../components/PriceShelf'
 import { QueryState } from '../components/QueryState'
-import { formatMoney, formatMonth, toIsoDate } from '../format'
+import { formatMoney, formatMonth, formatPurchases, toIsoDate } from '../format'
 import { ALL_TIME, usePeriod } from '../period'
 
 const TAGS_PER_SHELF = 4
@@ -81,8 +81,6 @@ function Headline({ summary }: { summary: Summary }) {
     </>
   )
 }
-
-const formatPurchases = (count: number) => (count === 1 ? '1 compra' : `${count} compras`)
 
 function PriceChanges({ changes }: { changes: ProductPriceChange[] }) {
   const rises = changes.filter((change) => change.percent > 0).slice(0, TAGS_PER_SHELF)

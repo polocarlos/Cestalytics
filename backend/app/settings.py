@@ -5,15 +5,18 @@ from dataclasses import dataclass
 from pathlib import Path
 
 DEFAULT_DATABASE_PATH = "data/cestalytics.db"
+DEFAULT_NOMINATIM_URL = "https://nominatim.openstreetmap.org"
 
 
 @dataclass(frozen=True)
 class Settings:
-    """Rutas que cambian entre el contenedor y el desarrollo en local."""
+    """Valores que cambian entre el contenedor y el desarrollo en local."""
 
     database_path: Path
     # Carpeta con la web compilada. En desarrollo no existe: la sirve Vite.
     static_dir: Path | None
+    # Servicio que busca las tiendas en el mapa. Se puede usar una instancia propia.
+    nominatim_url: str = DEFAULT_NOMINATIM_URL
 
 
 def load_settings() -> Settings:
@@ -21,4 +24,5 @@ def load_settings() -> Settings:
     return Settings(
         database_path=Path(os.environ.get("CESTALYTICS_DATABASE_PATH", DEFAULT_DATABASE_PATH)),
         static_dir=Path(static_dir) if static_dir else None,
+        nominatim_url=os.environ.get("CESTALYTICS_NOMINATIM_URL", DEFAULT_NOMINATIM_URL),
     )

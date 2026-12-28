@@ -9,7 +9,7 @@
 ## Tablas
 
 ### `stores`
-`id`, `chain`, `store_code`, `name`, `address`, `postal_code`, `city`, `lat`, `lon`, `location_source` (`nominatim` o `manual`), `geocoded_at`
+`id`, `chain`, `store_code`, `name`, `address`, `postal_code`, `city`, `lat`, `lon`, `location_source` (`nominatim`, `approximate` o `manual`), `geocoded_at`
 
 Única por `chain` + `store_code`. Si la dirección varía entre tickets, se conserva la más reciente.
 

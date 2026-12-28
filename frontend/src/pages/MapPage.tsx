@@ -1,0 +1,187 @@
+import { useCallback, useState } from 'react'
+import { useGeocodeStore, usePlaceStore, useStores } from '../api/queries'
+import type { StoreActivity } from '../api/types'
+import { ActionError } from '../components/ActionError'
+import { EmptyState } from '../components/EmptyState'
+import { PageTitle } from '../components/PageTitle'
+import { PeriodFilter } from '../components/PeriodFilter'
+import { QueryState } from '../components/QueryState'
+import { type Position, StoreMap } from '../components/StoreMap'
+import { formatMoney } from '../format'
+import { ALL_TIME, usePeriod } from '../period'
+
+export function MapPage() {
+  const { selection } = usePeriod()
+  const stores = useStores(selection.period)
+
+  return (
+    <QueryState query={stores}>
+      {(data) =>
+        data.length === 0 && selection.preset === ALL_TIME.preset ? (
+          <EmptyState pageName="Mapa" />
+        ) : (
+          <StoresOnMap stores={data} />
+        )
+      }
+    </QueryState>
+  )
+}
+
+function StoresOnMap({ stores }: { stores: StoreActivity[] }) {
+  const placeStore = usePlaceStore()
+  const [storeIdToPlace, setStoreIdToPlace] = useState<number | null>(null)
+  const [focusedStore, setFocusedStore] = useState<StoreActivity | null>(null)
+  const storeToPlace = stores.find((store) => store.id === storeIdToPlace) ?? null
+  const { mutate: savePosition } = placeStore
+
+  const handlePlace = useCallback(
+    (position: Position) => {
+      if (storeIdToPlace === null) return
+      savePosition(
+        { storeId: storeIdToPlace, position },
+        { onSuccess: () => setStoreIdToPlace(null) },
+      )
+    },
+    [savePosition, storeIdToPlace],
+  )
+
+  return (
+    <>
+      <PageTitle name="Mapa">Dónde compras</PageTitle>
+      <PeriodFilter />
+      <SearchPanel stores={stores} />
+      {storeToPlace && (
+        <div className="notice" role="status">
+          <p>
+            Haz clic en el mapa donde está <strong>{storeToPlace.address}</strong>, o muévelo hasta
+            allí y pulsa «Situar en el centro del mapa».
+          </p>
+          <button
+            type="button"
+            className="button-secondary"
+            onClick={() => setStoreIdToPlace(null)}
+          >
+            Cancelar
+          </button>
+        </div>
+      )}
+      <ActionError error={placeStore.error} />
+      <StoreMap
+        stores={stores}
+        storeToPlace={storeToPlace}
+        focusedStore={focusedStore}
+        onPlace={handlePlace}
+      />
+      <StoreTable
+        stores={stores}
+        onChoose={setStoreIdToPlace}
+        // Una copia nueva permite volver a la misma tienda tras mover el mapa.
+        onFocus={(store) => setFocusedStore({ ...store })}
+      />
+    </>
+  )
+}
+
+/** Busca las tiendas sin situar, solo cuando el usuario lo pide. */
+function SearchPanel({ stores }: { stores: StoreActivity[] }) {
+  const geocodeStore = useGeocodeStore()
+  const [pendingCount, setPendingCount] = useState(0)
+  const [failedCount, setFailedCount] = useState(0)
+  const unlocated = stores.filter((store) => store.lat === null)
+
+  const searchAll = async () => {
+    setFailedCount(0)
+    for (const [index, store] of unlocated.entries()) {
+      setPendingCount(unlocated.length - index)
+      try {
+        await geocodeStore.mutateAsync(store.id)
+      } catch {
+        // Se sigue con las demás. «geocodeStore.error» conserva el último motivo.
+        setFailedCount((count) => count + 1)
+      }
+    }
+    setPendingCount(0)
+  }
+
+  if (pendingCount > 0) {
+    return <p role="status">Buscando tiendas. Quedan {pendingCount}.</p>
+  }
+  if (unlocated.length === 0) return null
+  return (
+    <div className="notice">
+      <p>
+        {unlocated.length === 1
+          ? 'Falta 1 tienda por situar.'
+          : `Faltan ${unlocated.length} tiendas por situar.`}{' '}
+        Para buscarlas se envía su dirección, y nada más, a Nominatim, el buscador de OpenStreetMap.
+        El resultado se guarda y no se vuelve a pedir.
+      </p>
+      <button type="button" className="button" onClick={() => void searchAll()}>
+        Buscar tiendas
+      </button>
+      {failedCount > 0 && <ActionError error={geocodeStore.error} />}
+    </div>
+  )
+}
+
+interface StoreTableProps {
+  stores: StoreActivity[]
+  onChoose: (storeId: number) => void
+  onFocus: (store: StoreActivity) => void
+}
+
+function StoreTable({ stores, onChoose, onFocus }: StoreTableProps) {
+  if (stores.length === 0) return <p>No hay tickets en este periodo.</p>
+  return (
+    <section>
+      <h2>Compras por tienda</h2>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Tienda</th>
+            <th scope="col" className="number">
+              Compras
+            </th>
+            <th scope="col" className="number">
+              Gasto
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {stores.map((store) => (
+            <tr key={store.id}>
+              <td>
+                {store.address}, {store.postal_code} {store.city}
+                <div className="store-actions">
+                  {store.lat !== null && (
+                    <button
+                      type="button"
+                      className="link-button"
+                      aria-label={`Ver en el mapa: ${store.address}`}
+                      onClick={() => onFocus(store)}
+                    >
+                      Ver en el mapa
+                    </button>
+                  )}
+                  {store.location_source === 'approximate' && (
+                    <span className="muted">Posición aproximada</span>
+                  )}
+                  <button
+                    type="button"
+                    className="link-button"
+                    aria-label={`${store.lat === null ? 'Situar a mano' : 'Corregir posición'}: ${store.address}`}
+                    onClick={() => onChoose(store.id)}
+                  >
+                    {store.lat === null ? 'Situar a mano' : 'Corregir posición'}
+                  </button>
+                </div>
+              </td>
+              <td className="number">{store.purchase_count}</td>
+              <td className="number">{formatMoney(store.spent_cents)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  )
+}

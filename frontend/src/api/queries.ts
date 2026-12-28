@@ -11,23 +11,29 @@ import type {
   ProductPrices,
   ReceiptDetail,
   ReceiptSummary,
+  StoreActivity,
   Summary,
   VatTotal,
 } from './types'
 
-function useAnalysis<Result>(name: string, period: Period) {
+function usePeriodQuery<Result>(path: string, period: Period) {
   const parameters = new URLSearchParams()
   if (period.start) parameters.set('start', period.start)
   if (period.end) parameters.set('end', period.end)
 
   return useQuery({
-    queryKey: ['analytics', name, period.start, period.end],
-    queryFn: () => request<Result>(`/analytics/${name}?${parameters}`),
+    queryKey: [path, period.start, period.end],
+    queryFn: () => request<Result>(`${path}?${parameters}`),
     // Al cambiar el periodo se mantiene lo anterior hasta tener los datos nuevos.
     placeholderData: keepPreviousData,
   })
 }
 
+function useAnalysis<Result>(name: string, period: Period) {
+  return usePeriodQuery<Result>(`/analytics/${name}`, period)
+}
+
+export const useStores = (period: Period) => usePeriodQuery<StoreActivity[]>('/stores', period)
 export const useSummary = (period: Period) => useAnalysis<Summary>('summary', period)
 export const useBasket = (period: Period) => useAnalysis<CategorySpending[]>('basket', period)
 export const useEssentials = (period: Period) => useAnalysis<Essentials>('essentials', period)
@@ -111,6 +117,23 @@ export function useUnmergeProduct(productId: number) {
 export function useUpdateCategory() {
   return useChange(({ id, isEssential }: { id: number; isEssential: boolean }) =>
     requestJson<Category>(`/categories/${id}`, 'PATCH', { is_essential: isEssential }),
+  )
+}
+
+export function useGeocodeStore() {
+  return useChange((storeId: number) =>
+    request<StoreActivity>(`/stores/${storeId}/geocode`, { method: 'POST' }),
+  )
+}
+
+interface StorePlacement {
+  storeId: number
+  position: { lat: number; lon: number }
+}
+
+export function usePlaceStore() {
+  return useChange(({ storeId, position }: StorePlacement) =>
+    requestJson<StoreActivity>(`/stores/${storeId}`, 'PATCH', position),
   )
 }
 

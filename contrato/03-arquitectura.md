@@ -77,9 +77,10 @@ La importación es síncrona: extraer el texto de 209 tickets llevó menos de 2 
 1. Se geocodifica solo cuando el usuario lo pide, con aviso de que la dirección de la tienda se envía a Nominatim.
 2. El resultado se guarda en la tienda y no se repite.
 3. Se respeta el máximo de una petición por segundo, con identificación genérica de la app y sin datos del usuario.
-4. Si no hay resultado, el usuario coloca el marcador.
-5. Se muestra la atribución a OpenStreetMap.
-6. El repositorio **no incluye** un catálogo con las tiendas reales del autor.
+4. Si solo se encuentra la calle, o el código postal no coincide, la posición se marca como aproximada.
+5. Si no hay resultado, el usuario coloca el marcador.
+6. Se muestra la atribución a OpenStreetMap.
+7. El repositorio **no incluye** un catálogo con las tiendas reales del autor.
 
 ## Privacidad y seguridad
 

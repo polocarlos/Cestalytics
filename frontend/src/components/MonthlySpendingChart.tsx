@@ -1,6 +1,6 @@
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import type { Summary } from '../api/types'
-import { formatMoney, formatMonth, formatShortMonth, listMonths } from '../format'
+import { formatMoney, formatMonth, formatPurchases, formatShortMonth, listMonths } from '../format'
 import { ChartFrame } from './ChartFrame'
 import { ChartTooltip } from './ChartTooltip'
 
@@ -48,11 +48,10 @@ export function MonthlySpendingChart({ months }: { months: Summary['months'] }) 
             content={({ active, payload }) => {
               const bar = payload?.[0]?.payload as MonthBar | undefined
               if (!active || !bar || bar.euros === null) return null
-              const purchases = bar.purchases === 1 ? '1 compra' : `${bar.purchases} compras`
               return (
                 <ChartTooltip
                   value={formatMoney(bar.euros * 100)}
-                  label={`${formatMonth(bar.month)}, ${purchases}`}
+                  label={`${formatMonth(bar.month)}, ${formatPurchases(bar.purchases)}`}
                 />
               )
             }}

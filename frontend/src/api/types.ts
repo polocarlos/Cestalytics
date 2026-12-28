@@ -22,6 +22,15 @@ export interface Store {
   city: string
 }
 
+/** Tienda con las compras del periodo elegido. */
+export interface StoreActivity extends Omit<Store, 'chain'> {
+  lat: number | null
+  lon: number | null
+  location_source: 'nominatim' | 'approximate' | 'manual' | null
+  purchase_count: number
+  spent_cents: number
+}
+
 export interface ReceiptSummary {
   id: number
   kind: 'purchase' | 'refund'

@@ -4,7 +4,7 @@ import { expect, type Page, test } from '@playwright/test'
 
 const PDF_DIR = path.join(process.env.E2E_DIR ?? '', 'pdf')
 const RECEIPTS = ['compra-1.pdf', 'compra-2.pdf', 'compra-3.pdf', 'compra-4.pdf']
-const SCREENS = ['/', '/productos', '/cesta', '/tickets', '/subir']
+const SCREENS = ['/', '/productos', '/cesta', '/mapa', '/tickets', '/subir']
 
 async function uploadFiles(page: Page, fileNames: string[]) {
   await page.goto('/#/subir')
@@ -19,7 +19,9 @@ async function expectAccessible(page: Page) {
   expect(results.violations.map(({ id, nodes }) => ({ id, target: nodes[0]?.target }))).toEqual([])
 }
 
-test.beforeEach(async ({ request }) => {
+test.beforeEach(async ({ page, request }) => {
+  // Sin fondo de mapa: equivale a no tener conexión.
+  await page.route('https://tile.openstreetmap.org/**', (route) => route.abort())
   await request.delete('/api/data')
 })
 
@@ -116,4 +118,25 @@ test('se puede llegar al contenido con el teclado', async ({ page }) => {
   await expect(page.getByRole('main')).toBeFocused()
   await page.keyboard.press('Tab')
   await expect(page.getByRole('main').getByRole('link', { name: 'Subir tickets' })).toBeFocused()
+})
+
+test('sin conexión se puede situar una tienda a mano', async ({ page }) => {
+  await uploadFiles(page, RECEIPTS)
+  await page.goto('/#/mapa')
+  await expect(page.getByText('Falta 1 tienda por situar.')).toBeVisible()
+  await expect(page.getByText('No se ha podido cargar el fondo del mapa')).toBeVisible()
+  await expect(page.getByRole('row', { name: /INVENTADA/ })).toContainText('13,77')
+
+  await page.getByRole('button', { name: 'Buscar tiendas' }).click()
+  await expect(page.getByText('OpenStreetMap no responde')).toBeVisible()
+
+  await page.getByRole('button', { name: /Situar a mano/ }).click()
+  await page.getByRole('button', { name: 'Situar en el centro del mapa' }).click()
+  await expect(page.getByText('Falta 1 tienda por situar.')).toBeHidden()
+  await expect(page.locator('path.leaflet-interactive')).toHaveCount(1)
+
+  await page.getByRole('button', { name: /Ver en el mapa/ }).click()
+  await page.getByRole('button', { name: /Corregir posición/ }).click()
+  await page.getByRole('region', { name: 'Mapa de tiendas' }).click({ position: { x: 60, y: 200 } })
+  await expect(page.getByRole('button', { name: 'Situar en el centro del mapa' })).toBeHidden()
 })

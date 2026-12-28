@@ -52,9 +52,9 @@ El botón «Probar con datos de ejemplo» de la pantalla vacía se añade en la 
 
 ## Fase 4. Mapa
 **Aceptación**
-- [ ] Una tienda ya situada no genera otra petición a Nominatim.
-- [ ] Una tienda cuya dirección no se encuentra se puede situar a mano.
-- [ ] Sin conexión, el resto de la app funciona y la lista de tiendas se ve.
+- [x] Una tienda ya situada no genera otra petición a Nominatim.
+- [x] Una tienda cuya dirección no se encuentra se puede situar a mano.
+- [x] Sin conexión, el resto de la app funciona y la lista de tiendas se ve.
 
 ## Fase 5. Demo y publicación
 Datos ficticios, PDF de ejemplo, README con capturas, guía para añadir supermercados y revisión final.

@@ -8,9 +8,10 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy.orm import Session
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from app.api import analytics, categories, data, health, imports, products, receipts
+from app.api import analytics, categories, data, health, imports, products, receipts, stores
 from app.api.security import LOCAL_HOSTS, LocalOriginMiddleware
 from app.db.database import apply_migrations, create_database_engine
+from app.services.geocoding import Geocoder
 from app.services.importer import ReceiptImporter
 from app.services.pdf_text import PdfTextReader
 from app.services.products import refresh_derived_data, sync_categories
@@ -28,6 +29,7 @@ def create_app(settings: Settings) -> FastAPI:
             refresh_derived_data(session)
         pdf_reader = PdfTextReader()
         app.state.engine = engine
+        app.state.geocoder = Geocoder(settings.nominatim_url)
         app.state.importer = ReceiptImporter(engine, pdf_reader)
         yield
         pdf_reader.close()
@@ -49,6 +51,7 @@ def create_app(settings: Settings) -> FastAPI:
     app.include_router(products.router, prefix="/api")
     app.include_router(categories.router, prefix="/api")
     app.include_router(analytics.router, prefix="/api")
+    app.include_router(stores.router, prefix="/api")
     app.include_router(data.router, prefix="/api")
 
     # Va al final porque "/" captura cualquier ruta que no sea de la API.
