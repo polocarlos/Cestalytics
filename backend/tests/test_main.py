@@ -6,27 +6,38 @@ from app.main import create_app
 from app.settings import Settings
 
 
-def create_client(static_dir: Path | None = None, host: str = "localhost") -> TestClient:
-    app = create_app(Settings(static_dir=static_dir))
-    return TestClient(app, base_url=f"http://{host}")
-
-
-def test_health_reports_ok() -> None:
-    response = create_client().get("/api/health")
+def test_health_reports_ok(client: TestClient) -> None:
+    response = client.get("/api/health")
 
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
 
 
-def test_unknown_host_is_rejected() -> None:
-    response = create_client(host="example.com").get("/api/health")
+def test_unknown_host_is_rejected(client: TestClient) -> None:
+    response = client.get("/api/health", headers={"Host": "example.com"})
 
     assert response.status_code == 400
 
 
+def test_changes_from_another_website_are_rejected(client: TestClient) -> None:
+    for origin in ("https://example.com", "null", "http://localhost.example.com"):
+        response = client.delete("/api/receipts/1", headers={"Origin": origin})
+        assert response.status_code == 403
+
+
+def test_changes_from_the_app_itself_are_allowed(client: TestClient) -> None:
+    response = client.delete("/api/receipts/1", headers={"Origin": "http://localhost:8080"})
+
+    # Supera el control de origen y llega a la ruta, que no encuentra el ticket.
+    assert response.status_code == 404
+
+
 def test_web_and_api_share_the_same_server(tmp_path: Path) -> None:
-    (tmp_path / "index.html").write_text("<h1>Cestalytics</h1>", encoding="utf-8")
-    client = create_client(static_dir=tmp_path)
+    static_dir = tmp_path / "static"
+    static_dir.mkdir()
+    (static_dir / "index.html").write_text("<h1>Cestalytics</h1>", encoding="utf-8")
+    app = create_app(Settings(database_path=tmp_path / "test.db", static_dir=static_dir))
+    client = TestClient(app, base_url="http://localhost")
 
     assert "Cestalytics" in client.get("/").text
     assert client.get("/api/health").json() == {"status": "ok"}

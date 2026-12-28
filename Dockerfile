@@ -22,6 +22,7 @@ USER cestalytics
 
 ENV PATH="/srv/.venv/bin:$PATH" \
     PYTHONUNBUFFERED=1 \
+    CESTALYTICS_DATABASE_PATH=/data/cestalytics.db \
     CESTALYTICS_STATIC_DIR=/srv/static
 EXPOSE 8000
 HEALTHCHECK --interval=10s --timeout=3s --start-period=10s --retries=3 \

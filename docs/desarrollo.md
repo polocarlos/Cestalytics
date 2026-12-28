@@ -33,9 +33,28 @@ Son las mismas que ejecuta la integración continua.
 ## Organización
 
 - `backend/app/api/`: rutas HTTP, sin lógica de negocio.
-- `backend/tests/`: tests de la API.
+- `backend/app/parsers/`: un parser por supermercado. Reciben texto y devuelven datos.
+- `backend/app/services/`: lectura de PDF e importación.
+- `backend/app/db/`: tablas y migraciones.
+- `backend/tests/`: tests con tickets inventados.
 - `frontend/src/api/`: llamadas a la API.
 - `frontend/src/styles/`: colores, tipografía y estilos generales.
+
+## Cambiar la base de datos
+
+En desarrollo está en `backend/data/cestalytics.db`. Al arrancar, la API aplica las migraciones pendientes. Si cambias `app/db/models.py`, crea una migración y revísala antes de usarla:
+
+```bash
+cd backend
+uv run alembic upgrade head
+uv run alembic revision --autogenerate --rev-id 0002 -m "qué cambia"
+```
+
+Un test comprueba que las migraciones y los modelos coinciden.
+
+## Tickets reales en los tests
+
+Si existe `tickets/mercadona/`, `uv run pytest` importa también esos PDF en una base de datos temporal. La prueba solo compara recuentos y nunca muestra contenido. Sin esa carpeta, se omite.
 
 ## Datos personales
 

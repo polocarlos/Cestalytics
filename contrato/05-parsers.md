@@ -21,7 +21,7 @@ Los parsers reciben texto y devuelven datos, sin tocar la base de datos ni el PD
 5. Guardar todo en una transacción.
 6. Clasificar productos y calcular el IVA por línea.
 
-Una línea no reconocida dentro de la tabla de productos nunca se ignora: deja el ticket «por revisar» y se muestra.
+Una línea no reconocida dentro de la tabla de productos nunca se ignora: deja el ticket «por revisar» y se muestra al subirlo. No se guarda: en el texto saneado queda una marca en su lugar, porque podría contener cualquier dato.
 
 ## IVA por producto
 

@@ -19,12 +19,12 @@ Cada fase termina con algo que se puede comprobar, y requiere aprobación para p
 Parsers, saneado, base de datos, duplicados e importación por la API.
 
 **Aceptación**
-- [ ] Los 196 tickets reales de Mercadona se importan y cuadran al céntimo.
-- [ ] Un PDF que no es un ticket de Mercadona se rechaza con un mensaje claro.
-- [ ] Un PDF escaneado, sin texto, muestra su propio aviso.
-- [ ] Volver a subir todo, también con los ficheros renombrados, no crea compras nuevas.
-- [ ] Hay una prueba pública por cada variante conocida.
-- [ ] Ningún dato personal excluido aparece en la base de datos.
+- [x] Los 196 tickets reales de Mercadona se importan y cuadran al céntimo.
+- [x] Un PDF que no es un ticket de Mercadona se rechaza con un mensaje claro.
+- [x] Un PDF escaneado, sin texto, muestra su propio aviso.
+- [x] Volver a subir todo, también con los ficheros renombrados, no crea compras nuevas.
+- [x] Hay una prueba pública por cada variante conocida.
+- [x] Ningún dato personal excluido aparece en la base de datos.
 
 ## Fase 2. Productos, categorías, IVA y bandejas
 **Aceptación**

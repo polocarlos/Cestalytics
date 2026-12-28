@@ -14,7 +14,7 @@
 Única por `chain` + `store_code`. Si la dirección varía entre tickets, se conserva la más reciente.
 
 ### `receipts`
-`id`, `store_id`, `kind` (`purchase` o `refund`), `receipt_number`, `purchased_at`, `total_cents`, `refund_of_number`, `sanitized_text`, `parser_name`, `parser_version`, `status` (`ok`, `needs_review` o `accepted`), `imported_at`
+`id`, `store_id`, `kind` (`purchase` o `refund`), `receipt_number`, `purchased_at`, `total_cents`, `refund_of_number`, `sanitized_text`, `parser_name`, `parser_version`, `status` (`ok`, `needs_review` o `accepted`), `review_reason`, `imported_at`
 
 ### `imported_files`
 `id`, `file_name`, `file_sha256`, `receipt_id`, `imported_at`
