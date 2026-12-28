@@ -1,0 +1,42 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--color-white);
+  color: var(--color-ink);
+  font-family: var(--font-family);
+  line-height: 1.5;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-light-blue);
+  outline-offset: 2px;
+}
+
+.welcome {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 20vh 1.5rem 3rem;
+}
+
+.welcome h1 {
+  margin: 0;
+  color: var(--color-shelf-blue);
+  font-size: clamp(2.5rem, 9vw, 4rem);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.welcome p {
+  margin: 1rem 0 0;
+  font-size: 1.25rem;
+}
+
+.welcome .welcome-status {
+  color: var(--color-slate);
+  font-size: 1rem;
+}

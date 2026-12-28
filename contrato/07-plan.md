@@ -1,0 +1,75 @@
+# Plan por fases
+
+Cada fase termina con algo que se puede comprobar, y requiere aprobación para pasar a la siguiente.
+
+## Fase 0. Preparación
+- Corregir `.gitignore`:
+  - añadir los ficheros SQLite (`*.db`, `*.sqlite3` y auxiliares);
+  - limitar la regla `lib/`, que ahora también ocultaría `frontend/src/lib/`.
+- Crear la estructura, las dependencias por componente, Docker, la integración continua y la licencia MIT.
+- Dejar fuera del repositorio el script de Gmail y sus dependencias, que hoy ocupan `requirements.txt`. El fichero local no se borra.
+
+**Aceptación**
+- [x] `docker compose up` muestra una página y la API responde en `localhost`.
+- [ ] La integración continua pasa.
+- [x] `git check-ignore` confirma que tickets, bases de datos, `.env` y `config/secrets/` están excluidos.
+- [x] Se ha comprobado en GitHub que el repositorio es privado.
+
+## Fase 1. Lectura de tickets
+Parsers, saneado, base de datos, duplicados e importación por la API.
+
+**Aceptación**
+- [ ] Los 196 tickets reales de Mercadona se importan y cuadran al céntimo.
+- [ ] Un PDF que no es un ticket de Mercadona se rechaza con un mensaje claro.
+- [ ] Un PDF escaneado, sin texto, muestra su propio aviso.
+- [ ] Volver a subir todo, también con los ficheros renombrados, no crea compras nuevas.
+- [ ] Hay una prueba pública por cada variante conocida.
+- [ ] Ningún dato personal excluido aparece en la base de datos.
+
+## Fase 2. Productos, categorías, IVA y bandejas
+**Aceptación**
+- [ ] Todo IVA `proven` coincide con el reparto del ticket, y ningún ticket queda descuadrado al propagar.
+- [ ] Los cambios de tipo en el tiempo se respetan.
+- [ ] Al menos el 85 % del importe real tiene categoría automática. Se revisa a mano una muestra de 100 líneas, con un 95 % de aciertos o más.
+- [ ] El IVA de todos los tickets reales se calcula en menos de 5 segundos y se informa de la cobertura por procedencia.
+- [ ] En series simuladas sin cambio de precio, el aviso de las bandejas salta en torno al 1 % de los casos.
+
+## Fase 3. Interfaz y análisis
+Subida, resumen, productos, cesta, primera necesidad, tickets y correcciones.
+
+**Aceptación**
+- [ ] El recorrido completo, de subir un PDF a corregir una categoría, pasa en Playwright.
+- [ ] Los totales de la interfaz coinciden con una consulta independiente a la base de datos.
+- [ ] Todo valor deducido o estimado está señalado.
+- [ ] Se cumplen los mínimos de [06-diseno.md](06-diseno.md).
+
+## Fase 4. Mapa
+**Aceptación**
+- [ ] Una tienda ya situada no genera otra petición a Nominatim.
+- [ ] Una tienda cuya dirección no se encuentra se puede situar a mano.
+- [ ] Sin conexión, el resto de la app funciona y la lista de tiendas se ve.
+
+## Fase 5. Demo y publicación
+Datos ficticios, PDF de ejemplo, README con capturas, guía para añadir supermercados y revisión final.
+
+**Aceptación**
+- [ ] En un equipo limpio con Docker, siguiendo solo el README, se llega a la demo.
+- [ ] Todas las capturas proceden de la demo.
+- [ ] Se ha revisado **todo el historial** de Git, no solo la última versión, en busca de datos personales y claves.
+- [ ] El README indica la licencia MIT y que no hay relación con Mercadona.
+- [ ] El autor da el visto bueno antes de hacer público el repositorio.
+
+Aquí termina la v1.
+
+## Fases posteriores
+- **Fase 6:** índice de precios personal y demo pública.
+- **Fase 7:** capa de IA, con contrato propio.
+
+## Riesgos
+
+| Riesgo | Respuesta |
+|---|---|
+| Un supermercado cambia el formato | Validación de sumas, estado «por revisar» y versión del parser |
+| Confundir peso con precio | Aviso solo si el cambio es significativo, con el límite del método a la vista |
+| Filtrar datos al publicar | Datos ficticios, lista de permitidos y revisión del historial |
+| La clasificación manual cansa | Ordenar lo pendiente por gasto |

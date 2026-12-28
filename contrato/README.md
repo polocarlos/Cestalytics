@@ -1,0 +1,36 @@
+# Contrato de Cestalytics
+
+**Estado: aprobado el 28 de diciembre de 2026.** En curso: fase 0.
+
+Cestalytics es una aplicación local que lee los tickets en PDF de Mercadona y muestra en qué se va el dinero y cómo cambian los precios.
+
+| Documento | Qué fija |
+|---|---|
+| [01-hallazgos.md](01-hallazgos.md) | Qué contienen de verdad los PDF |
+| [02-alcance.md](02-alcance.md) | Funciones de la v1, funciones posteriores y exclusiones |
+| [03-arquitectura.md](03-arquitectura.md) | Componentes, API, privacidad y capa de IA prevista |
+| [04-modelo-datos.md](04-modelo-datos.md) | Tablas, reglas de integridad y procedencia de cada dato |
+| [05-parsers.md](05-parsers.md) | Lectura de tickets, validación, IVA y categorías |
+| [06-diseno.md](06-diseno.md) | Identidad visual, pantallas y gráficos |
+| [07-plan.md](07-plan.md) | Fases y criterios de aceptación |
+
+## Decisiones tomadas
+
+| Nº | Decisión | Resultado |
+|---|---|---|
+| D1 | Nombre | Cestalytics |
+| D2 | Primera necesidad | Lista de categorías básicas, visible y editable. No se usa el IVA |
+| D3 | Contenedores | Uno solo, con todo lo necesario |
+| D4 | PDF subidos | No se guardan. Queda un registro con su nombre para no contarlos dos veces |
+| D5 | Licencia | MIT |
+| D6 | Descarga desde Gmail | Fuera de la v1. Posible extra futuro |
+| D7 | Idioma | Interfaz y documentación en español; código en inglés |
+| D8 | Supermercados | Solo Mercadona en la v1. Consum se aplaza por falta de tickets |
+| D9 | Bandejas de peso variable | Estimación estadística del importe habitual |
+| D10 | IVA por producto | Método sencillo y rápido. Lo que no se resuelve queda sin determinar |
+| D11 | Estilo de código | Prima la legibilidad, aunque ocupe más líneas |
+| D12 | Tickets escaneados | Aviso claro en la v1. El OCR se estudiará más adelante |
+
+## Cambios al contrato
+
+Una vez aprobado, todo cambio de alcance se anota aquí con fecha y motivo.

@@ -1,2 +1,23 @@
 # Cestalytics
-Análisis de tickets de supermercado: evolución de precios, comparativas y hábitos de compra
+
+Aplicación local para analizar tickets de Mercadona en PDF: en qué se va el dinero y cómo cambian los precios. Tus datos se quedan en tu ordenador.
+
+> **En desarrollo.** De momento solo está la base del proyecto: todavía no se pueden subir tickets. El plan y las decisiones están en [contrato/](contrato/README.md).
+
+## Arrancar
+
+Solo necesitas [Docker](https://docs.docker.com/get-started/get-docker/).
+
+```bash
+docker compose up --build
+```
+
+Abre <http://localhost:8080>. Para pararla, pulsa `Ctrl+C`.
+
+## Desarrollo
+
+Para trabajar en el código con recarga automática, consulta [docs/desarrollo.md](docs/desarrollo.md).
+
+## Licencia
+
+[MIT](LICENSE). Proyecto independiente, sin relación con Mercadona.

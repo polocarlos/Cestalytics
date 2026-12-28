@@ -1,0 +1,11 @@
+# Se ignora todo y se permite solo lo necesario, para que ningún ticket
+# ni secreto pueda acabar en la imagen.
+*
+!backend/pyproject.toml
+!backend/uv.lock
+!backend/app
+!frontend
+frontend/node_modules
+frontend/dist
+**/__pycache__
+**/.env*
