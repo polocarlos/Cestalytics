@@ -116,6 +116,8 @@ test('se puede llegar al contenido con el teclado', async ({ page }) => {
   await page.getByRole('link', { name: 'Productos' }).focus()
   await page.keyboard.press('Enter')
   await expect(page.getByRole('main')).toBeFocused()
+  // Sin esta espera, Tab podría pulsarse antes de que exista el enlace.
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Sube tus tickets')
   await page.keyboard.press('Tab')
   await expect(page.getByRole('main').getByRole('link', { name: 'Subir tickets' })).toBeFocused()
 })
