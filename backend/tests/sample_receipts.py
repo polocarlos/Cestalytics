@@ -115,3 +115,32 @@ def make_scanned_pdf() -> bytes:
     canvas.rect(60, 400, 200, 300, fill=1)
     canvas.save()
     return buffer.getvalue()
+
+
+def make_simple_receipt(
+    day: int, products: list[tuple[str, int]], vat_lines: list[str] | None = None
+) -> str:
+    """Crea un ticket de enero de 2026 con los productos y precios indicados, en céntimos.
+
+    Sin desglose de IVA explícito, todo lleva el 0 %, que evita los redondeos.
+    """
+    total = format_cents(sum(price for _, price in products))
+    lines = [f"1 {name} {format_cents(price)}" for name, price in products]
+    return "\n".join(
+        [
+            "MERCADONA, S.A. A-46103834",
+            "C/ INVENTADA, 12",
+            "46999 VILLAEJEMPLO",
+            f"{day:02}/01/2026 12:00 OP: 1",
+            f"FACTURA SIMPLIFICADA: 9999-030-{day:06}",
+            "Descripción P. Unit Importe",
+            *lines,
+            f"TOTAL (€) {total}",
+            "IVA BASE IMPONIBLE (€) CUOTA (€)",
+            *(vat_lines or [f"0% {total} 0,00"]),
+        ]
+    )
+
+
+def format_cents(cents: int) -> str:
+    return f"{cents // 100},{cents % 100:02}"

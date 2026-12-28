@@ -34,7 +34,8 @@ Son las mismas que ejecuta la integración continua.
 
 - `backend/app/api/`: rutas HTTP, sin lógica de negocio.
 - `backend/app/parsers/`: un parser por supermercado. Reciben texto y devuelven datos.
-- `backend/app/services/`: lectura de PDF e importación.
+- `backend/app/services/`: lectura de PDF, importación, productos, IVA y estadística de bandejas.
+- `backend/app/categorization/`: categorías y palabras que las identifican, en `catalog.toml`.
 - `backend/app/db/`: tablas y migraciones.
 - `backend/tests/`: tests con tickets inventados.
 - `frontend/src/api/`: llamadas a la API.
@@ -47,7 +48,7 @@ En desarrollo está en `backend/data/cestalytics.db`. Al arrancar, la API aplica
 ```bash
 cd backend
 uv run alembic upgrade head
-uv run alembic revision --autogenerate --rev-id 0002 -m "qué cambia"
+uv run alembic revision --autogenerate --rev-id 0003 -m "qué cambia"
 ```
 
 Un test comprueba que las migraciones y los modelos coinciden.

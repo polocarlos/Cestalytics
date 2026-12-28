@@ -22,7 +22,7 @@
 Registro de los PDF agregados. Un ticket puede tener varios ficheros si se subió con nombres distintos. Solo se anotan los que contienen un ticket válido.
 
 ### `receipt_lines`
-`id`, `receipt_id`, `position`, `raw_name`, `product_id`, `quantity_milli`, `unit` (`unit` o `kg`), `unit_price_cents`, `unit_price_source` (`printed` o `computed`), `amount_cents`, `vat_rate_bp`, `vat_source`
+`id`, `receipt_id`, `position`, `alias_id`, `quantity_milli`, `unit` (`unit` o `kg`), `unit_price_cents`, `unit_price_source` (`printed` o `computed`), `amount_cents`, `vat_rate_bp`, `vat_source`
 
 `vat_rate_bp` guarda el tipo en centésimas de punto (7,5 % = 750), y puede ser nulo.
 
@@ -33,10 +33,12 @@ Registro de los PDF agregados. Un ticket puede tener varios ficheros si se subi�
 `id`, `chain`, `display_name`, `category_id`, `category_source` (`rule`, `manual` o `ai`), `variable_weight`, `variable_weight_source` (`rule` o `manual`)
 
 ### `product_aliases`
-`chain`, `raw_name`, `product_id`. Única por `chain` + `raw_name`. Unir productos cambia el alias, no las líneas originales, y por eso se puede deshacer.
+`id`, `chain`, `raw_name`, `product_id`. Única por `chain` + `raw_name`. Cada línea apunta al nombre impreso y cada nombre, a un producto. Unir productos solo cambia el segundo enlace, y por eso se puede deshacer.
 
 ### `categories`
-`id`, `name`, `is_essential`, `sort_order`
+`id`, `key`, `name`, `group_name`, `is_essential`, `sort_order`
+
+`key` identifica la categoría en el fichero de reglas. `group_name` reúne varias en un mismo grupo, como «Pan» y «Bollería y galletas».
 
 ## Procedencia del IVA de una línea
 

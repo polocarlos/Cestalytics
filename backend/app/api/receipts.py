@@ -8,8 +8,9 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload
 
 from app.api.dependencies import SessionDependency
-from app.db.models import Receipt, ReceiptStatus
+from app.db.models import Receipt, ReceiptStatus, VatSource
 from app.parsers.base import ReceiptKind, Unit, UnitPriceSource
+from app.services.products import refresh_derived_data
 
 router = APIRouter(prefix="/receipts")
 
@@ -35,6 +36,9 @@ class LineResponse(ResponseModel):
     unit_price_cents: int
     unit_price_source: UnitPriceSource
     amount_cents: int
+    # Nulo si no se ha podido determinar.
+    vat_rate_bp: int | None
+    vat_source: VatSource | None
 
 
 class VatResponse(ResponseModel):
@@ -89,6 +93,7 @@ def accept_receipt(receipt_id: int, session: SessionDependency) -> ReceiptDetail
     if receipt.status is not ReceiptStatus.NEEDS_REVIEW:
         raise HTTPException(status.HTTP_409_CONFLICT, "Este ticket no está pendiente de revisión.")
     receipt.status = ReceiptStatus.ACCEPTED
+    refresh_derived_data(session)
     session.commit()
     return ReceiptDetail.model_validate(receipt)
 
@@ -97,6 +102,7 @@ def accept_receipt(receipt_id: int, session: SessionDependency) -> ReceiptDetail
 def delete_receipt(receipt_id: int, session: SessionDependency) -> None:
     """Borra el ticket y su registro de ficheros, de modo que se puede volver a subir."""
     session.delete(_get_or_404(session, receipt_id))
+    refresh_derived_data(session)
     session.commit()
 
 

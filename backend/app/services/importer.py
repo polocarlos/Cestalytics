@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 
 from app.db.models import (
     ImportedFile,
+    ProductAlias,
     Receipt,
     ReceiptLine,
     ReceiptStatus,
@@ -22,6 +23,7 @@ from app.db.models import (
 from app.parsers.base import ParsedReceipt, ParsedStore, ReceiptFormatError, ReceiptParser
 from app.parsers.registry import find_parser
 from app.services.pdf_text import PdfReadError, PdfTextReader, ScannedPdfError
+from app.services.products import find_or_create_aliases, refresh_derived_data
 
 logger = logging.getLogger(__name__)
 
@@ -74,6 +76,11 @@ class ReceiptImporter:
                 message = "Ha ocurrido un error inesperado al leer este fichero."
                 return ImportResult(file_name, ImportStatus.ERROR, message)
 
+    def refresh_products(self) -> None:
+        """Recalcula los productos. Se llama una vez por subida, no por fichero."""
+        with self._lock, Session(self._engine) as session, session.begin():
+            refresh_derived_data(session)
+
     def _import(self, file_name: str, content: bytes) -> ImportResult:
         file_sha256 = hashlib.sha256(content).hexdigest()
         now = datetime.now()
@@ -96,7 +103,9 @@ class ReceiptImporter:
                 return _register_duplicate(known_receipt, file_name, file_sha256, now)
 
             _refresh_address(session, store, parsed)
-            receipt = _build_receipt(parsed, parser, store, now)
+            raw_names = {line.raw_name for line in parsed.lines}
+            aliases = find_or_create_aliases(session, store.chain, raw_names)
+            receipt = _build_receipt(parsed, parser, store, aliases, now)
             receipt.files.append(
                 ImportedFile(file_name=file_name, file_sha256=file_sha256, imported_at=now)
             )
@@ -166,7 +175,11 @@ def _refresh_address(session: Session, store: Store, parsed: ParsedReceipt) -> N
 
 
 def _build_receipt(
-    parsed: ParsedReceipt, parser: ReceiptParser, store: Store, now: datetime
+    parsed: ParsedReceipt,
+    parser: ReceiptParser,
+    store: Store,
+    aliases: dict[str, ProductAlias],
+    now: datetime,
 ) -> Receipt:
     review_reason = _find_review_reason(parsed)
     return Receipt(
@@ -185,7 +198,7 @@ def _build_receipt(
         lines=[
             ReceiptLine(
                 position=position,
-                raw_name=line.raw_name,
+                alias=aliases[line.raw_name],
                 quantity_milli=line.quantity_milli,
                 unit=line.unit,
                 unit_price_cents=line.unit_price_cents,

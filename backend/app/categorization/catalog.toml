@@ -1,0 +1,249 @@
+# Categorías de producto y palabras que las identifican.
+#
+# Cómo se elige la categoría de un producto:
+#   1. El nombre se pasa a minúsculas, sin acentos ni signos.
+#   2. Una clave coincide si todas sus palabras aparecen en el nombre, en ese
+#      orden. Un asterisco final admite cualquier terminación: «gallet*».
+#   3. Gana la clave con más palabras, por ser la más específica.
+#   4. Si empatan, gana la categoría que aparece antes en este fichero.
+#
+# «essential» marca las categorías de primera necesidad (contrato, D2). Es solo
+# el valor inicial: cada usuario puede cambiarlo en la aplicación.
+#
+# Usa palabras genéricas. No copies aquí tu lista de la compra.
+
+[[categories]]
+key = "prepared"
+name = "Platos preparados"
+group = "Platos preparados"
+essential = false
+keywords = [
+    "pizza*", "lasana*", "canelones", "croqueta*", "empanada", "empanadilla*", "gyoza*",
+    "tortilla pat*", "tortilla cebolla", "torti pincho", "flautas", "noodle*", "yakisoba",
+    "yak bolsa", "sandwich*", "bocadillo*", "ensalada pasta", "ensaladilla", "hummus",
+    "guacamole", "gazpacho", "salmorejo", "crema calabacin", "crema calabaza", "crema setas",
+    "crema verduras", "c calabacin", "sopa", "caldo", "c pollo", "fritada", "pisto",
+    "relleno fajitas", "pollo patatas", "pollo teriyaki", "pollo rebozado", "crunchy chicken",
+    "chicken", "pure patatas", "salmon verduras", "rolls", "seitan", "tofu", "paella",
+    "fabada", "cocido madrileno", "sushi", "kebab*",
+]
+
+[[categories]]
+key = "frozen"
+name = "Helados y hielo"
+group = "Congelados"
+essential = false
+keywords = ["helado*", "helado sandwich", "sandwich cookie", "sorbete", "hielo", "hielo cocktail"]
+
+[[categories]]
+key = "cleaning_home"
+name = "Limpieza y hogar"
+group = "Limpieza y hogar"
+essential = false
+keywords = [
+    "lavavajillas", "detergente", "suavizante", "suavi", "lejia", "limpia*", "limpieza",
+    "antical", "insecticida", "recambio", "bayeta*", "estropajo*", "rollo cocina",
+    "rollo hogar", "servil*", "film", "aluminio", "b cierra", "b grandes", "b mini", "papelera",
+    "bolsa basura", "b basura", "pila", "vela", "vaso*", "hermetico", "recipientes", "moldes",
+    "envase", "perfumador", "varitas", "rasqueta", "borrador", "ambientador", "fregona",
+    "escoba", "quitamanchas", "friegasuelos", "bombilla*",
+]
+
+[[categories]]
+key = "personal_care"
+name = "Cuidado personal"
+group = "Higiene y cuidado personal"
+essential = false
+keywords = [
+    "depil", "preservativo*", "pre sensitivo", "afeitar", "gel afeitar", "maquina sport",
+    "cargador", "maquinilla*", "colonia", "maquillaje", "agua oxigenada", "tapones oidos",
+    "pinza punta", "toalla turbante", "esponja bano", "crema hidratante", "crema manos",
+    "laca", "esmalte", "tinte", "protector solar",
+]
+
+[[categories]]
+key = "hygiene"
+name = "Higiene básica"
+group = "Higiene y cuidado personal"
+essential = true
+keywords = [
+    "higienico", "champu*", "gel", "desodorante", "deo", "antiman*", "spray hombre",
+    "dentifrico", "pasta dental", "cepillo dent*", "cepillo medio", "enj", "enjuague", "jabon",
+    "compresa*", "tampon*", "salvaslip*", "panal*", "panuelos", "toallita*", "toa bebe",
+    "acondicionador",
+]
+
+[[categories]]
+key = "other"
+name = "Otros"
+group = "Otros"
+essential = false
+keywords = ["bolsa plastico", "bolsa isotermica", "bolsa rafia", "bolsa compra", "bolsa papel"]
+
+[[categories]]
+key = "bread"
+name = "Pan"
+group = "Pan y bollería"
+essential = true
+keywords = [
+    "pan", "barra", "baguette", "chapata", "brioche", "hogaza", "regana*", "picos",
+    "rosegones", "colines", "anitines", "tortilla trigo", "tortillas mexicanas",
+    "integral trigo", "t 100 integrales",
+]
+
+[[categories]]
+key = "drinks"
+name = "Refrescos y alcohol"
+group = "Bebidas"
+essential = false
+keywords = [
+    "cerv", "cerveza*", "cer 0", "cola", "coca cola", "refresco*", "sprite", "tea", "sangria",
+    "vino", "tinto", "ron", "ginebra", "whisky", "vodka", "frizzante", "cava", "sidra",
+    "horchata", "zumo*", "nectar", "gaseosa", "tonica", "antiox", "bebida", "isotonica",
+]
+
+[[categories]]
+key = "water"
+name = "Agua"
+group = "Bebidas"
+essential = true
+keywords = ["agua", "bronchales", "font vella", "fontebil", "lanjaron", "bezoya", "solan"]
+
+[[categories]]
+key = "pastries"
+name = "Bollería y galletas"
+group = "Pan y bollería"
+essential = false
+keywords = [
+    "gallet*", "gall", "marias", "cookie*", "croissant*", "magdalena*", "bizcocho*", "sobao*",
+    "fartons", "napolitana*", "napo", "tarta", "muffin*", "donut*", "palmera*", "rosquilla*",
+    "ensaimada*", "panettone", "velvet",
+]
+
+[[categories]]
+key = "yogurt_desserts"
+name = "Yogures, natas y postres"
+group = "Leche, yogures y huevos"
+essential = false
+keywords = [
+    "yogur*", "yog", "griego", "kefir", "natillas", "flan", "mousse", "nata", "mantequilla",
+    "margarina", "proteina natural", "cuajada", "arroz leche",
+]
+
+[[categories]]
+key = "breakfast"
+name = "Café, cacao y cereales"
+group = "Despensa"
+essential = false
+keywords = [
+    "cafe", "cap", "capsula*", "espresso", "descafeinado", "cacao", "muesli", "avena", "copo*",
+    "cereales", "manzanilla", "te", "infusion*",
+]
+
+[[categories]]
+key = "fish"
+name = "Pescado y marisco"
+group = "Pescado"
+essential = true
+keywords = [
+    "atun", "salmon", "merluza", "corvina", "calamar*", "chipiron*", "pulpo", "poton",
+    "boqueron*", "boq", "anchoa*", "gamb*", "langostino*", "mejillon*", "bacalao", "lubina",
+    "dorada", "sardin*", "sepia", "trucha", "surimi", "caballa", "almeja*", "berberecho*",
+]
+
+[[categories]]
+key = "deli"
+name = "Embutidos y quesos"
+group = "Charcutería y quesos"
+essential = false
+keywords = [
+    "jamon", "queso", "queso rallado", "queso pizza", "q", "mozzarella", "burrata", "ricotta",
+    "feta", "camembert", "fuet", "salchichon", "chorizo", "salchicha*", "bacon", "cintas bacon",
+    "pate", "lonchas", "taquito*", "mortadela", "sobrasada", "cecina", "salami", "pechuga 92",
+    "red sal", "m pavo", "morcilla",
+]
+
+[[categories]]
+key = "meat"
+name = "Carne"
+group = "Carne"
+essential = true
+keywords = [
+    "pollo", "pechuga", "pechuga empanada", "solomillo", "lomo", "filetes lomo", "ternera",
+    "cerdo", "burger", "burger queso", "hamburguesa*", "vacun*", "anojo", "escalopin",
+    "longaniza*", "panceta", "secreto", "brocheta", "pincho", "alas", "lagrimitas", "cachopo",
+    "carrillada", "carrillera*", "costilla*", "conejo", "cordero", "pavo", "medallon*",
+    "filete marinado", "picada", "albondiga*", "entrecot", "chuleta*",
+]
+
+[[categories]]
+key = "sweets_snacks"
+name = "Dulces y aperitivos"
+group = "Dulces y aperitivos"
+essential = false
+keywords = [
+    "chocolate", "chocolate cookies", "choco", "choc", "choc cacao", "cho leche", "porciones cacao",
+    "negro almendra*", "negro crujiente", "crema avellana", "nutticream", "turron*", "bombon*",
+    "polvoron*", "mazapan*", "chicle*", "caramelo*", "golosina*", "gominola*", "cintas fresa",
+    "tubos fresa", "cacahuete*", "almendra*", "nuez", "nueces", "pistacho*", "avellana*",
+    "anacardo*", "pipa", "pipas", "pi calabaza", "cocktail", "palomit*", "palomit* mantequilla", "nachos", "patatas",
+    "pat", "p tubo", "tortita*", "barrita*", "barrita cereal*", "barrita muesli", "aceituna*",
+    "aceituna r", "ac", "banderillas", "mini saladas", "tostado", "snack", "datil*",
+]
+
+[[categories]]
+key = "legumes_rice_pasta"
+name = "Legumbres, arroz y pasta"
+group = "Despensa"
+essential = true
+keywords = [
+    "spaghetti", "espagueti*", "macarron*", "helices", "tortelloni", "ravioli", "medialunas",
+    "gnocchi", "tallarines", "fideos", "pasta", "arroz", "quinoa", "cuscus", "lenteja*",
+    "garbanzo*", "alubia*",
+]
+
+[[categories]]
+key = "oil"
+name = "Aceite"
+group = "Despensa"
+essential = true
+keywords = ["aceite"]
+
+[[categories]]
+key = "milk_eggs"
+name = "Leche y huevos"
+group = "Leche, yogures y huevos"
+essential = true
+keywords = ["leche", "huevo*", "clara*"]
+
+[[categories]]
+key = "pantry"
+name = "Salsas, conservas y especias"
+group = "Despensa"
+essential = false
+keywords = [
+    "salsa*", "salsa yogur*", "ketchup", "mayonesa", "mostaza", "allioli", "crema vinagre", "crema tex",
+    "vinagre", "vinagre vino", "sal", "pimienta", "pimieta", "pimenton", "oregano", "comino*",
+    "curry", "albahaca", "cayena", "sazonador", "sazonador pasta", "ajo perejil", "aroma", "harina", "levadura",
+    "azucar", "sacarina", "edulcorante", "miel", "sirope", "sirope avellana",
+    "caramelo liquido", "mermelada", "leche conden*", "leche evaporada", "tomate frito",
+    "tomate concentrado", "tomate natural", "tom receta", "maiz", "pimiento piquillo",
+    "melocoton alm*", "cebolla crujiente", "cebolla caramelizada", "cebollitas", "guindilla*",
+    "jalapeno*", "pepinillo*", "coco rallado",
+]
+
+[[categories]]
+key = "fruit_vegetables"
+name = "Fruta y verdura"
+group = "Fruta y verdura"
+essential = true
+keywords = [
+    "tomate*", "cherry", "t valenciano", "cebolla*", "ajo", "pimiento*", "lechuga", "corazon*",
+    "romana", "canonigos", "rucula", "brotes", "ensalada", "ens", "champinon*", "seta*",
+    "berenjena*", "calabacin*", "calabaza", "zanahoria*", "patata", "esparrago*", "brocoli",
+    "coliflor", "judia*", "pepino*", "puerro*", "apio", "espinaca*", "alcachofa*", "verdura*",
+    "jengibre", "castana*", "aguacate*", "pina", "kiwi*", "limon*", "lima", "mandarina*",
+    "naranja*", "platano*", "banana*", "manzana*", "pera*", "uva*", "fresa*", "frambuesa*",
+    "arandano*", "mango", "melon", "sandia", "melocoton*", "nectarina*", "cereza*", "granada*",
+    "frutas",
+]

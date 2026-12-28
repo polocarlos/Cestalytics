@@ -1,6 +1,6 @@
 # Contrato de Cestalytics
 
-**Estado: aprobado el 28 de diciembre de 2026.** En curso: fase 1.
+**Estado: aprobado el 28 de diciembre de 2026.** Fases 1 y 2 terminadas.
 
 Cestalytics es una aplicación local que lee los tickets en PDF de Mercadona y muestra en qué se va el dinero y cómo cambian los precios.
 

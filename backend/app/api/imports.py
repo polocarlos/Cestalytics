@@ -35,4 +35,5 @@ def import_receipts(files: list[UploadFile], importer: ImporterDependency) -> li
                 unrecognized_lines=list(result.unrecognized_lines),
             )
         )
+    importer.refresh_products()
     return responses

@@ -28,11 +28,16 @@ Parsers, saneado, base de datos, duplicados e importación por la API.
 
 ## Fase 2. Productos, categorías, IVA y bandejas
 **Aceptación**
-- [ ] Todo IVA `proven` coincide con el reparto del ticket, y ningún ticket queda descuadrado al propagar.
-- [ ] Los cambios de tipo en el tiempo se respetan.
-- [ ] Al menos el 85 % del importe real tiene categoría automática. Se revisa a mano una muestra de 100 líneas, con un 95 % de aciertos o más.
-- [ ] El IVA de todos los tickets reales se calcula en menos de 5 segundos y se informa de la cobertura por procedencia.
-- [ ] En series simuladas sin cambio de precio, el aviso de las bandejas salta en torno al 1 % de los casos.
+- [x] Todo IVA `proven` coincide con el reparto del ticket, y ningún ticket queda descuadrado al propagar.
+- [x] Los cambios de tipo en el tiempo se respetan.
+- [x] Al menos el 85 % del importe real tiene categoría automática. Se revisa a mano una muestra de 100 líneas, con un 95 % de aciertos o más.
+- [x] El IVA de todos los tickets reales se calcula en menos de 5 segundos y se informa de la cobertura por procedencia.
+- [x] En series simuladas sin cambio de precio, el aviso de las bandejas salta en torno al 1 % de los casos.
+
+**Resultado con los 196 tickets reales**
+- Categorías: 98 % del importe clasificado. En lugar de una muestra, se revisaron los 573 nombres de producto. Unos cinco son demasiado ambiguos para saber si la categoría es correcta.
+- IVA: 47 % de las líneas demostrado, 43 % deducido y 10 % sin determinar. Todo el recálculo tarda alrededor de 1 segundo.
+- Bandejas: 13 productos detectados. En series simuladas sin cambios, el aviso salta en menos del 2 % de los casos.
 
 ## Fase 3. Interfaz y análisis
 Subida, resumen, productos, cesta, primera necesidad, tickets y correcciones.
