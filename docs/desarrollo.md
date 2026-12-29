@@ -115,7 +115,7 @@ uv run --group desktop python -m scripts.build_desktop
 uv run python -m scripts.check_desktop dist/Cestalytics/Cestalytics.exe
 ```
 
-La prueba usa una carpeta de datos temporal, no la tuya.
+La prueba usa una carpeta de datos temporal, no la tuya. Hay que crearlo con el Python que descarga uv: con otros puede faltar una biblioteca.
 
 ## Datos personales
 

@@ -15,6 +15,9 @@ permissions:
 jobs:
   build:
     runs-on: windows-latest
+    env:
+      # Con el Python que trae GitHub, al programa le falta una biblioteca y no arranca.
+      UV_PYTHON_PREFERENCE: only-managed
     defaults:
       run:
         shell: bash
