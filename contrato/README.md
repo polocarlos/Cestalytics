@@ -26,7 +26,7 @@ Cestalytics es una aplicación local que lee los tickets digitales de supermerca
 |---|---|---|
 | D1 | Nombre | Cestalytics |
 | D2 | Primera necesidad | Lista de categorías básicas, visible y editable. No se usa el IVA |
-| D3 | Contenedores | Uno solo, con todo lo necesario |
+| D3 | Contenedores | Uno solo, con todo lo necesario. En Windows, además, un programa sin Docker |
 | D4 | PDF subidos | No se guardan. Queda un registro con su nombre para no contarlos dos veces |
 | D5 | Licencia | MIT |
 | D6 | Descarga desde Gmail | Fuera de la v1. Posible extra futuro |
@@ -46,6 +46,7 @@ Una vez aprobado, todo cambio de alcance se anota aquí con fecha y motivo.
 
 | Fecha | Cambio | Motivo |
 |---|---|---|
+| 29 de diciembre de 2026 | La fase 11 incluye un programa de Windows que no necesita Docker | Instalar Docker era el paso más difícil |
 | 29 de diciembre de 2026 | Nueva fase 10: varios supermercados, empezando por Consum. La instalación pasa a ser la fase 11 y la IA, la 12 | La aplicación se había centrado demasiado en Mercadona |
 | 29 de diciembre de 2026 | La demo pública no tiene servidor: lee respuestas calculadas de antemano | Garantiza que no puede recibir tickets reales, y se aloja gratis |
 | 29 de diciembre de 2026 | Pasillos y categorías se filtran en un solo directorio de dos niveles, y se añade el filtro por cambio de precio | Había dos controles para lo mismo |

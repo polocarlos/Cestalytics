@@ -1,5 +1,7 @@
 CESTALYTICS
 
+Esta es la versión para Docker. En Windows hay otra más sencilla, que no lo necesita.
+
 Antes de empezar, instala Docker Desktop:
 https://www.docker.com/products/docker-desktop/
 

@@ -17,7 +17,7 @@ Navegador ──► teselas de OpenStreetMap (solo al abrir el mapa)
 
 ## Un solo contenedor (D3)
 
-`docker compose up` levanta un único contenedor con todo lo necesario. Quien lo use no instala Python ni Node.
+`docker compose up` levanta un único contenedor con todo lo necesario. Quien lo use no instala Python ni Node. En Windows hay además un programa que no necesita Docker, con el mismo código: ver [12-instalacion.md](12-instalacion.md).
 
 La imagen se construye en dos etapas. En la primera, Node compila la web. La segunda contiene Python, la API y la web ya compilada. Node no hace falta para ejecutar la app, así que no ocupa espacio en la imagen final.
 
@@ -100,7 +100,7 @@ La importación es síncrona: extraer el texto de 209 tickets llevó menos de 2 
 - Límites: 5 MB por fichero, comprobación de que es un PDF y tiempo máximo de lectura.
 - Los registros no incluyen contenido de los tickets.
 - Fuentes e iconos van incluidos en la app. Sin analítica ni telemetría.
-- SQLite usa un volumen de Docker, no una carpeta de Windows, para evitar problemas de bloqueo.
+- Con Docker, SQLite usa un volumen y no una carpeta de Windows, para evitar problemas de bloqueo. El programa de Windows no tiene ese problema: abre el fichero directamente.
 
 ## Capa de IA (prevista, no implementada)
 

@@ -127,6 +127,7 @@ Instalar, actualizar y guardar copias sin conocimientos técnicos, según [12-in
 - [x] En Windows, un doble clic arranca la aplicación y la abre en el navegador.
 - [x] Una copia de seguridad recupera tickets y correcciones, también si es de una versión anterior.
 - [x] Un fichero dañado o ajeno se rechaza sin cambiar nada.
+- [x] En Windows funciona sin Docker ni otros programas.
 - [x] Actualizar conserva los datos.
 - [ ] La primera versión está publicada y se instala siguiendo solo la guía.
 

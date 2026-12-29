@@ -24,15 +24,13 @@ export function InstallPage() {
         }
       />
       <section className="panel">
-        <h2>En tres pasos</h2>
+        <h2>En Windows, en tres pasos</h2>
         <ol>
-          <li>Instala Docker Desktop, gratuito para uso personal.</li>
-          <li>Descarga Cestalytics y descomprime la carpeta.</li>
-          <li>
-            En Windows, haz doble clic en «Abrir Cestalytics». En Mac y Linux, la guía explica la
-            orden equivalente.
-          </li>
+          <li>Descarga Cestalytics-Windows.zip y descomprímelo.</li>
+          <li>Haz doble clic en «Cestalytics». Se abrirá en el navegador.</li>
+          <li>Pulsa «Subir tickets» y elige tus PDF.</li>
         </ol>
+        <p>En Mac y Linux hace falta Docker. La guía explica cómo.</p>
         <p>Necesitarás tus tickets digitales en PDF, de Mercadona o de Consum.</p>
       </section>
     </>

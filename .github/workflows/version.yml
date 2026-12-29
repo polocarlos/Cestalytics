@@ -1,6 +1,7 @@
 # Publica una versión al subir una etiqueta, por ejemplo «v1.0.0»:
-#   - la imagen, para que nadie tenga que compilar;
-#   - un .zip con lo necesario para arrancarla, en la página Releases.
+#   - el programa de Windows;
+#   - la imagen de Docker, para que nadie tenga que compilar;
+#   - los dos .zip de descarga, en la página Releases.
 name: Publicar una versión
 
 on:
@@ -8,12 +9,30 @@ on:
     tags: ["v*.*.*"]
 
 permissions:
-  contents: write
-  packages: write
+  contents: read
 
 jobs:
-  publish:
+  version:
     runs-on: ubuntu-latest
+    outputs:
+      number: ${{ steps.number.outputs.number }}
+    steps:
+      # «v1.0.0» pasa a ser «1.0.0».
+      - id: number
+        run: echo "number=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+
+  windows:
+    needs: version
+    uses: ./.github/workflows/windows.yml
+    with:
+      version: ${{ needs.version.outputs.number }}
+
+  publish:
+    needs: [version, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: write
     steps:
       - uses: actions/checkout@v7
       # Permite preparar también la imagen de los Mac con chip de Apple.
@@ -43,14 +62,22 @@ jobs:
           push: true
           tags: ${{ steps.metadata.outputs.tags }}
           labels: ${{ steps.metadata.outputs.labels }}
-          build-args: VERSION=${{ steps.metadata.outputs.version }}
+          build-args: VERSION=${{ needs.version.outputs.number }}
 
-      - name: Preparar el .zip
+      - uses: actions/download-artifact@v8
+        with:
+          name: Cestalytics-Windows
+          path: windows
+      - name: Preparar los .zip
         run: |
+          (cd windows && zip -qr ../Cestalytics-Windows.zip Cestalytics)
           mkdir Cestalytics
-          cp compose.yml instalacion/LEEME.txt instalacion/windows/*.cmd Cestalytics/
-          zip -r Cestalytics.zip Cestalytics
+          cp compose.yml instalacion/docker/* Cestalytics/
+          zip -r Cestalytics-Docker.zip Cestalytics
       - name: Crear la página de la versión
-        run: gh release create "$GITHUB_REF_NAME" Cestalytics.zip --title "$GITHUB_REF_NAME" --generate-notes
+        run: >
+          gh release create "$GITHUB_REF_NAME" Cestalytics-Windows.zip Cestalytics-Docker.zip
+          --title "Cestalytics $VERSION" --notes-file docs/notas-version.md
         env:
           GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version.outputs.number }}

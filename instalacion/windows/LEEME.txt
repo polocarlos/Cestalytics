@@ -1,0 +1,13 @@
+CESTALYTICS
+
+Doble clic en «Cestalytics». Se abre una ventana pequeña y, después, el navegador.
+Para cerrarla, cierra esa ventana.
+
+La carpeta «_internal» es necesaria: no la borres ni saques el programa de aquí.
+
+Tus datos se guardan en otra carpeta de este ordenador. Puedes verla si escribes
+esto en la barra de direcciones del Explorador de archivos:
+  %LOCALAPPDATA%\Cestalytics
+
+Guía completa, copia de seguridad y problemas frecuentes:
+https://github.com/polocarlos/Cestalytics/blob/main/docs/instalacion.md

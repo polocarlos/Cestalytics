@@ -1,40 +1,53 @@
 # Instalar Cestalytics
 
-Se instala una vez y después se abre como cualquier otro programa. Tus datos se quedan en tu ordenador.
+Se prepara una vez y después se abre como cualquier otro programa. Tus datos se quedan en tu ordenador.
 
-## 1. Instala Docker Desktop
+- [Windows](#windows)
+- [Mac y Linux](#mac-y-linux), con Docker
 
-Cestalytics funciona dentro de Docker, un programa gratuito para uso personal. Descárgalo de [su página](https://www.docker.com/products/docker-desktop/), instálalo y ábrelo una vez. En Windows puede pedirte que reinicies.
+## Windows
 
-## 2. Descarga Cestalytics
+1. En la página de [la última versión](https://github.com/polocarlos/Cestalytics/releases/latest), descarga `Cestalytics-Windows.zip`.
+2. Haz clic derecho en el fichero, elige **Extraer todo** y guarda la carpeta donde quieras tenerla, por ejemplo en Documentos.
+3. Abre la carpeta y haz doble clic en **Cestalytics**.
 
-En la página de [la última versión](https://github.com/polocarlos/Cestalytics/releases/latest), descarga `Cestalytics.zip` y descomprímelo donde quieras tenerlo, por ejemplo en Documentos.
+Es posible que Windows avise de que no reconoce el programa, porque no está firmado: la firma exige un certificado de pago. Pulsa «Más información» y «Ejecutar de todas formas».
 
-## 3. Ábrela
+Se abrirán una ventana pequeña y el navegador. Pulsa **Subir tickets** y elige tus PDF, o prueba antes con los datos de ejemplo.
 
-**En Windows**, haz doble clic en **Abrir Cestalytics**. Si Docker está cerrado, lo abre. La primera vez descarga la aplicación, y puede tardar unos minutos.
+![Resumen de Cestalytics](capturas/resumen.png)
 
-Es posible que Windows avise de que no reconoce el programa, porque no está firmado. Pulsa «Más información» y «Ejecutar de todas formas». Es un fichero de texto: puedes ver lo que hace con el Bloc de notas.
+**Para cerrarla**, cierra la ventana pequeña. Cerrar solo el navegador no la detiene.
 
-**En Mac y Linux**, abre un terminal en la carpeta y escribe:
+**Para tenerla a mano**, haz clic derecho en el programa y crea un acceso directo. No saques el programa de su carpeta: necesita lo que hay en ella.
+
+**Para actualizarla**, cierra Cestalytics, descarga la versión nueva y sustituye la carpeta. Tus datos están en otro sitio y se conservan, pero es buena idea guardar antes una copia.
+
+**Para desinstalarla**, borra la carpeta. Tus datos seguirán en `%LOCALAPPDATA%\Cestalytics`: escríbelo en la barra de direcciones del Explorador de archivos y borra también esa carpeta si no los quieres.
+
+## Mac y Linux
+
+Cestalytics funciona dentro de Docker, un programa gratuito para uso personal.
+
+1. Instala [Docker Desktop](https://www.docker.com/products/docker-desktop/) y ábrelo una vez.
+2. En la página de [la última versión](https://github.com/polocarlos/Cestalytics/releases/latest), descarga `Cestalytics-Docker.zip` y descomprímelo.
+3. Abre un terminal en esa carpeta y escribe:
 
 ```bash
 docker compose up --detach --no-build --wait
 ```
 
-Cestalytics estará en <http://localhost:8080>. Pulsa **Subir tickets** y elige tus PDF, o prueba antes con los datos de ejemplo.
+Cestalytics estará en <http://localhost:8080>. La primera vez tarda más, porque se descarga.
 
-![Resumen de Cestalytics](capturas/resumen.png)
-
-## En el día a día
-
-| | Windows | Mac y Linux |
+| | Mac y Linux | Windows con Docker |
 |---|---|---|
-| Abrir | «Abrir Cestalytics» | `docker compose up --detach --no-build --wait` |
-| Cerrar | «Cerrar Cestalytics» | `docker compose stop` |
-| Actualizar | «Actualizar Cestalytics» | `docker compose pull` y volver a abrirla |
+| Abrir | `docker compose up --detach --no-build --wait` | «Abrir Cestalytics» |
+| Cerrar | `docker compose stop` | «Cerrar Cestalytics» |
+| Actualizar | `docker compose pull` y volver a abrirla | «Actualizar Cestalytics» |
 
-Si no la cierras, volverá a arrancar con Docker. Actualizar conserva tus datos, pero es buena idea guardar antes una copia.
+Si no la cierras, volverá a arrancar con Docker. Actualizar conserva tus datos.
+
+**Para desinstalarla**, escribe `docker compose down --volumes --rmi all` en la carpeta. **Borra la aplicación y todos tus datos.**
 
 ## Copia de seguridad
 
@@ -45,15 +58,21 @@ Al pie de cualquier pantalla está **Tus datos y copia de seguridad**.
 - **Guardar una copia** descarga un fichero con tus tickets, tus correcciones y la posición de tus tiendas. No está cifrado: guárdalo donde solo tú puedas abrirlo.
 - **Recuperar una copia** sustituye todo lo que haya por el contenido del fichero. Si está dañado o no es de Cestalytics, no cambia nada.
 
-Sirve también para cambiar de ordenador: guarda la copia en el antiguo, instala Cestalytics en el nuevo y recupérala.
-
-## Desinstalar
-
-1. Guarda una copia si quieres conservar tus datos.
-2. En un terminal, dentro de la carpeta, escribe `docker compose down --volumes --rmi all`. **Borra la aplicación y todos tus datos.**
-3. Borra la carpeta y, si no lo usas para nada más, desinstala Docker Desktop.
+Sirve también para cambiar de ordenador, o para **pasar de Docker al programa de Windows**: guarda la copia en la instalación antigua y recupérala en la nueva.
 
 ## Problemas frecuentes
+
+**Un ticket no se reconoce.** Tiene que ser el PDF digital de Mercadona o de Consum, no una foto ni un escaneado. Si lo es y sigue fallando, [cuéntalo aquí](https://github.com/polocarlos/Cestalytics/issues), **sin adjuntar el ticket**: contiene datos personales.
+
+### Programa de Windows
+
+**El antivirus lo bloquea.** Puede desconfiar de los programas nuevos sin firmar. Comprueba que lo has descargado de la página de versiones de este repositorio. Si prefieres no permitirlo, usa la instalación con Docker.
+
+**«Otro programa está usando el puerto 8421».** Reinicia el ordenador. Si continúa, usa la instalación con Docker.
+
+**«No se ha podido abrir».** El motivo queda en `%LOCALAPPDATA%\Cestalytics\errores.log`.
+
+### Docker
 
 **«No se encuentra Docker».** Docker Desktop no está instalado. Si lo acabas de instalar, reinicia el ordenador.
 
@@ -62,5 +81,3 @@ Sirve también para cambiar de ordenador: guarda la copia en el antiguo, instala
 **«port is already allocated».** Otro programa usa el puerto 8080. Abre `compose.yml` con un editor de texto y cambia `127.0.0.1:8080` por `127.0.0.1:8090`. La dirección pasará a ser <http://localhost:8090>, y en Windows tendrás que abrirla a mano.
 
 **La página no carga.** Comprueba en Docker Desktop que `cestalytics` está en marcha. Para ver qué ocurre, escribe `docker compose logs` en la carpeta.
-
-**Un ticket no se reconoce.** Tiene que ser el PDF digital de Mercadona o de Consum, no una foto ni un escaneado. Si lo es y sigue fallando, [cuéntalo aquí](https://github.com/polocarlos/Cestalytics/issues), **sin adjuntar el ticket**: contiene datos personales.

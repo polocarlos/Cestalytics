@@ -41,8 +41,8 @@ La aplicación está completa para uso personal: lee los tickets de Mercadona y 
 
 ## Calidad
 
-- 226 tests del backend, 37 de la web y 18 recorridos en un navegador, 3 de ellos de la demo pública. Estos últimos comprueban también el contraste, el teclado y el ancho de un móvil.
-- La integración continua repite las comprobaciones en cada subida, construye la imagen de Docker y vigila que no se cuelen tickets ni claves.
+- 230 tests del backend, 37 de la web y 18 recorridos en un navegador, 3 de ellos de la demo pública. Estos últimos comprueban también el contraste, el teclado y el ancho de un móvil.
+- La integración continua repite las comprobaciones en cada subida, construye la imagen de Docker, crea y prueba el programa de Windows, y vigila que no se cuelen tickets ni claves.
 
 ## Límites conocidos
 
@@ -52,6 +52,7 @@ La aplicación está completa para uso personal: lee los tickets de Mercadona y 
 - Dos formatos con el mismo nombre se separan por sus precios. Si la diferencia es pequeña, pueden mezclarse.
 - En las compras vistas en otra fecha, algo más de la mitad del importe es estimado.
 - El IPC se actualiza a mano, con un script.
+- El programa de Windows no está firmado, y Windows avisa al abrirlo por primera vez.
 - El catálogo lo publica un tercero a partir de una API no oficial: puede dejar de estar disponible. La aplicación funciona sin él.
 
 ## Pendiente

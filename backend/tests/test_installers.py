@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-LAUNCHERS = sorted((Path(__file__).parents[2] / "instalacion" / "windows").glob("*.cmd"))
+LAUNCHERS = sorted((Path(__file__).parents[2] / "instalacion" / "docker").glob("*.cmd"))
 
 
 @pytest.mark.parametrize("path", LAUNCHERS, ids=lambda path: path.stem)

@@ -101,7 +101,21 @@ git tag v1.0.0
 git push origin v1.0.0
 ```
 
-El flujo «Publicar una versión» prepara la imagen y la página de descarga. Los accesos de Windows están en `instalacion/windows/`: escríbelos sin acentos.
+El flujo «Publicar una versión» prepara el programa de Windows, la imagen y la página de descarga, con el texto de `docs/notas-version.md`. Espera a que la CI de `main` termine bien antes de subir la etiqueta.
+
+Los accesos de Windows para Docker están en `instalacion/docker/`: escríbelos sin acentos.
+
+### Programa de Windows
+
+Para crearlo y probarlo en tu equipo, con Windows:
+
+```bash
+cd frontend && npm run build && cd ../backend
+uv run --group desktop python -m scripts.build_desktop
+uv run python -m scripts.check_desktop dist/Cestalytics/Cestalytics.exe
+```
+
+La prueba usa una carpeta de datos temporal, no la tuya.
 
 ## Datos personales
 

@@ -82,3 +82,6 @@ jobs:
       - run: docker compose up --build --detach --wait --wait-timeout 60
       - run: curl --fail http://localhost:8080/api/health
       - run: curl --fail http://localhost:8080/
+
+  windows:
+    uses: ./.github/workflows/windows.yml

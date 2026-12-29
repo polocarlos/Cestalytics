@@ -10,9 +10,9 @@ Admite tickets de **Mercadona** y **Consum**, y está preparada para [añadir ot
 
 ## Instálala
 
-1. Instala [Docker Desktop](https://www.docker.com/products/docker-desktop/), gratuito para uso personal.
-2. Descarga `Cestalytics.zip` de [la última versión](https://github.com/polocarlos/Cestalytics/releases/latest) y descomprímelo.
-3. En Windows, haz doble clic en **Abrir Cestalytics**. En Mac y Linux, escribe `docker compose up --detach --no-build --wait` en esa carpeta y abre <http://localhost:8080>.
+**En Windows**, descarga `Cestalytics-Windows.zip` de [la última versión](https://github.com/polocarlos/Cestalytics/releases/latest), descomprímelo y haz doble clic en **Cestalytics**. No hay que instalar nada más.
+
+**En Mac y Linux**, instala [Docker Desktop](https://www.docker.com/products/docker-desktop/), descarga `Cestalytics-Docker.zip`, descomprímelo, escribe `docker compose up --detach --no-build --wait` en esa carpeta y abre <http://localhost:8080>.
 
 Después, pulsa **Subir tickets** y elige los PDF de tu ticket digital. Puedes subirlos todos a la vez.
 
