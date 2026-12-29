@@ -9,7 +9,7 @@ from pathlib import Path
 from fastapi import FastAPI
 from sqlalchemy.orm import Session
 
-from app.api import analytics, categories, data, health, imports, products, receipts, stores
+from app.api import analytics, categories, data, health, imports, prices, products, receipts, stores
 from app.db.database import apply_migrations, create_database_engine
 from app.services.geocoding import Geocoder
 from app.services.importer import ReceiptImporter
@@ -26,6 +26,7 @@ def create_api(title: str) -> FastAPI:
         products,
         categories,
         analytics,
+        prices,
         stores,
         data,
     ):

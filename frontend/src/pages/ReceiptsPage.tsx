@@ -4,7 +4,7 @@ import { useCategoryKeys, useDeleteAllData, useReceipt, useReceipts } from '../a
 import type { ReceiptListItem } from '../api/types'
 import { sumByAisle } from '../aisles'
 import { ActionError } from '../components/ActionError'
-import { AisleLegend, AisleMix } from '../components/AisleStrip'
+import { AisleLegend, AisleMix } from '../components/AisleSpending'
 import { ConfirmButton } from '../components/ConfirmButton'
 import { EmptyState } from '../components/EmptyState'
 import { PageHeader } from '../components/PageHeader'

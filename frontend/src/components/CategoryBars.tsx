@@ -1,7 +1,6 @@
 import { Link } from 'react-router'
 import { useCategoryKeys } from '../api/queries'
 import type { CategorySpending } from '../api/types'
-import { getAisle, getAisleStyle } from '../aisles'
 import { formatMoney, formatShare } from '../format'
 import { ProductIcon } from './ProductIcon'
 
@@ -23,19 +22,18 @@ export function CategoryBars({ categories }: { categories: CategorySpending[] })
       </thead>
       <tbody>
         {categories.map((category) => (
-          <tr
-            key={category.category_id ?? 'none'}
-            style={getAisleStyle(getAisle(getCategoryKey(category.category_id)))}
-          >
-            <th scope="row" className="with-icon">
-              <ProductIcon categoryKey={getCategoryKey(category.category_id)} />
-              <Link to={`/productos?categoria=${category.category_id ?? 'ninguna'}`}>
-                {category.name}
-              </Link>
+          <tr key={category.category_id ?? 'none'}>
+            <th scope="row">
+              <div className="with-icon">
+                <ProductIcon categoryKey={getCategoryKey(category.category_id)} />
+                <Link to={`/productos?categoria=${category.category_id ?? 'ninguna'}`}>
+                  {category.name}
+                </Link>
+              </div>
             </th>
-            <td className="category-bar-cell">
+            <td className="bar-cell">
               <div
-                className="category-bar"
+                className="bar"
                 style={{ width: `${Math.max(0, (100 * category.spent_cents) / largest)}%` }}
               />
             </td>

@@ -27,7 +27,7 @@ export function PriceTag({ name, cents, detail, children }: PriceTagProps) {
 }
 
 /** Precio con los euros grandes y los céntimos en alto. */
-export function BigPrice({ cents }: { cents: number }) {
+function BigPrice({ cents }: { cents: number }) {
   const euros = Math.floor(cents / 100)
   const remainder = String(cents % 100).padStart(2, '0')
   return (

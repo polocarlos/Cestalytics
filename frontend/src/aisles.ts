@@ -68,7 +68,7 @@ export const AISLES: Aisle[] = [
     key: 'bebidas',
     name: 'Bebidas',
     color: 'var(--aisle-drinks)',
-    categoryKeys: ['drinks', 'water'],
+    categoryKeys: ['drinks', 'alcohol', 'water'],
   },
   {
     key: 'higiene-y-hogar',

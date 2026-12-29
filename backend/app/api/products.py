@@ -19,6 +19,7 @@ from app.db.models import (
     ValueSource,
 )
 from app.parsers.base import ReceiptKind, Unit
+from app.services.price_formats import number_formats
 from app.services.products import merge_products, refresh_corrections, split_alias
 from app.services.tray_prices import detect_price_change, estimate_typical_price
 
@@ -30,6 +31,8 @@ class PricePoint(BaseModel):
     purchased_at: datetime
     unit: Unit
     price_cents: int
+    # Distingue formatos con el mismo nombre, como una lata y un paquete de seis.
+    format: int
 
 
 class ProductResponse(BaseModel):
@@ -171,7 +174,8 @@ def get_prices(product_id: int, session: SessionDependency) -> PricesResponse:
     if not product.variable_weight:
         return response
 
-    tray_prices = [point.price_cents for point in points if point.unit is Unit.UNIT]
+    trays = [point for point in points if point.unit is Unit.UNIT]
+    tray_prices = [point.price_cents for point in trays if point.format == trays[-1].format]
     typical_price = estimate_typical_price(tray_prices)
     if typical_price is not None:
         response.typical_price = TypicalPriceResponse.model_validate(typical_price)
@@ -212,14 +216,21 @@ def _load_prices(session: Session) -> defaultdict[int, list[PricePoint]]:
         )
         .order_by(Receipt.purchased_at, Receipt.id, ReceiptLine.position)
     )
+    rows = session.execute(query).all()
+    prices_by_unit: defaultdict[tuple[int, Unit], list[int]] = defaultdict(list)
+    for product_id, _, _, unit, price_cents in rows:
+        prices_by_unit[product_id, unit].append(price_cents)
+    formats = {key: number_formats(values) for key, values in prices_by_unit.items()}
+
     prices: defaultdict[int, list[PricePoint]] = defaultdict(list)
-    for product_id, receipt_id, purchased_at, unit, price_cents in session.execute(query):
+    for product_id, receipt_id, purchased_at, unit, price_cents in rows:
         prices[product_id].append(
             PricePoint(
                 receipt_id=receipt_id,
                 purchased_at=purchased_at,
                 unit=unit,
                 price_cents=price_cents,
+                format=formats[product_id, unit][price_cents],
             )
         )
     return prices

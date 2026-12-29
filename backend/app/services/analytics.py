@@ -22,6 +22,7 @@ from app.db.models import (
     ReceiptVat,
 )
 from app.parsers.base import ReceiptKind, Unit
+from app.services.price_formats import number_formats
 from app.services.tray_prices import detect_price_change
 
 MIN_DATES_FOR_CHANGE = 3
@@ -236,6 +237,10 @@ def get_price_changes(session: Session, period: Period) -> list[ProductPriceChan
 def _compare_prices(
     product: Product, unit: Unit, observations: Sequence[tuple[date, int]]
 ) -> ProductPriceChange | None:
+    # Solo se compara el formato de la última compra, no una lata con un paquete.
+    formats = number_formats([price for _, price in observations])
+    current_format = formats[observations[-1][1]]
+    observations = [item for item in observations if formats[item[1]] == current_format]
     if len({day for day, _ in observations}) < MIN_DATES_FOR_CHANGE:
         return None
     printed_prices: tuple[int, int] | None = None

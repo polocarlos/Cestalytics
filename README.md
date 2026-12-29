@@ -23,6 +23,7 @@ Para pararla, pulsa `Ctrl+C`. Tus datos se conservan entre una sesión y otra, s
 - **Resumen:** gasto por mes y productos que más suben y bajan de precio.
 - **Productos:** evolución del precio de cada uno.
 - **Cesta:** gasto por categoría, porcentaje de primera necesidad e IVA pagado.
+- **Precios:** cuánto ha subido tu compra habitual frente al IPC de alimentos, y cuánto costaría cualquier ticket en otra fecha.
 - **Mapa:** compras por tienda, sobre OpenStreetMap.
 - **Tickets:** detalle de cada compra. Los repetidos no cuentan dos veces.
 
@@ -32,11 +33,15 @@ También puedes corregir categorías, unir nombres del mismo producto, exportarl
 |---|---|---|
 | ![Evolución del importe de una bandeja de carne](docs/capturas/producto.png) | ![Primera necesidad y gasto por categoría](docs/capturas/cesta.png) | ![Mapa con un círculo por tienda](docs/capturas/mapa.png) |
 
+![Una compra con los precios de otra fecha](docs/capturas/precios.png)
+
 ## Detalles interesantes
 
 **IVA de cada producto.** El ticket no lo indica: solo dice cuánto suma cada tipo. Cestalytics busca los repartos de productos que cuadran al céntimo. Si un producto tiene el mismo tipo en todos, queda demostrado. El resto se deduce de tickets cercanos o se deja sin determinar. El código está en [vat.py](backend/app/services/vat.py).
 
 **Bandejas de peso variable.** Una bandeja de carne cuesta distinto en cada compra porque pesa distinto, y el ticket no dice cuánto. Se estima su importe habitual con la t de Student, y solo se avisa de una subida si es estadísticamente clara. El código está en [tray_prices.py](backend/app/services/tray_prices.py).
+
+**Índice de precios personal.** Compara cada producto consigo mismo, mes a mes, y los combina con una media geométrica ponderada por gasto. Así, una oferta pasajera o comprar cosas más caras no parecen inflación. El código está en [price_index.py](backend/app/services/price_index.py).
 
 **Nada se da por bueno sin comprobar.** Si los productos o el IVA de un ticket no suman el total, queda pendiente de revisión y no cuenta en los análisis.
 
@@ -62,4 +67,4 @@ Python, FastAPI, SQLAlchemy y SQLite en la API; React, TypeScript, Recharts y Le
 
 ## Licencia
 
-[MIT](LICENSE). Proyecto independiente, sin relación con Mercadona. Mapas © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright).
+[MIT](LICENSE). Proyecto independiente, sin relación con Mercadona. IPC: Instituto Nacional de Estadística (INE). Mapas © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright).

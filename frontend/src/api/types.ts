@@ -100,6 +100,8 @@ export interface PricePoint {
   purchased_at: string
   unit: Unit
   price_cents: number
+  /** Distingue formatos con el mismo nombre, como una lata y un paquete de seis. */
+  format: number
 }
 
 export interface TypicalPrice {
@@ -149,6 +151,41 @@ export interface ProductPriceChange {
   last_price_cents: number | null
   first_date: string
   last_date: string
+}
+
+export interface PriceIndex {
+  /** El primer mes vale 100. «official» es nulo si el INE aún no lo ha publicado. */
+  months: { month: string; personal: number; official: number | null; product_count: number }[]
+  /** De los que más encarecen la cesta a los que más la abaratan. */
+  products: IndexProduct[]
+  spending_share: number
+}
+
+export interface IndexProduct {
+  product_id: number
+  display_name: string
+  category_id: number | null
+  percent: number
+  /** Puntos que añade o quita al índice. */
+  contribution: number
+}
+
+/** Una compra con su importe en cada mes. */
+export interface TimeMachine {
+  base_month: string
+  months: string[]
+  lines: TimeMachineLine[]
+}
+
+export interface TimeMachineLine {
+  product_id: number
+  display_name: string
+  category_id: number | null
+  quantity_milli: number
+  unit: Unit
+  amount_cents: number
+  /** Uno por mes, en el mismo orden que «months». */
+  amounts: { amount_cents: number; source: 'paid' | 'estimated' }[]
 }
 
 export interface Period {

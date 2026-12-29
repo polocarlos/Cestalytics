@@ -9,17 +9,16 @@ import {
   useUnmergeProduct,
   useUpdateProduct,
 } from '../api/queries'
-import type { Product, ProductPrices, Unit } from '../api/types'
+import type { PricePoint, Product, ProductPrices } from '../api/types'
 import { ActionError } from '../components/ActionError'
 import { PageHeader } from '../components/PageHeader'
 import { PriceHistoryChart } from '../components/PriceHistoryChart'
-import { ShelfProduct } from '../components/PriceShelf'
 import { PriceTag } from '../components/PriceTag'
+import { ProductIcon } from '../components/ProductIcon'
 import { QueryState } from '../components/QueryState'
 import { formatDate, formatMoney, formatShare, formatUnit } from '../format'
 
 const MIN_DATES_FOR_CHART = 3
-const UNITS: Unit[] = ['unit', 'kg']
 
 export function ProductPage() {
   const productId = Number(useParams().productId)
@@ -73,20 +72,28 @@ function ProductDetail({ product, allProducts }: { product: Product; allProducts
 
 function PriceSection({ product, prices }: { product: Product; prices: ProductPrices }) {
   const getCategoryKey = useCategoryKeys()
-  return UNITS.map((unit) => {
-    const points = prices.points.filter((point) => point.unit === unit)
+  const groups = groupComparable(prices.points)
+  const hasFormats = groups.some((points) =>
+    groups.some((other) => other !== points && other[0]?.unit === points[0]?.unit),
+  )
+  const sections = groups.map((points, index) => {
     const latest = points.at(-1)
     if (!latest) return null
+    const { unit } = latest
 
     // Lo pesado en caja tiene precio por kilo, así que nunca es una bandeja variable.
-    const isVariable = prices.variable_weight && unit === 'unit'
+    // La estimación solo usa el formato de la última compra, que es el primer grupo.
+    const isVariable =
+      prices.variable_weight &&
+      unit === 'unit' &&
+      groups.findIndex((group) => group[0]?.unit === 'unit') === index
     const typicalPrice = isVariable ? prices.typical_price : null
     const dates = new Set(points.map((point) => point.purchased_at.slice(0, 10)))
 
     return (
-      <div key={unit} className="price-section">
+      <div key={`${unit}-${latest.format}`} className="price-section">
         <div className="price-section-tag">
-          <ShelfProduct
+          <ProductIcon
             categoryKey={getCategoryKey(product.category_id)}
             productName={product.display_name}
           />
@@ -116,6 +123,24 @@ function PriceSection({ product, prices }: { product: Product; prices: ProductPr
       </div>
     )
   })
+  return (
+    <>
+      {hasFormats && (
+        <p className="notice">
+          Este nombre aparece con precios muy distintos. Parecen formatos diferentes, como una
+          unidad y un paquete, así que se muestran por separado.
+        </p>
+      )}
+      {sections}
+    </>
+  )
+}
+
+/** Separa los precios por unidad y formato. Primero, lo comprado más recientemente. */
+function groupComparable(points: PricePoint[]): PricePoint[][] {
+  const groups = Map.groupBy(points, ({ unit, format }) => `${unit}-${format}`)
+  const lastPurchase = (group: PricePoint[]) => group.at(-1)?.purchased_at ?? ''
+  return [...groups.values()].sort((a, b) => lastPurchase(b).localeCompare(lastPurchase(a)))
 }
 
 function ShortHistory({ points }: { points: ProductPrices['points'] }) {

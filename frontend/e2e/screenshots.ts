@@ -22,6 +22,13 @@ test('capturas del README', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Evolución de la cesta' })).toBeVisible()
   await page.screenshot({ path: `${OUTPUT_DIR}/cesta.png` })
 
+  await page.goto('/#/precios?azar=7')
+  await expect(page.getByRole('slider')).toBeVisible()
+  await page.getByRole('slider').press('Home')
+  // Espera a que los recuadros terminen de cambiar de tamaño.
+  await page.waitForTimeout(500)
+  await page.screenshot({ path: `${OUTPUT_DIR}/precios.png`, fullPage: true })
+
   await page.goto('/#/mapa')
   await expect(page.locator('path.leaflet-interactive').first()).toBeVisible()
   // Espera a que se cargue y termine de aparecer todo el fondo.

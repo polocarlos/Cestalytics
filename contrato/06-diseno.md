@@ -4,17 +4,16 @@ La primera propuesta se renovó en la fase 6 para dar más cuerpo a las pantalla
 
 ## Idea
 
-El elemento reconocible es la **etiqueta de lineal**: la tarjeta de precio que hay en la estantería del supermercado, con nombre, precio grande y precio por kilo. Encabeza la ficha de cada producto y es el lenguaje de la app para hablar de precios.
+Una herramienta de análisis sobria que se reconoce como la de un supermercado por dos detalles:
 
-A su alrededor, la app se organiza como el supermercado:
+- **Dibujos de producto.** Pequeños y propios, acompañan al nombre en todas las listas. Nunca son el protagonista.
+- **Pasillos.** Las 24 categorías se reúnen en 12 pasillos, que ordenan la lista de productos.
 
-- **Estante.** Los productos se apoyan en una barra azul y su etiqueta cuelga debajo. Es amarilla, como las de oferta, solo si el precio ha bajado.
-- **Pasillos.** Las 23 categorías se reúnen en 12 pasillos. Cada uno tiene un color, un rótulo y sus productos.
-- **Ticket.** Las compras se muestran como un ticket de papel, con el borde dentado.
+Una franja azul marino presenta cada pantalla con su dato principal. Debajo, el contenido va en bloques blancos con un borde fino, sobre un fondo gris muy claro. No hay sombras, degradados ni bordes decorativos.
 
-Una franja azul presenta cada pantalla. Debajo, el contenido va en bloques blancos sobre un suelo gris azulado, sin sombras ni degradados.
+El color siempre informa. Los gráficos usan un solo azul. El rojo y el verde se reservan para las subidas y bajadas de precio, siempre con su signo o su flecha. El color de cada pasillo se limita a un filo en su rótulo y a la franja que resume cada ticket.
 
-El color siempre informa: de un pasillo, de una bajada de precio o del último mes. La cabecera es sobria, sin colores de acento, y los de los pasillos van apagados. Solo los dibujos usan su color completo. Nunca es el único indicio, porque el nombre o la cifra están escritos al lado.
+Los nombres de producto de las tablas son enlaces sin subrayar, para que se lean como datos.
 
 No se usan el verde ni el logotipo de Mercadona: la app es independiente y lo dice en el pie.
 
@@ -23,24 +22,25 @@ No se usan el verde ni el logotipo de Mercadona: la app es independiente y lo di
 | Nombre | Valor | Uso |
 |---|---|---|
 | Blanco | `#FFFFFF` | Bloques de contenido |
-| Suelo | `#E6EDF5` | Fondo de la página |
+| Suelo | `#F3F5F8` | Fondo de la página |
 | Escarcha | `#F3F7FC` | Fila bajo el cursor |
 | Tinta | `#12263F` | Texto |
 | Pizarra | `#4C5F77` | Texto secundario |
-| Azul marino | `#1A2D49` | Cabecera y estantes |
-| Azul lineal | `#1B4F9C` | Enlaces, acciones y dato principal |
-| Amarillo etiqueta | `#F3D264` | Etiquetas con bajada de precio y ticket elegido |
+| Azul marino | `#1A2D49` | Cabecera |
+| Azul lineal | `#1B4F9C` | Enlaces y acciones |
+| Azul de datos | `#4A6A94` | Barras y líneas de los gráficos |
+| Rojo y verde | `#A3342B`, `#1F6B4C` | Subidas y bajadas de precio |
 | Azul claro | `#2E9CCB` | Banda del importe habitual |
 
 Estados, siempre con icono y texto: error `#B3402E` y aviso `#8A5A00`.
 
-Los colores de los pasillos están en `frontend/src/styles/tokens.css`. Todos admiten texto blanco encima. Doce colores no se distinguen bien con daltonismo, así que siempre hay una lista o un detalle con los nombres.
+Los colores de los pasillos están en `frontend/src/styles/tokens.css`. Doce colores no se distinguen bien con daltonismo, así que siempre hay una lista o un detalle con los nombres.
 
 Las pruebas de navegador comprueban el contraste AA en todas las pantallas.
 
 ## Dibujos
 
-Son propios y muy simples: un envase o un alimento por categoría, con el color de su pasillo. Algunas palabras del nombre concretan el dibujo, como «tomate» o «huevos». Si no se reconoce ninguna, se usa uno genérico, como una caja de fruta. No se usan fotos de productos.
+Son propios y muy simples: un envase o un alimento por categoría, con el color de su pasillo. Algunas palabras del nombre concretan el dibujo, como «tomate» o «huevos». Si no se reconoce ninguna, se usa uno genérico, como una zanahoria con una manzana. No se usan fotos de productos.
 
 ## Tipografía
 
@@ -50,24 +50,22 @@ Los nombres se muestran en minúscula normal («Tomate ensalada»). El original 
 
 ## Pantallas
 
-Navegación: Resumen, Productos, Cesta, Mapa, Tickets. El botón «Subir tickets» está siempre visible.
+Navegación: Resumen, Productos, Cesta, Precios, Mapa, Tickets. El botón «Subir tickets» está siempre visible.
 
 ```
 Resumen
 ┌───────────────────────────────────────────────────────────┐
-│ Cestalytics   Resumen Productos Cesta Mapa Tickets [Subir]│
+│ Cestalytics   Resumen Productos Cesta Precios …    [Subir]│
 │ En noviembre gastaste                                     │
 │ 184,20 € en 7 compras          ▂ ▅ ▃ ▆ ▄ ▇ ▅ ▃  por mes   │
-│ Periodo ▾                                                 │
-├──────────────────────────────────────┬────────────────────┤
-│ Lo que más ha subido                 │ Tu última compra   │
-│   ▟▙      ▟▙      ▟▙      ▟▙         │ Tomate      2,95 € │
-│ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━      │ Pan         0,60 € │
-│  4,45 €  2,40 €  3,60 €  2,29 €      │ - - - - - - - - -  │
-│ Lo que más ha bajado                 │ Total       3,55 € │
-├──────────────────────────────────────┴────────────────────┤
-│ En qué se va el dinero: un bloque por pasillo             │
-└───────────────────────────────────────────────────────────┘
+├─────────────────────────────┬─────────────────────────────┤
+│ Lo que más ha subido        │ Lo que más ha bajado        │
+│ Café    ⌐⌐  4,45 €  +50,8 % │ Aceite  ⌐⌐  4,95 €  −43,4 % │
+├─────────────────────────────┼─────────────────────────────┤
+│ En qué se va el dinero      │ Tu compra y el IPC          │
+│ Carne   ▇▇▇▇▇▇▇      18,5 % ├─────────────────────────────┤
+│ Pescado ▇▇▇▇         10,0 % │ Últimas compras             │
+└─────────────────────────────┴─────────────────────────────┘
 
 Productos
 ┌───────────────┬───────────────────────────────────────────┐
@@ -102,9 +100,11 @@ En una bandeja de peso variable, la etiqueta dice «Unos 5,10 € por bandeja, n
 | Importe de una bandeja variable | Puntos sin unir, con la banda del importe habitual |
 | Precio en la lista de productos | La misma línea en miniatura, con el cambio escrito al lado |
 | Gasto mensual | Barras en azul claro, con el último mes en blanco |
-| Gasto por pasillo | Bloques con el ancho proporcional al gasto |
-| Gasto por categoría | Barras horizontales ordenadas, con el color del pasillo |
+| Gasto por pasillo | Barras horizontales ordenadas |
+| Gasto por categoría | Barras horizontales ordenadas, en un solo azul |
 | Evolución por categoría | Pequeños gráficos repetidos con la misma escala, no una pila de 16 colores |
+| Índice personal e IPC | Dos líneas que parten de 100: continua la propia, discontinua la oficial |
+| Una compra en otra fecha | Recuadros con área proporcional al precio, que crecen o encogen al mover el mes |
 | Compras por tienda | Círculos en el mapa, con área proporcional a las compras, y lista equivalente debajo |
 
 No hay dobles ejes. Los meses sin tickets aparecen vacíos, con la nota «sin tickets», porque no equivalen a gasto cero. Cada gráfico tiene detalle al pasar el cursor y vista de tabla.

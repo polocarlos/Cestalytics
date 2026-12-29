@@ -50,9 +50,8 @@ h1 {
 }
 
 h2 {
-  font-size: 1.375rem;
-  font-weight: 700;
-  font-stretch: 90%;
+  font-size: 1.125rem;
+  font-weight: 650;
 }
 
 h3 {
@@ -96,6 +95,21 @@ td:last-child {
 thead th {
   color: var(--color-slate);
   font-weight: 500;
+}
+
+tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+/* En una tabla llena de enlaces, el subrayado y el color solo añaden ruido. */
+main table a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+main table a:hover {
+  text-decoration: underline;
 }
 
 select,

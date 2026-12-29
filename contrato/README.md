@@ -1,6 +1,6 @@
 # Contrato de Cestalytics
 
-**Estado: aprobado el 28 de diciembre de 2026.** Fases 0 a 5 terminadas: la primera versión está completa. La fase 6, el rediseño, está pendiente del visto bueno del autor.
+**Estado: aprobado el 28 de diciembre de 2026.** Fases 0 a 6 terminadas. La fase 7, el índice de precios, está pendiente del visto bueno del autor.
 
 Cestalytics es una aplicación local que lee los tickets en PDF de Mercadona y muestra en qué se va el dinero y cómo cambian los precios.
 
@@ -13,6 +13,7 @@ Cestalytics es una aplicación local que lee los tickets en PDF de Mercadona y m
 | [05-parsers.md](05-parsers.md) | Lectura de tickets, validación, IVA y categorías |
 | [06-diseno.md](06-diseno.md) | Identidad visual, pantallas y gráficos |
 | [07-plan.md](07-plan.md) | Fases y criterios de aceptación |
+| [08-precios.md](08-precios.md) | Índice de precios, IPC y compras en otra fecha |
 
 ## Decisiones tomadas
 
@@ -40,6 +41,10 @@ Una vez aprobado, todo cambio de alcance se anota aquí con fecha y motivo.
 
 | Fecha | Cambio | Motivo |
 |---|---|---|
+| 29 de diciembre de 2026 | Diseño más sobrio: dibujos pequeños, tablas en lugar de estanterías y un solo color en los gráficos | El aspecto recordaba a un juguete y no a una herramienta de análisis |
+| 29 de diciembre de 2026 | Los formatos distintos con el mismo nombre se analizan por separado | Comprar una lata en lugar de un paquete parecía una bajada del 89 % |
+| 29 de diciembre de 2026 | La fase 7 incluye ver una compra con los precios de otra fecha | Petición del autor: hace visible cuánto cambian los precios |
+| 29 de diciembre de 2026 | El alcohol tiene categoría propia, «Cerveza, vino y licores» | El IPC de alimentos no lo incluye |
 | 29 de diciembre de 2026 | Cabecera sobria, pasillos con colores apagados y dulces, frutos secos y preparados en pasillos distintos | El primer rediseño parecía poco serio y un pasillo mezclaba demasiado |
 | 29 de diciembre de 2026 | Nueva fase 6 de rediseño, antes del índice de precios. Las demás se retrasan un puesto | Las pantallas eran claras, pero parecían vacías |
 | 29 de diciembre de 2026 | Nueva fase 8: catálogo de Mercadona | Permite conocer el precio actual y el formato de los productos |

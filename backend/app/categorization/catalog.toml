@@ -92,14 +92,23 @@ keywords = [
 ]
 
 [[categories]]
-key = "drinks"
-name = "Refrescos y alcohol"
+key = "alcohol"
+name = "Cerveza, vino y licores"
 group = "Bebidas"
 essential = false
 keywords = [
-    "cerv", "cerveza*", "cer 0", "cola", "coca cola", "refresco*", "sprite", "tea", "sangria",
-    "vino", "tinto", "ron", "ginebra", "whisky", "vodka", "frizzante", "cava", "sidra",
-    "horchata", "zumo*", "nectar", "gaseosa", "tonica", "antiox", "bebida", "isotonica",
+    "cerv", "cerveza*", "cer 0", "sangria", "vino", "tinto", "ron", "ginebra", "whisky",
+    "vodka", "frizzante", "cava", "sidra",
+]
+
+[[categories]]
+key = "drinks"
+name = "Refrescos y zumos"
+group = "Bebidas"
+essential = false
+keywords = [
+    "cola", "coca cola", "refresco*", "sprite", "tea", "horchata", "zumo*", "nectar",
+    "gaseosa", "tonica", "antiox", "bebida", "isotonica",
 ]
 
 [[categories]]

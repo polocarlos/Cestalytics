@@ -4,7 +4,7 @@ import { expect, type Page, test } from '@playwright/test'
 
 const PDF_DIR = path.join(process.env.E2E_DIR ?? '', 'pdf')
 const RECEIPTS = ['compra-1.pdf', 'compra-2.pdf', 'compra-3.pdf', 'compra-4.pdf']
-const SCREENS = ['/', '/productos', '/cesta', '/mapa', '/tickets', '/subir']
+const SCREENS = ['/', '/productos', '/cesta', '/precios', '/mapa', '/tickets', '/subir']
 
 async function uploadFiles(page: Page, fileNames: string[]) {
   await page.goto('/#/subir')
@@ -14,9 +14,40 @@ async function uploadFiles(page: Page, fileNames: string[]) {
   await expect(page.getByText(/^Se han? importado/)).toBeVisible()
 }
 
+async function expectNoHorizontalScroll(page: Page, screen: string) {
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  )
+  expect(overflow, `${screen} no debe desplazarse en horizontal`).toBeLessThanOrEqual(0)
+}
+
 async function expectAccessible(page: Page) {
   const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()
   expect(results.violations.map(({ id, nodes }) => ({ id, target: nodes[0]?.target }))).toEqual([])
+}
+
+/**
+ * El área de cada recuadro, y no su lado, debe ser proporcional al precio. Se mide
+ * lo que dibuja el navegador, con las cifras de la tabla.
+ */
+async function expectAreasMatchPrices(page: Page) {
+  await page.getByText('Ver los precios uno a uno').click()
+  // Espera a que los recuadros terminen de cambiar de tamaño.
+  await page.waitForTimeout(500)
+  const centsPerArea = await page.evaluate(() => {
+    const readCents = (cell?: Element) =>
+      Number(/[\d.,]+/.exec(cell?.textContent ?? '')?.[0].replace(/[.,]/g, ''))
+    const rows = [...document.querySelectorAll('.time-machine tbody tr')]
+    return ['.line-tile-base', '.line-tile'].flatMap((selector, column) =>
+      [...document.querySelectorAll(`.line-slot > ${selector}`)].map((tile, index) => {
+        const { width, height } = tile.getBoundingClientRect()
+        return readCents(rows[index]?.children[column + 1]) / (width * height)
+      }),
+    )
+  })
+  expect(centsPerArea.length).toBeGreaterThan(10)
+  // Todos los productos, antes y después, comparten la misma escala.
+  expect(Math.max(...centsPerArea) / Math.min(...centsPerArea)).toBeLessThan(1.01)
 }
 
 test.beforeEach(async ({ page, request }) => {
@@ -36,7 +67,7 @@ test('de subir un PDF a corregir una categoría', async ({ page }) => {
   await page.getByRole('link', { name: 'Ver el resumen' }).click()
   await expect(page.getByRole('heading', { level: 1 })).toContainText('5,62 € en 1 compra')
   await expect(page.getByText('suman 13,77 € en 4 compras')).toBeVisible()
-  await expect(page.getByText('Sube un 25 %')).toBeVisible()
+  await expect(page.getByRole('cell', { name: /^\+25\s%$/ })).toBeVisible()
 
   await page.getByRole('link', { name: 'Cesta', exact: true }).click()
   await page.getByRole('link', { name: 'sin clasificar', exact: true }).click()
@@ -103,6 +134,21 @@ test('elegir un ticket lo muestra junto a la lista', async ({ page }) => {
   await expectAccessible(page)
 })
 
+test('una compra se puede ver con los precios de otro mes', async ({ page }) => {
+  await uploadFiles(page, RECEIPTS)
+  await page.goto('/#/tickets')
+  await page.getByRole('link', { name: '27 feb 2026' }).click()
+  await page.getByRole('link', { name: 'Ver cuánto costaría en otra fecha' }).click()
+
+  const result = page.getByText(/esta compra cuesta/)
+  await expect(result).toContainText('En febrero de 2026, esta compra cuesta 5,62')
+  await page.getByRole('slider').press('Home')
+  await expect(page.getByText(/Con los precios de enero de 2026/)).toBeVisible()
+  await page.getByText('Ver los precios uno a uno').click()
+  await expect(page.getByRole('row', { name: /Pan de prueba/ })).toContainText('1,20')
+  await expectAccessible(page)
+})
+
 test('el resumen y los productos se recorren por pasillos', async ({ page }) => {
   await uploadFiles(page, RECEIPTS)
   await page.goto('/#/')
@@ -132,10 +178,7 @@ test('todas las pantallas son accesibles y caben en un móvil', async ({ page })
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     await page.waitForLoadState('networkidle')
     await expectAccessible(page)
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - window.innerWidth,
-    )
-    expect(overflow, `${screen} no debe desplazarse en horizontal`).toBeLessThanOrEqual(0)
+    await expectNoHorizontalScroll(page, screen)
   }
 })
 
@@ -179,6 +222,23 @@ test('la demo no se mezcla con los datos propios', async ({ page }) => {
   await expect(page.getByText('Estás viendo tickets inventados.')).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Lo que más ha subido' })).toBeVisible()
   await expectAccessible(page)
+
+  await page.getByRole('link', { name: 'Ver el índice de precios' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Tu compra habitual')
+  await page.getByRole('button', { name: /al azar/ }).click()
+  await expect(page.getByRole('combobox', { name: 'Compra' })).toHaveValue('')
+  await expect(page.getByRole('slider')).toBeVisible()
+  await expectAccessible(page)
+  await page.getByRole('slider').press('Home')
+  await expectAreasMatchPrices(page)
+
+  // Con muchas compras aparecen tablas que no salen con cuatro tickets.
+  await page.setViewportSize({ width: 360, height: 740 })
+  for (const screen of SCREENS) {
+    await page.goto(`/#${screen}`)
+    await page.waitForLoadState('networkidle')
+    await expectNoHorizontalScroll(page, screen)
+  }
 
   await page.goto('/#/subir')
   const downloadPromise = page.waitForEvent('download')

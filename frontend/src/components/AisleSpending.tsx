@@ -3,12 +3,12 @@ import { useCategoryKeys } from '../api/queries'
 import type { CategorySpending } from '../api/types'
 import { type AisleSpending, getAisleStyle, sumByAisle } from '../aisles'
 import { formatMoney, formatShare } from '../format'
+import { ProductIcon } from './ProductIcon'
 
-/** Por debajo de esta parte del total, en el bloque solo cabe el nombre en vertical. */
-const NARROW_SHARE = 0.065
+const VISIBLE_AISLES = 7
 
-/** Reparto del gasto: cada bloque ocupa lo que pesa su pasillo. */
-export function AisleStrip({ categories }: { categories: CategorySpending[] }) {
+/** Los pasillos en los que más se gasta. */
+export function AisleBars({ categories }: { categories: CategorySpending[] }) {
   const getCategoryKey = useCategoryKeys()
   const aisles = sumByAisle(
     categories.map((category) => ({
@@ -17,28 +17,34 @@ export function AisleStrip({ categories }: { categories: CategorySpending[] }) {
     })),
   )
   const total = aisles.reduce((sum, { cents }) => sum + cents, 0)
+  const largest = aisles[0]?.cents ?? 1
 
   return (
-    <ul className="aisle-strip">
-      {aisles.map(({ aisle, cents }) => {
-        const share = cents / total
-        return (
-          <li
-            key={aisle.key}
-            className={share < NARROW_SHARE ? 'aisle-strip-narrow' : undefined}
-            style={{ ...getAisleStyle(aisle), flexGrow: cents }}
-          >
-            <Link
-              to={`/productos?pasillo=${aisle.key}`}
-              title={`${aisle.name}: ${formatMoney(cents)}`}
-            >
-              <span>{aisle.name}</span>
-              <strong>{formatShare(share)}</strong>
-            </Link>
-          </li>
-        )
-      })}
-    </ul>
+    <table className="compact-table">
+      <thead className="visually-hidden">
+        <tr>
+          <th scope="col">Pasillo</th>
+          <th scope="col">Comparación</th>
+          <th scope="col">Parte del gasto</th>
+        </tr>
+      </thead>
+      <tbody>
+        {aisles.slice(0, VISIBLE_AISLES).map(({ aisle, cents }) => (
+          <tr key={aisle.key}>
+            <td>
+              <div className="with-icon">
+                <ProductIcon categoryKey={aisle.categoryKeys[0] ?? null} />
+                <Link to={`/productos?pasillo=${aisle.key}`}>{aisle.name}</Link>
+              </div>
+            </td>
+            <td className="bar-cell">
+              <div className="bar" style={{ width: `${(100 * cents) / largest}%` }} />
+            </td>
+            <td className="number">{formatShare(cents / total)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
   )
 }
 

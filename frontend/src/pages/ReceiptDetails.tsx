@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { useAcceptReceipt, useDeleteReceipt, useReceipt } from '../api/queries'
 import type { ReceiptDetail, ReceiptListItem, ReceiptSummary } from '../api/types'
 import { ActionError } from '../components/ActionError'
@@ -25,9 +25,14 @@ function Details({ receipt }: { receipt: ReceiptDetail }) {
   return (
     <>
       <ReceiptPaper receipt={receipt} showsVat />
+      {receipt.kind === 'purchase' && receipt.status !== 'needs_review' && (
+        <Link className="button-secondary" to={`/precios?ticket=${receipt.id}`}>
+          Ver cuánto costaría en otra fecha
+        </Link>
+      )}
       <p className="muted">
         El ticket no indica el IVA de cada producto: se calcula a partir de los totales por tipo.
-        {hasInferredVat && ' «Deducido» significa que se ha obtenido de otros tickets tuyos.'}
+        {hasInferredVat && ' El asterisco marca el que se ha deducido de otros tickets tuyos.'}
       </p>
       <section className="panel">
         <h2 id="receipt-vat">IVA impreso en el ticket</h2>

@@ -1,5 +1,6 @@
 export type IconName =
   | 'apple'
+  | 'avocado'
   | 'bag'
   | 'berries'
   | 'bottle'
@@ -10,7 +11,7 @@ export type IconName =
   | 'citrus'
   | 'cleaner'
   | 'coffee'
-  | 'crate'
+  | 'carrot'
   | 'eggs'
   | 'fish'
   | 'ham'
@@ -22,7 +23,11 @@ export type IconName =
   | 'mushrooms'
   | 'oil'
   | 'packet'
+  | 'banana'
+  | 'melon'
+  | 'pepper'
   | 'pizza'
+  | 'produce'
   | 'roll'
   | 'sack'
   | 'tomato'
@@ -32,7 +37,7 @@ export type IconName =
 
 /** Dibujo de cada categoría cuando el nombre no permite concretar más. */
 const CATEGORY_ICONS: Record<string, IconName> = {
-  fruit_vegetables: 'crate',
+  fruit_vegetables: 'produce',
   meat: 'meat',
   fish: 'fish',
   milk_eggs: 'milk',
@@ -50,6 +55,7 @@ const CATEGORY_ICONS: Record<string, IconName> = {
   prepared: 'pizza',
   frozen: 'ice-cream',
   drinks: 'bottle',
+  alcohol: 'bottle',
   water: 'water',
   hygiene: 'roll',
   personal_care: 'cleaner',
@@ -74,6 +80,17 @@ const NAME_ICONS: { categoryKey: string; words: RegExp; icon: IconName }[] = [
     categoryKey: 'fruit_vegetables',
     words: /\b(lechuga|brote|espinaca|canonigo|rucula|ensalada|cogollo)/,
     icon: 'leaves',
+  },
+  { categoryKey: 'fruit_vegetables', words: /\b(platano|banana)/, icon: 'banana' },
+  { categoryKey: 'fruit_vegetables', words: /\baguacate/, icon: 'avocado' },
+  { categoryKey: 'fruit_vegetables', words: /\bzanahoria/, icon: 'carrot' },
+  { categoryKey: 'fruit_vegetables', words: /\bpimiento/, icon: 'pepper' },
+  { categoryKey: 'fruit_vegetables', words: /\b(melon|sandia)/, icon: 'melon' },
+  { categoryKey: 'prepared', words: /\b(gazpacho|salmorejo|caldo|sopa|crema)/, icon: 'milk' },
+  {
+    categoryKey: 'hygiene',
+    words: /\b(champu|gel|jabon|acondicionador|desodorante|dentifrico|enjuague)/,
+    icon: 'cleaner',
   },
   { categoryKey: 'milk_eggs', words: /\bhuevo/, icon: 'eggs' },
   { categoryKey: 'deli', words: /\b(queso|q\b|mozzarella|burrata|parmesano)/, icon: 'cheese' },

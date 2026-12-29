@@ -66,7 +66,7 @@
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
   gap: var(--space-5);
-  align-items: end;
+  align-items: start;
 }
 
 .page-header-lead {
@@ -117,6 +117,7 @@
 .page-header .panel {
   margin: 0;
   padding: 0;
+  border: 0;
   background: none;
 }
 
@@ -146,11 +147,12 @@
     justify-content: space-between;
     gap: 0;
     font-size: 0.9375rem;
+    font-stretch: 80%;
     order: 1;
   }
 
   .site-header nav a {
-    padding: var(--space-2) 0.45rem;
+    padding: var(--space-2) 0.25rem;
   }
 
   .upload-link {
@@ -300,6 +302,7 @@
 .panel {
   margin-top: var(--space-4);
   padding: var(--space-4);
+  border: 1px solid var(--color-line);
   border-radius: 3px;
   background: var(--color-white);
 }
@@ -348,15 +351,16 @@
   opacity: 0.5;
 }
 
-/* Estante de la pantalla vacía */
-.empty-shelf {
+.empty-icons {
   display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-5);
   margin-top: var(--space-5);
-  overflow: hidden;
 }
 
-.empty-shelf .shelf-product {
-  flex: 1 0 9rem;
+.empty-icons .product-icon {
+  width: 3.5rem;
+  height: 4.375rem;
 }
 
 /* Formularios */
@@ -419,6 +423,20 @@
   fill: #b8322c;
 }
 
+.icon-orange {
+  fill: #d9782d;
+}
+
+.icon-avocado {
+  fill: #d8dd9a;
+}
+
+.icon-seed {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 3;
+}
+
 .icon-yellow {
   fill: #f0c63a;
 }
@@ -471,25 +489,21 @@
   opacity: 0.7;
 }
 
-/* Etiqueta de lineal: el elemento propio de la app */
-.price-tag {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  margin: 0 0.7rem;
-  padding: var(--space-3);
-  border-radius: 0 0 5px 5px;
+/* Etiqueta de precio de la ficha de producto */
+.price-section-tag {
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border: 1px solid var(--color-line);
+  border-radius: 3px;
   background: var(--color-white);
 }
 
-.price-shelf-offer .price-tag {
-  background: var(--color-label);
-  color: var(--color-ink);
+.price-section-tag .product-icon {
+  width: 3.25rem;
+  height: 4.0625rem;
 }
 
-.price-shelf-offer .price-tag a,
-.price-shelf-offer .price-tag-detail {
-  color: inherit;
+.price-tag {
+  margin-top: var(--space-2);
 }
 
 .price-tag-name {
@@ -513,67 +527,82 @@
 }
 
 .big-price {
-  font-size: 3.75rem;
-  font-weight: 800;
-  font-stretch: 66%;
-  line-height: 0.95;
+  font-size: 2.5rem;
+  font-weight: 700;
+  font-stretch: 80%;
+  line-height: 1;
   white-space: nowrap;
 }
 
 .big-price-cents {
-  font-size: 0.5em;
+  font-size: 0.55em;
   line-height: 0;
-  vertical-align: 0.72em;
+  vertical-align: 0.62em;
 }
 
-/* El borde azul une los productos de cada fila en un mismo estante. */
-.price-shelf {
+/* Tablas de resumen: sin cabecera visible y con filas ajustadas */
+.compact-table {
+  margin-top: var(--space-2);
+}
+
+.compact-table td {
+  padding-block: 0.4rem;
+  vertical-align: middle;
+}
+
+.compact-table td.number {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.compact-table .product-icon {
+  width: 2.1rem;
+  height: 2.625rem;
+}
+
+.compact-table .sparkline {
+  width: 6.5rem;
+}
+
+.price-up {
+  color: var(--color-price-up);
+}
+
+.price-down {
+  color: var(--color-price-down);
+}
+
+.table-note {
+  margin: var(--space-2) 0 0;
+  color: var(--color-slate);
+  font-size: 0.875rem;
+}
+
+.bar-cell {
+  width: 45%;
+}
+
+.bar {
+  min-width: 2px;
+  height: 0.7rem;
+  border-radius: 0 2px 2px 0;
+  background: var(--color-data);
+}
+
+.two-columns {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-4) 0;
-  margin: var(--space-2) 0 var(--space-3);
-  padding: 0;
-  list-style: none;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  gap: 0 var(--space-4);
+  align-items: start;
 }
 
-.price-shelf li {
-  display: flex;
-  flex-direction: column;
-}
-
-.shelf-product {
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  height: 8.25rem;
-  border-bottom: 14px solid var(--color-fascia);
-}
-
-.shelf-product .product-icon {
-  width: 5.5rem;
-  height: 6.875rem;
-}
-
-.shelf-product .product-icon + .product-icon {
-  margin-left: -1.25rem;
-}
-
-@media (max-width: 48rem) {
-  .price-shelf {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .price-shelf .price-tag {
-    margin: 0 var(--space-1);
-  }
-
-  .price-shelf .shelf-product .product-icon + .product-icon {
-    display: none;
-  }
+.text-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: 0 var(--space-5);
 }
 
 /* Columnas de cada pantalla */
-.summary-columns,
 .basket-columns,
 .map-columns,
 .aisle-columns,
@@ -582,10 +611,6 @@
   display: grid;
   gap: 0 var(--space-5);
   align-items: start;
-}
-
-.summary-columns {
-  grid-template-columns: minmax(0, 1fr) 21rem;
 }
 
 .basket-columns {
@@ -625,11 +650,6 @@
 }
 
 /* Lo primero de cada columna queda a la misma altura, junto a la franja azul. */
-.summary-columns > section,
-.summary-columns section:first-child {
-  margin-top: var(--space-3);
-}
-
 .basket-columns > .panel,
 .basket-columns > div > div:first-child > .panel,
 .map-columns > .panel,
@@ -643,7 +663,6 @@
     margin-top: var(--space-4);
   }
 
-  .summary-columns,
   .basket-columns,
   .map-columns,
   .aisle-columns,
@@ -664,100 +683,11 @@
 }
 
 /* Reparto por pasillos */
-.aisle-strip {
-  display: flex;
-  gap: 3px;
-  margin: var(--space-3) 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.aisle-strip li {
-  flex: 1 0 0;
-  min-width: 1.75rem;
-}
-
-.aisle-strip a {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  height: 9.5rem;
-  padding: 0.7rem 0.55rem;
-  border-radius: 3px;
-  background: var(--aisle-muted);
-  color: var(--color-white);
-  font-weight: 600;
-  font-stretch: 76%;
-  line-height: 1.15;
-  text-decoration: none;
-}
-
-.aisle-strip a:hover span {
-  text-decoration: underline;
-}
-
-.aisle-strip strong {
-  font-size: 1.4rem;
-  font-weight: 700;
-  font-stretch: 72%;
-  white-space: nowrap;
-}
-
-.aisle-strip-narrow a {
-  align-items: center;
-  justify-content: center;
-  padding: var(--space-2) 0;
-}
-
-.aisle-strip-narrow span {
-  overflow: hidden;
-  max-height: 100%;
-  font-size: 0.8125rem;
-  writing-mode: vertical-rl;
-  white-space: nowrap;
-}
-
-/* La cifra no cabe: queda para los lectores de pantalla y al pasar el cursor. */
-.aisle-strip-narrow strong {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-
-@media (max-width: 60rem) {
-  .aisle-strip {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
-  }
-
-  .aisle-strip a {
-    align-items: flex-start;
-    justify-content: space-between;
-    height: 6rem;
-    padding: 0.7rem;
-  }
-
-  .aisle-strip-narrow span {
-    font-size: inherit;
-    writing-mode: horizontal-tb;
-    white-space: normal;
-  }
-
-  .aisle-strip-narrow strong {
-    position: static;
-    width: auto;
-    height: auto;
-    clip-path: none;
-  }
-}
-
 .aisle-mix {
   display: flex;
   gap: 2px;
   max-width: 22rem;
-  height: 9px;
+  height: 6px;
   margin-top: var(--space-1);
 }
 
@@ -788,21 +718,24 @@
   position: sticky;
   top: var(--space-3);
   display: grid;
-  gap: 3px;
+  padding: var(--space-1);
+  border: 1px solid var(--color-line);
+  border-radius: 3px;
+  background: var(--color-white);
 }
 
 .aisle-directory button {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  min-height: 3rem;
+  min-height: 2.75rem;
   padding: var(--space-1) var(--space-2);
   border: 0;
-  border-radius: 3px;
-  background: var(--color-white);
+  border-radius: 2px;
+  background: none;
   color: inherit;
   font: inherit;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.15;
   text-align: left;
   cursor: pointer;
@@ -813,16 +746,13 @@
 }
 
 .aisle-directory button[aria-pressed='true'] {
-  background: var(--color-ink);
-  color: var(--color-white);
+  background: var(--color-selected);
+  font-weight: 650;
 }
 
 .aisle-directory .product-icon {
-  width: 1.9rem;
-  height: 2.375rem;
-  padding: 2px;
-  border-radius: 3px;
-  background: var(--color-white);
+  width: 1.75rem;
+  height: 2.1875rem;
 }
 
 .aisle-directory-count {
@@ -832,9 +762,10 @@
 
 .aisle {
   margin: 0 0 var(--space-4);
+  border: 1px solid var(--color-line);
+  border-top: 3px solid var(--aisle-muted);
   border-radius: 3px;
   background: var(--color-white);
-  overflow: hidden;
 }
 
 .aisle-sign {
@@ -842,23 +773,53 @@
   align-items: baseline;
   justify-content: space-between;
   gap: var(--space-3);
-  padding: 0.7rem var(--space-3);
-  background: var(--aisle-muted);
-  color: var(--color-white);
+  padding: 0.7rem var(--space-3) var(--space-2);
+  font-weight: 650;
 }
 
+/* Los anchos fijos alinean las columnas de un pasillo con las del siguiente. */
 .aisle-table {
   margin-top: 0;
+  table-layout: fixed;
+}
+
+.aisle-chart-column {
+  width: 10.5rem;
+}
+
+.aisle-change-column {
+  width: 9.5rem;
+}
+
+.aisle-price-column {
+  width: 8rem;
+}
+
+.aisle-spent-column {
+  width: 7.5rem;
 }
 
 .aisle-table th,
 .aisle-table td {
-  padding: var(--space-2) var(--space-3);
+  padding: 0.35rem var(--space-3);
   vertical-align: middle;
 }
 
-.aisle-table tbody tr:last-child td {
-  border-bottom: 0;
+.aisle-table th {
+  font-size: 0.875rem;
+}
+
+/* La cabecera se ve una vez; en los demás pasillos queda para lectores de pantalla. */
+.aisle + .aisle thead {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.aisle + .aisle .aisle-sign {
+  border-bottom: 1px solid var(--color-line);
 }
 
 .aisle-table tbody tr:hover {
@@ -890,21 +851,25 @@
   font-size: 0.875rem;
 }
 
-.row-price .big-price {
-  font-size: 1.75rem;
+.row-price {
+  font-weight: 600;
+}
+
+.row-price .row-detail {
+  font-weight: 400;
 }
 
 .sparkline {
   display: block;
   width: 9rem;
   height: 2.25rem;
-  fill: var(--aisle-muted);
+  fill: var(--color-data);
 }
 
 .sparkline path {
   fill: none;
-  stroke: var(--aisle-muted);
-  stroke-width: 2.2;
+  stroke: var(--color-data);
+  stroke-width: 1.8;
 }
 
 @media (max-width: 60rem) {
@@ -923,10 +888,6 @@
   justify-content: space-between;
   gap: 0 var(--space-3);
   margin-bottom: var(--space-3);
-}
-
-.price-section-tag .price-tag {
-  margin: 0 0.7rem;
 }
 
 .recharts-cartesian-axis-tick-value,
@@ -964,12 +925,9 @@
   white-space: nowrap;
 }
 
-.category-bars th {
-  padding-block: var(--space-1);
-  font-weight: 400;
-}
-
+.category-bars th,
 .category-bars td {
+  padding-block: var(--space-1);
   vertical-align: middle;
 }
 
@@ -978,19 +936,8 @@
   height: 2rem;
 }
 
-.category-bar-cell {
-  width: 45%;
-}
-
 .category-bars .number {
   white-space: nowrap;
-}
-
-.category-bar {
-  min-width: 2px;
-  height: 1rem;
-  border-radius: 0 2px 2px 0;
-  background: var(--aisle-muted);
 }
 
 .meter {
@@ -1029,12 +976,8 @@
 
 @media (max-width: 40rem) {
   .optional-column,
-  .category-bar-cell {
+  .bar-cell {
     display: none;
-  }
-
-  .category-bars th {
-    width: auto;
   }
 }
 
@@ -1088,14 +1031,193 @@
   color: var(--color-shelf-blue);
 }
 
+/* Índice de precios y compras en otra fecha */
+.line-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9375rem;
+}
+
+.line-legend li::before {
+  content: '';
+  display: inline-block;
+  width: 1.5rem;
+  margin-right: var(--space-2);
+  border-top: 3px solid var(--color-white);
+  vertical-align: middle;
+}
+
+.line-legend .line-legend-official::before {
+  border-top: 2px dashed var(--color-shelf-blue);
+}
+
+.filters .button-secondary {
+  align-self: end;
+}
+
+/* Reserva el sitio mientras se carga otra compra, para que la página no salte. */
+.time-machine-frame {
+  min-height: 21rem;
+}
+
+.time-machine {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 var(--space-5);
+  align-items: start;
+}
+
+.time-machine details {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 60rem) {
+  .time-machine {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+}
+
+.time-slider {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.time-slider input {
+  width: 100%;
+  height: 2rem;
+  margin: 0;
+  accent-color: var(--color-shelf-blue);
+  cursor: pointer;
+}
+
+.time-slider-ends {
+  display: flex;
+  justify-content: space-between;
+  color: var(--color-slate);
+  font-size: 0.875rem;
+}
+
+.time-machine-result {
+  min-height: 3.2em;
+  max-width: 60ch;
+  margin: var(--space-3) 0 var(--space-2);
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.ticket-tiles {
+  position: relative;
+  width: 100%;
+  max-width: 34rem;
+  justify-self: end;
+}
+
+.line-slot {
+  position: absolute;
+  padding: 0;
+  container-type: size;
+}
+
+/* El fondo del borde separa los recuadros sin alterar sus áreas. */
+.line-tile,
+.line-tile-base {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.line-tile {
+  border: 1px solid var(--color-white);
+  background: color-mix(in oklab, var(--aisle) 15%, var(--color-white));
+}
+
+.line-tile-base {
+  border: 1px solid var(--color-slate);
+}
+
+.line-tile-text {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 0.4rem 0.6rem;
+  line-height: 1.2;
+  overflow: hidden;
+}
+
+.line-tile-text > * {
+  display: none;
+}
+
+.line-tile-name {
+  font-weight: 600;
+}
+
+.line-tile-price {
+  font-size: 1.125rem;
+  font-weight: 700;
+  font-stretch: 80%;
+  white-space: nowrap;
+}
+
+.line-tile-change {
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+/* Cada recuadro enseña solo lo que le cabe. */
+@container (min-width: 4.25rem) and (min-height: 2rem) {
+  .line-tile-change {
+    display: block;
+  }
+}
+
+@container (min-width: 6rem) and (min-height: 4.75rem) {
+  .line-tile-name {
+    display: -webkit-box;
+    font-size: 0.875rem;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+}
+
+@container (min-width: 6rem) and (min-height: 6.25rem) {
+  .line-tile-price {
+    display: block;
+  }
+}
+
+@container (min-width: 8rem) and (min-height: 10.5rem) {
+  .line-tile-text .product-icon {
+    display: block;
+    margin-top: var(--space-2);
+  }
+
+  .line-tile-name {
+    font-size: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .line-tile {
+    transition:
+      width 350ms ease-out,
+      height 350ms ease-out;
+  }
+}
+
 /* Tickets y subida */
 .receipt-paper {
-  --tooth: 9px;
-  padding: var(--space-4) var(--space-4) 2.25rem;
+  padding: var(--space-4);
+  border: 1px solid var(--color-line);
+  border-radius: 3px;
   background: var(--color-white);
-  /* Borde inferior dentado, como el corte del rollo de papel. */
-  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% /
-    calc(2 * var(--tooth)) 100%;
 }
 
 .receipt-paper-date {
@@ -1117,11 +1239,6 @@
   border: 0;
 }
 
-.receipt-paper tbody a {
-  color: inherit;
-  text-decoration-color: var(--color-line);
-}
-
 .receipt-paper tbody tr:last-child td {
   padding-bottom: var(--space-2);
 }
@@ -1130,17 +1247,23 @@
 .receipt-paper tfoot td {
   padding-block: var(--space-2) 0;
   border: 0;
-  border-top: 2px dashed var(--color-ink);
+  border-top: 1px solid var(--color-ink);
   font-size: 1.375rem;
   font-weight: 750;
 }
 
 .receipt-list {
   display: grid;
-  gap: 4px;
   margin: 0;
   padding: 0;
+  border: 1px solid var(--color-line);
+  border-radius: 3px;
+  background: var(--color-white);
   list-style: none;
+}
+
+.receipt-list li + li {
+  border-top: 1px solid var(--color-line);
 }
 
 .receipt-stub {
@@ -1150,9 +1273,7 @@
   grid-template-columns: 4.5rem minmax(0, 1fr) auto;
   gap: var(--space-3);
   align-items: center;
-  padding: 0.6rem var(--space-3);
-  border-radius: 3px;
-  background: var(--color-white);
+  padding: var(--space-2) var(--space-3);
   color: inherit;
   text-decoration: none;
 }
@@ -1162,10 +1283,16 @@
 }
 
 .receipt-stub[aria-current] {
-  --color-slate: #c9d6e6;
-  background: var(--color-ink);
-  box-shadow: inset 6px 0 0 var(--color-label);
-  color: var(--color-white);
+  background: var(--color-selected);
+  box-shadow: inset 3px 0 0 var(--color-shelf-blue);
+}
+
+.receipt-paper td.number {
+  white-space: nowrap;
+}
+
+.receipt-paper + .button-secondary {
+  margin-top: var(--space-3);
 }
 
 .receipt-stub-date {

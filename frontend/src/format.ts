@@ -9,6 +9,10 @@ const currencyFormat = new Intl.NumberFormat(LOCALE, {
 })
 const percentFormat = new Intl.NumberFormat(LOCALE, { style: 'percent', maximumFractionDigits: 1 })
 const quantityFormat = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 3 })
+const indexFormat = new Intl.NumberFormat(LOCALE, {
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+})
 const dateFormat = new Intl.DateTimeFormat(LOCALE, {
   day: 'numeric',
   month: 'short',
@@ -23,6 +27,13 @@ export const formatMoney = (cents: number) => currencyFormat.format(cents / 100)
 
 /** Convierte una proporción, 0,253, en «25,3 %». */
 export const formatShare = (share: number) => percentFormat.format(share)
+
+/** Convierte 50,8 en «+50,8 %» y -43,4 en «−43,4 %». */
+export const formatChange = (percent: number) =>
+  `${percent > 0 ? '+' : percent < 0 ? '−' : ''}${formatShare(Math.abs(percent) / 100)}`
+
+/** Convierte 102,58 en «102,6». */
+export const formatIndex = (value: number) => indexFormat.format(value)
 
 /** Convierte 750 en «7,5 %». */
 export const formatVatRate = (basisPoints: number) => percentFormat.format(basisPoints / 10_000)

@@ -15,10 +15,30 @@ const DRAWINGS: Record<IconName, ReactNode> = {
       <path d="M20 58c-2 12 3 24 10 29" className="icon-shine" />
     </>
   ),
+  avocado: (
+    <>
+      <path d="M40 22c10 0 13 12 17 24 5 12 13 20 13 32 0 14-13 22-30 22s-30-8-30-22c0-12 8-20 13-32 4-12 7-24 17-24z" />
+      <path
+        d="M40 31c6 0 8 10 11 19 4 11 11 18 11 28 0 9-9 15-22 15s-22-6-22-15c0-10 7-17 11-28 3-9 5-19 11-19z"
+        className="icon-avocado"
+      />
+      <circle cx="40" cy="74" r="12" className="icon-wood" />
+    </>
+  ),
   bag: (
     <>
       <path d="M12 46h56l4 54H8z" />
       <path d="M27 58V42c0-18 26-18 26 0v16" className="icon-dark-line" />
+    </>
+  ),
+  banana: (
+    <>
+      <path
+        d="M58 14c4 0 7 2 7 5 10 34-4 70-42 78-8 2-15-1-16-6 26-8 42-32 45-68 0-5 2-9 6-9z"
+        className="icon-yellow"
+      />
+      <path d="M53 13h12l1 9H52z" className="icon-dark" />
+      <path d="M58 30c0 28-12 48-32 58" className="icon-shine" />
     </>
   ),
   berries: (
@@ -97,13 +117,14 @@ const DRAWINGS: Record<IconName, ReactNode> = {
       <path d="M50 62h7v9h-8" className="icon-paper-line" />
     </>
   ),
-  crate: (
+  carrot: (
     <>
-      <circle cx="22" cy="60" r="13" />
-      <circle cx="58" cy="60" r="13" />
-      <circle cx="40" cy="54" r="14" className="icon-red" />
-      <path d="M4 64h72v36H4z" className="icon-wood" />
-      <path d="M4 76h72M4 88h72" className="icon-paper-line" />
+      <path
+        d="M22 42c12-8 26-6 34 0 4 20-4 46-14 58-4 2-6 0-8-2C22 84 16 62 22 42z"
+        className="icon-orange"
+      />
+      <path d="M38 40C28 32 24 22 26 12c8 4 11 9 12 16 0-9 2-16 6-22 5 7 6 14 4 22 4-6 9-9 16-10-1 10-9 20-20 22z" />
+      <path d="M27 56h12M44 66h9M29 74h10" className="icon-shine" />
     </>
   ),
   eggs: (
@@ -165,6 +186,13 @@ const DRAWINGS: Record<IconName, ReactNode> = {
       <path d="M22 76h36v14H22z" />
     </>
   ),
+  melon: (
+    <>
+      <path d="M4 52h72c0 28-16 46-36 46S4 80 4 52z" />
+      <path d="M11 52h58c0 22-13 37-29 37S11 74 11 52z" className="icon-red" />
+      <path d="M27 62l3 6M40 66v7M53 62l-3 6M34 77l2 5M47 77l-2 5" className="icon-seed" />
+    </>
+  ),
   milk: (
     <>
       <path d="M16 46l10-20h28l10 20v54H16z" className="icon-body" />
@@ -197,6 +225,16 @@ const DRAWINGS: Record<IconName, ReactNode> = {
       <path d="M29 62h22M29 73h14" className="icon-line" />
     </>
   ),
+  pepper: (
+    <>
+      <path
+        d="M40 40c-8-8-32-4-32 20 0 20 10 40 20 40 6 0 8-3 12-3s6 3 12 3c10 0 20-20 20-40 0-24-24-28-32-20z"
+        className="icon-red"
+      />
+      <path d="M26 40c4-6 9-8 12-8 0-7-1-11-5-15l7-4c5 6 7 12 6 19 4 1 7 3 9 8-9 5-20 5-29 0z" />
+      <path d="M19 56c-2 11 1 22 6 30" className="icon-shine" />
+    </>
+  ),
   pizza: (
     <>
       <path d="M8 34h64v66H8z" className="icon-body" />
@@ -205,6 +243,21 @@ const DRAWINGS: Record<IconName, ReactNode> = {
       <circle cx="33" cy="54" r="4.500" />
       <circle cx="47" cy="57" r="4.500" />
       <circle cx="38" cy="69" r="4.500" />
+    </>
+  ),
+  produce: (
+    <>
+      <path
+        d="M46 40c9-5 18-3 24 3 2 20-3 42-11 56-3 2-5 1-7-1-8-16-12-38-6-58z"
+        className="icon-orange"
+      />
+      <path d="M57 40C50 33 47 25 48 16c6 3 9 8 9 14 1-8 3-13 7-17 4 6 4 12 1 19 3-3 7-5 11-5-1 7-8 13-19 13z" />
+      <path
+        d="M26 58C8 50 1 65 3 79c2 13 11 22 23 20 12 2 21-7 23-20 2-14-5-29-23-21z"
+        className="icon-red"
+      />
+      <path d="M26 59c0-7 2-12 7-16" className="icon-dark-line" />
+      <path d="M11 71c-1 8 2 15 7 19" className="icon-shine" />
     </>
   ),
   roll: (

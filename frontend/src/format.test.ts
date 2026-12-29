@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 import type { ReceiptLine } from './api/types'
 import {
+  formatChange,
   formatDate,
   formatMoney,
   formatMonth,
@@ -11,6 +12,11 @@ import {
 
 /** Intl separa la cifra y el símbolo con un espacio que no se parte. */
 const plain = (text: string) => text.replace(/\u00a0/g, ' ')
+
+test('los cambios llevan siempre su signo', () => {
+  expect(plain(formatChange(50.8))).toBe('+50,8 %')
+  expect(plain(formatChange(-7.1))).toBe('−7,1 %')
+})
 
 const LINE: ReceiptLine = {
   product_id: 1,

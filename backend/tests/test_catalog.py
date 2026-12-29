@@ -23,6 +23,9 @@ def test_category_keys_are_unique() -> None:
         ("PIZZA DE ATÚN", "prepared"),
         ("PAN DE AGUA", "bread"),
         ("AGUA MINERAL", "water"),
+        # El alcohol va aparte: el IPC de alimentos no lo incluye.
+        ("CERVEZA PACK", "alcohol"),
+        ("REFRESCO COLA", "drinks"),
         ("GALLETAS DE AVENA", "pastries"),
         ("PATATA MALLA", "fruit_vegetables"),
         ("PATATAS ONDULADAS", "sweets_snacks"),

@@ -4,6 +4,7 @@ import { Layout } from './components/Layout'
 import { PageHeader } from './components/PageHeader'
 import { BasketPage } from './pages/BasketPage'
 import { MapPage } from './pages/MapPage'
+import { PricesPage } from './pages/PricesPage'
 import { ProductPage } from './pages/ProductPage'
 import { ProductsPage } from './pages/ProductsPage'
 import { ReceiptsPage } from './pages/ReceiptsPage'
@@ -20,6 +21,7 @@ const router = createHashRouter([
       { path: '/productos', element: <ProductsPage /> },
       { path: '/productos/:productId', element: <ProductPage /> },
       { path: '/cesta', element: <BasketPage /> },
+      { path: '/precios', element: <PricesPage /> },
       { path: '/mapa', element: <MapPage /> },
       { path: '/tickets', element: <ReceiptsPage /> },
       { path: '/tickets/:receiptId', element: <ReceiptsPage /> },

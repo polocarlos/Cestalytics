@@ -1,20 +1,23 @@
 /* Valores definidos en contrato/06-diseno.md */
 :root {
   --color-white: #ffffff;
-  --color-floor: #e6edf5;
+  --color-floor: #f3f5f8;
   --color-frost: #f3f7fc;
   --color-ink: #12263f;
   --color-slate: #4c5f77;
   --color-shelf-blue: #1b4f9c;
   --color-light-blue: #2e9ccb;
-  --color-line: #cfdae7;
+  --color-line: #dde4ec;
+  /* Barras y líneas de los gráficos sobre blanco. */
+  --color-data: #4a6a94;
+  --color-selected: #e6ecf4;
+  --color-price-up: #a3342b;
+  --color-price-down: #1f6b4c;
   /* Fondo de la cabecera. Dentro de ella cambian los demás: ver «.page-header». */
   --color-fascia: #1a2d49;
   --color-fascia-dark: #111f35;
   /* Gris azulado que apaga los colores de los pasillos. */
   --color-aisle-base: #46566b;
-  /* Amarillo de las etiquetas de oferta. Siempre con texto en tinta. */
-  --color-label: #f3d264;
   --color-focus: #12263f;
   --chart-cursor: #f3f7fc;
   --color-error: #b3402e;

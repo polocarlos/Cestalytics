@@ -6,6 +6,7 @@ import type {
   Essentials,
   ImportResult,
   Period,
+  PriceIndex,
   Product,
   ProductPriceChange,
   ProductPrices,
@@ -13,6 +14,7 @@ import type {
   ReceiptListItem,
   StoreActivity,
   Summary,
+  TimeMachine,
   VatTotal,
 } from './types'
 
@@ -69,6 +71,25 @@ export function useProductPrices(productId: number) {
   return useQuery({
     queryKey: ['products', productId, 'prices'],
     queryFn: () => request<ProductPrices>(`/products/${productId}/prices`),
+  })
+}
+
+/** Nulo si todavía no hay compras suficientes. */
+export function usePriceIndex() {
+  return useQuery({
+    queryKey: ['prices', 'index'],
+    queryFn: () => request<PriceIndex | null>('/prices/index'),
+  })
+}
+
+/** Un ticket real o, con una semilla, productos al azar. */
+export type TimeMachineSource = { receiptId: number } | { seed: number }
+
+export function useTimeMachine(source: TimeMachineSource) {
+  const path = 'seed' in source ? `sample?seed=${source.seed}` : `receipts/${source.receiptId}`
+  return useQuery({
+    queryKey: ['prices', path],
+    queryFn: () => request<TimeMachine | null>(`/prices/${path}`),
   })
 }
 

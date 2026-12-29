@@ -4,7 +4,6 @@ import type { Category, Product, ProductPriceChange } from '../api/types'
 import { type Aisle, getAisle, getAisleStyle } from '../aisles'
 import { EmptyState } from '../components/EmptyState'
 import { PageHeader } from '../components/PageHeader'
-import { BigPrice } from '../components/PriceTag'
 import { ProductIcon } from '../components/ProductIcon'
 import { QueryState } from '../components/QueryState'
 import { Sparkline } from '../components/Sparkline'
@@ -173,6 +172,13 @@ function AisleSection({ aisle, products, cents, limit, onShowAll }: AisleSection
         <span className="number">{formatMoney(cents)}</span>
       </div>
       <table className="aisle-table">
+        <colgroup>
+          <col />
+          <col className="optional-column aisle-chart-column" />
+          <col className="optional-column aisle-change-column" />
+          <col className="aisle-price-column" />
+          <col className="optional-column aisle-spent-column" />
+        </colgroup>
         <thead>
           <tr>
             <th scope="col">Producto</th>
@@ -233,7 +239,7 @@ function ProductRow({ product, changes }: { product: Product; changes: ProductPr
       <td className="number row-price">
         {latest && (
           <>
-            <BigPrice cents={latest.price_cents} />
+            {formatMoney(latest.price_cents)}
             <span className="row-detail">{describeUnit(latest.unit, isTray)}</span>
           </>
         )}
@@ -259,7 +265,7 @@ function describeChange(product: Product, changes: ProductPriceChange[]) {
   }
   const isRise = change.percent > 0
   return (
-    <strong>
+    <strong className={isRise ? 'price-up' : 'price-down'}>
       <span aria-hidden="true">{isRise ? '▲' : '▼'}</span> {isRise ? 'Sube' : 'Baja'}{' '}
       {formatShare(Math.abs(change.percent) / 100)}
     </strong>

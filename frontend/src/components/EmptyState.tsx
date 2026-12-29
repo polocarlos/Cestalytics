@@ -2,9 +2,9 @@ import { Link } from 'react-router'
 import { isDemo } from '../demo'
 import { EnterDemoButton } from './DemoControls'
 import { PageHeader } from './PageHeader'
-import { ShelfProduct } from './PriceShelf'
+import { ProductIcon } from './ProductIcon'
 
-const SHELF = ['bread', 'milk_eggs', 'fruit_vegetables', 'oil', 'fish', 'cleaning_home']
+const SAMPLE_CATEGORIES = ['bread', 'milk_eggs', 'fruit_vegetables', 'oil', 'fish', 'cleaning_home']
 
 /** Pantalla de quien todavía no ha subido nada. */
 export function EmptyState({ pageName }: { pageName: string }) {
@@ -23,9 +23,9 @@ export function EmptyState({ pageName }: { pageName: string }) {
           </div>
         }
       />
-      <div className="empty-shelf" aria-hidden="true">
-        {SHELF.map((categoryKey) => (
-          <ShelfProduct key={categoryKey} categoryKey={categoryKey} productName="" />
+      <div className="empty-icons" aria-hidden="true">
+        {SAMPLE_CATEGORIES.map((categoryKey) => (
+          <ProductIcon key={categoryKey} categoryKey={categoryKey} />
         ))}
       </div>
     </>

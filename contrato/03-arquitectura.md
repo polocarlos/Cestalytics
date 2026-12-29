@@ -65,6 +65,8 @@ contrato/  docs/
 | `POST /api/products/{id}/merge`, `/unmerge` | Une o separa nombres |
 | `GET /api/products/{id}/prices` | Evolución del precio |
 | `GET /api/analytics/{summary,basket,essentials,vat,price-changes}` | Análisis, con filtro de fecha |
+| `GET /api/prices/index` | Índice de precios personal e IPC |
+| `GET /api/prices/receipts/{id}`, `GET /api/prices/sample?seed=` | Un ticket, o productos al azar, con los precios de cada mes |
 | `GET /api/categories`, `PATCH /api/categories/{id}` | Categorías y cuáles son básicas |
 | `GET /api/stores`, `PATCH /api/stores/{id}` | Tiendas y corrección de posición |
 | `POST /api/stores/{id}/geocode` | Busca coordenadas |

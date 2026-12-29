@@ -64,6 +64,15 @@ uv run alembic revision --autogenerate --rev-id 0003 -m "qué cambia"
 
 Un test comprueba que las migraciones y los modelos coinciden.
 
+## Actualizar el IPC
+
+Los datos del INE van en `backend/app/services/cpi.json`. Para añadir los últimos meses publicados:
+
+```bash
+cd backend
+uv run python -m scripts.update_cpi
+```
+
 ## Tickets reales en los tests
 
 Si existe `tickets/mercadona/`, `uv run pytest` importa también esos PDF en una base de datos temporal. La prueba solo compara recuentos y nunca muestra contenido. Sin esa carpeta, se omite.

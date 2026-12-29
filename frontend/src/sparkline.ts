@@ -12,12 +12,14 @@ export interface SparklinePoint {
 }
 
 /**
- * Coloca los precios en un gráfico diminuto. Solo usa la unidad de la última
- * compra, porque un precio por kilo no se puede comparar con uno por unidad.
+ * Coloca los precios en un gráfico diminuto. Solo usa la unidad y el formato de la
+ * última compra: ni un kilo se compara con una unidad, ni una lata con un paquete.
  */
 export function getSparklinePoints(prices: PricePoint[]): SparklinePoint[] {
-  const unit = prices.at(-1)?.unit
-  const shown = prices.filter((price) => price.unit === unit)
+  const latest = prices.at(-1)
+  const shown = prices.filter(
+    (price) => price.unit === latest?.unit && price.format === latest.format,
+  )
   if (new Set(shown.map((price) => price.purchased_at.slice(0, 10))).size < MIN_DATES) return []
 
   const times = shown.map((price) => parseLocalDate(price.purchased_at).getTime())

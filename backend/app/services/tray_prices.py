@@ -8,11 +8,14 @@ porcentaje, y la t de Student, adecuada cuando hay pocas compras.
 """
 
 import math
+from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from itertools import pairwise
 from statistics import mean, median, stdev, variance
+
+from app.services.price_formats import number_formats
 
 MIN_PURCHASES = 5
 MAX_PURCHASES = 10
@@ -52,18 +55,27 @@ def has_variable_weight(observations: Sequence[PriceObservation]) -> bool:
 
     observations: compras ordenadas por fecha.
     """
-    price_by_visit: dict[tuple[object, int], int] = {}
+    formats = number_formats([observation.price_cents for observation in observations])
+    price_by_visit: dict[tuple[object, int, int], int] = {}
     for observation in observations:
-        visit = (observation.purchased_at.date(), observation.store_id)
+        # Una lata y un paquete en el mismo ticket no son dos bandejas.
+        format_number = formats[observation.price_cents]
+        visit = (observation.purchased_at.date(), observation.store_id, format_number)
         first_price = price_by_visit.setdefault(visit, observation.price_cents)
         if first_price != observation.price_cents:
             return True
 
-    if len(observations) < MIN_PURCHASES:
+    # Se mira el formato más comprado.
+    counts = Counter(formats[observation.price_cents] for observation in observations)
+    usual_format = max(counts, key=lambda number: counts[number], default=0)
+    prices = [
+        observation.price_cents
+        for observation in observations
+        if formats[observation.price_cents] == usual_format
+    ]
+    if len(prices) < MIN_PURCHASES:
         return False
-    return all(
-        previous.price_cents != current.price_cents for previous, current in pairwise(observations)
-    )
+    return all(previous != current for previous, current in pairwise(prices))
 
 
 def estimate_typical_price(prices: Sequence[int]) -> TypicalPrice | None:

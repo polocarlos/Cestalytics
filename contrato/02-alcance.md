@@ -45,7 +45,7 @@ No se usa el IVA superreducido como criterio: deja fuera la carne y el pescado, 
 
 | Idea | Valor | Por qué espera |
 |---|---|---|
-| Índice de precios personal, comparado con el IPC de alimentos del INE | La función más llamativa para el portfolio | Requiere validar bien el método con datos dispersos |
+| Índice de precios personal, comparado con el IPC de alimentos del INE | La función más llamativa para el portfolio | Hecho en la fase 7: ver [08-precios.md](08-precios.md) |
 | Demo pública estática | Probar sin instalar nada | Necesita la interfaz terminada |
 | Catálogo de Mercadona | Precio actual y formato de cada producto | Hay que medir cuántos nombres abreviados se emparejan bien |
 | Consum y comparador entre cadenas | Dónde sale mejor cada producto | Faltan tickets de Consum y una tabla de equivalencias |

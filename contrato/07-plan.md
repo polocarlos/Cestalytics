@@ -75,13 +75,23 @@ Dar más cuerpo a todas las pantallas sin perder claridad ni rapidez, según [06
 - [x] Todas las pantallas siguen el nuevo diseño, también en móvil.
 - [x] Se mantienen los mínimos: teclado, contraste AA y 360 px de ancho, comprobados en Playwright.
 - [x] Los dibujos son propios. No se usan fotos ni logotipos de Mercadona.
+- [x] El autor da el visto bueno con sus propios tickets.
+
+## Fase 7. Precios en el tiempo
+Índice de precios personal comparado con el IPC de alimentos, y cualquier compra con los precios de otra fecha, según [08-precios.md](08-precios.md).
+
+**Aceptación**
+- [x] Una oferta que empieza y termina deja el índice como estaba.
+- [x] El índice se compara con el IPC solo hasta el último mes publicado.
+- [x] Todo precio estimado está señalado y se indica qué parte del importe representa.
+- [x] La app no se conecta a Internet para obtener el IPC.
+- [x] Los recuadros tienen su equivalente en una tabla y se manejan con el teclado.
 - [ ] El autor da el visto bueno con sus propios tickets.
 
 ## Fases posteriores
 
 El orden está aprobado. Cada fase concreta su alcance antes de empezar.
 
-- **Fase 7. Índice de precios personal:** cuánto ha subido la cesta propia, comparado con el IPC de alimentos del INE. Solo entran los productos comprados más de 5 veces. Falta fijar su peso y el tratamiento de las bandejas de peso variable.
 - **Fase 8. Catálogo de Mercadona:** precio actual y formato de cada producto, a partir de la copia semanal de datania. Los tickets abrevian los nombres y no traen código de barras, así que primero se mide cuántos productos se emparejan bien. Las parejas dudosas las confirma el usuario.
 - **Fase 9. Demo pública:** la demo con datos inventados en Internet, para probarla sin instalar nada. No aceptará tickets reales.
 - **Fase 10. Funciones con IA:** clasificar los productos dudosos, unir nombres y preguntar en lenguaje natural. Requiere su propio contrato.
@@ -92,6 +102,7 @@ El orden está aprobado. Cada fase concreta su alcance antes de empezar.
 |---|---|
 | Un supermercado cambia el formato | Validación de sumas, estado «por revisar» y versión del parser |
 | El catálogo de datania deja de publicarse o cambia | La app funciona completa sin él |
+| El INE cambia o retira una serie | El script comprueba el nombre antes de guardar y la app conserva el último dato |
 | Confundir peso con precio | Aviso solo si el cambio es significativo, con el límite del método a la vista |
 | Filtrar datos al publicar | Datos ficticios, lista de permitidos y revisión del historial |
 | La clasificación manual cansa | Ordenar lo pendiente por gasto |

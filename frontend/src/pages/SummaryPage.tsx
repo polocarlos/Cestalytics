@@ -1,18 +1,19 @@
 import { Link } from 'react-router'
-import { useBasket, usePriceChanges, useReceipt, useReceipts, useSummary } from '../api/queries'
+import { useBasket, usePriceChanges, usePriceIndex, useReceipts, useSummary } from '../api/queries'
 import type { ProductPriceChange, Summary } from '../api/types'
-import { AisleStrip } from '../components/AisleStrip'
+import { AisleBars } from '../components/AisleSpending'
 import { EmptyState } from '../components/EmptyState'
 import { MonthlySpendingChart } from '../components/MonthlySpendingChart'
 import { PageHeader } from '../components/PageHeader'
 import { PeriodFilter } from '../components/PeriodFilter'
-import { PriceShelf } from '../components/PriceShelf'
+import { PriceChangeTable } from '../components/PriceChangeTable'
 import { QueryState } from '../components/QueryState'
-import { ReceiptPaper } from '../components/ReceiptPaper'
-import { formatMoney, formatMonth, formatPurchases, toIsoDate } from '../format'
+import { formatDate, formatMoney, formatMonth, formatPurchases, toIsoDate } from '../format'
 import { ALL_TIME, usePeriod } from '../period'
+import { compareWithOfficial, describePercent } from '../priceIndex'
 
-const TAGS_PER_SHELF = 4
+const PRODUCTS_PER_TABLE = 5
+const LATEST_PURCHASES = 5
 
 export function SummaryPage() {
   const { selection } = usePeriod()
@@ -32,15 +33,16 @@ export function SummaryPage() {
             <ReviewNotice count={data.needs_review_count} />
             {hasData && (
               <>
-                <div className="summary-columns">
+                <QueryState query={priceChanges}>
+                  {(changes) => <PriceChanges changes={changes} />}
+                </QueryState>
+                <div className="two-columns">
+                  <SpendingByAisle />
                   <div>
-                    <QueryState query={priceChanges}>
-                      {(changes) => <PriceChanges changes={changes} />}
-                    </QueryState>
+                    <PriceIndexSummary />
+                    <LatestPurchases />
                   </div>
-                  <LatestPurchase />
                 </div>
-                <SpendingByAisle />
               </>
             )}
           </>
@@ -102,24 +104,58 @@ function SummaryHeader({ summary }: { summary: Summary }) {
   )
 }
 
-/** La última compra de todas, aunque el periodo elegido sea otro. */
-function LatestPurchase() {
+/** Las últimas compras de todas, aunque el periodo elegido sea otro. */
+function LatestPurchases() {
   const { data: receipts } = useReceipts()
-  const latest = receipts?.find(
+  if (!receipts) return null
+  const purchases = receipts.filter(
     ({ kind, status }) => kind === 'purchase' && status !== 'needs_review',
   )
-  return latest ? <LatestReceipt receiptId={latest.id} /> : null
+  return (
+    <section className="panel">
+      <div className="section-heading">
+        <h2>Últimas compras</h2>
+        <Link to="/tickets">Ver todos los tickets</Link>
+      </div>
+      <table className="compact-table">
+        <thead className="visually-hidden">
+          <tr>
+            <th scope="col">Fecha</th>
+            <th scope="col">Productos</th>
+            <th scope="col">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {purchases.slice(0, LATEST_PURCHASES).map((receipt) => (
+            <tr key={receipt.id}>
+              <td>
+                <Link to={`/tickets/${receipt.id}`}>{formatDate(receipt.purchased_at)}</Link>
+              </td>
+              <td className="muted">
+                {receipt.line_count === 1 ? '1 producto' : `${receipt.line_count} productos`}
+              </td>
+              <td className="number">{formatMoney(receipt.total_cents)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  )
 }
 
-function LatestReceipt({ receiptId }: { receiptId: number }) {
-  const receipt = useReceipt(receiptId)
+function PriceIndexSummary() {
+  const { data: index } = usePriceIndex()
+  const comparison = index && compareWithOfficial(index)
+  if (!comparison) return null
   return (
-    <section>
-      <div className="section-heading">
-        <h2>Tu última compra</h2>
-        <Link to={`/tickets/${receiptId}`}>Ver detalle</Link>
-      </div>
-      <QueryState query={receipt}>{(data) => <ReceiptPaper receipt={data} />}</QueryState>
+    <section className="panel">
+      <h2>Tu compra y el IPC</h2>
+      <p>
+        Desde {formatMonth(comparison.start)}, tu compra habitual{' '}
+        <strong>{describePercent(comparison.personalPercent)}</strong>. Los alimentos en España{' '}
+        <strong>{describePercent(comparison.officialPercent)}</strong>.
+      </p>
+      <Link to="/precios">Ver el índice de precios</Link>
     </section>
   )
 }
@@ -128,23 +164,26 @@ function SpendingByAisle() {
   const { selection } = usePeriod()
   const basket = useBasket(selection.period)
   return (
-    <section>
-      <h2>En qué se va el dinero</h2>
-      <QueryState query={basket}>{(data) => <AisleStrip categories={data} />}</QueryState>
+    <section className="panel">
+      <div className="section-heading">
+        <h2>En qué se va el dinero</h2>
+        <Link to="/cesta">Ver la cesta</Link>
+      </div>
+      <QueryState query={basket}>{(data) => <AisleBars categories={data} />}</QueryState>
     </section>
   )
 }
 
 function PriceChanges({ changes }: { changes: ProductPriceChange[] }) {
-  const rises = changes.filter((change) => change.percent > 0).slice(0, TAGS_PER_SHELF)
+  const rises = changes.filter((change) => change.percent > 0).slice(0, PRODUCTS_PER_TABLE)
   const drops = changes
     .filter((change) => change.percent < 0)
-    .slice(-TAGS_PER_SHELF)
+    .slice(-PRODUCTS_PER_TABLE)
     .reverse()
 
   if (rises.length === 0 && drops.length === 0) {
     return (
-      <section>
+      <section className="panel">
         <h2>Cambios de precio</h2>
         <p>
           Aparecerán cuando compres un mismo producto en tres fechas distintas y su precio cambie.
@@ -154,19 +193,11 @@ function PriceChanges({ changes }: { changes: ProductPriceChange[] }) {
   }
   return (
     <>
-      {rises.length > 0 && (
-        <section>
-          <h2>Lo que más ha subido</h2>
-          <PriceShelf changes={rises} />
-        </section>
-      )}
-      {drops.length > 0 && (
-        <section>
-          <h2>Lo que más ha bajado</h2>
-          <PriceShelf changes={drops} isOffer />
-        </section>
-      )}
-      <p className="muted">Se compara la primera compra del periodo con la última.</p>
+      <div className="two-columns">
+        <PriceChangeTable title="Lo que más ha subido" changes={rises} />
+        <PriceChangeTable title="Lo que más ha bajado" changes={drops} />
+      </div>
+      <p className="table-note">Se compara la primera compra del periodo con la última.</p>
     </>
   )
 }
