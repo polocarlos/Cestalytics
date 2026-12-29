@@ -30,11 +30,22 @@ Para pararla, pulsa `Ctrl+C`. Tus datos se conservan entre una sesión y otra, s
 
 También puedes corregir categorías, unir nombres del mismo producto, exportarlo todo a CSV o borrarlo.
 
-| Producto | Cesta | Mapa |
-|---|---|---|
-| ![Evolución del importe de una bandeja de carne](docs/capturas/producto.png) | ![Primera necesidad y gasto por categoría](docs/capturas/cesta.png) | ![Mapa con un círculo por tienda](docs/capturas/mapa.png) |
+## Pantallas
 
-![Una compra con los precios de otra fecha](docs/capturas/precios.png)
+Todas las capturas son de la demo, con compras inventadas.
+
+| | |
+|---|---|
+| ![Productos agrupados por pasillos, con su evolución](docs/capturas/productos.png) | ![Ficha de una bandeja de carne, con el importe de cada compra](docs/capturas/producto.png) |
+| **Productos.** Por pasillos, con su evolución y su último precio | **Ficha.** Historial de un producto y su importe habitual |
+| ![Índice de precios personal comparado con el IPC](docs/capturas/precios.png) | ![Una compra dividida en recuadros que crecen o encogen con el precio](docs/capturas/otra-fecha.png) |
+| **Precios.** Tu compra habitual frente al IPC de alimentos | **La misma compra, en otra fecha.** El área de cada recuadro es su precio |
+| ![Gasto por categoría, primera necesidad e IVA](docs/capturas/cesta.png) | ![Lista de tickets y detalle del elegido](docs/capturas/tickets.png) |
+| **Cesta.** En qué se va el dinero, primera necesidad e IVA | **Tickets.** Cada compra, con el IVA de sus productos |
+
+![Mapa con un círculo por tienda y la lista de compras](docs/capturas/mapa.png)
+
+**Mapa.** Compras por tienda, sobre OpenStreetMap.
 
 ## Detalles interesantes
 

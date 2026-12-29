@@ -6,6 +6,7 @@ Cestalytics es una aplicación local que lee los tickets en PDF de Mercadona y m
 
 | Documento | Qué fija |
 |---|---|
+| [00-estado.md](00-estado.md) | **Resumen de hasta dónde se ha llegado y qué queda** |
 | [01-hallazgos.md](01-hallazgos.md) | Qué contienen de verdad los PDF |
 | [02-alcance.md](02-alcance.md) | Funciones de la v1, funciones posteriores y exclusiones |
 | [03-arquitectura.md](03-arquitectura.md) | Componentes, API, privacidad y capa de IA prevista |
