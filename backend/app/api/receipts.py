@@ -1,14 +1,22 @@
 """Consulta, aceptación y borrado de tickets."""
 
+from collections import defaultdict
 from datetime import datetime
 
 from fastapi import APIRouter, HTTPException, status
 from pydantic import BaseModel, ConfigDict
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session, joinedload
 
 from app.api.dependencies import SessionDependency
-from app.db.models import Receipt, ReceiptStatus, VatSource
+from app.db.models import (
+    Product,
+    ProductAlias,
+    Receipt,
+    ReceiptLine,
+    ReceiptStatus,
+    VatSource,
+)
 from app.parsers.base import ReceiptKind, Unit, UnitPriceSource
 from app.services.products import refresh_derived_data
 
@@ -63,6 +71,18 @@ class ReceiptSummary(ResponseModel):
     store: StoreResponse
 
 
+class ReceiptCategory(BaseModel):
+    # Nulo si el producto está sin clasificar.
+    category_id: int | None
+    spent_cents: int
+
+
+class ReceiptListItem(ReceiptSummary):
+    line_count: int
+    # De mayor a menor importe.
+    categories: list[ReceiptCategory]
+
+
 class ReceiptDetail(ReceiptSummary):
     receipt_number: str
     refund_of_number: str | None
@@ -72,14 +92,37 @@ class ReceiptDetail(ReceiptSummary):
 
 
 @router.get("")
-def list_receipts(session: SessionDependency) -> list[ReceiptSummary]:
+def list_receipts(session: SessionDependency) -> list[ReceiptListItem]:
     """Devuelve todos los tickets, del más reciente al más antiguo."""
     query = (
         select(Receipt)
         .options(joinedload(Receipt.store))
         .order_by(Receipt.purchased_at.desc(), Receipt.id.desc())
     )
-    return [ReceiptSummary.model_validate(receipt) for receipt in session.scalars(query)]
+    line_counts: defaultdict[int, int] = defaultdict(int)
+    categories: defaultdict[int, list[ReceiptCategory]] = defaultdict(list)
+    spent = func.sum(ReceiptLine.amount_cents)
+    categories_query = (
+        select(ReceiptLine.receipt_id, Product.category_id, spent, func.count())
+        .join(ReceiptLine.alias)
+        .join(Product, Product.id == ProductAlias.product_id)
+        .group_by(ReceiptLine.receipt_id, Product.category_id)
+        .order_by(spent.desc())
+    )
+    for receipt_id, category_id, spent_cents, line_count in session.execute(categories_query):
+        line_counts[receipt_id] += line_count
+        categories[receipt_id].append(
+            ReceiptCategory(category_id=category_id, spent_cents=spent_cents)
+        )
+
+    return [
+        ReceiptListItem(
+            **ReceiptSummary.model_validate(receipt).model_dump(),
+            line_count=line_counts[receipt.id],
+            categories=categories[receipt.id],
+        )
+        for receipt in session.scalars(query)
+    ]
 
 
 @router.get("/{receipt_id}")

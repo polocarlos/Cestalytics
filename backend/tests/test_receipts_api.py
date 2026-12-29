@@ -43,6 +43,16 @@ def test_import_and_read_a_receipt(client: TestClient) -> None:
     assert [file["file_name"] for file in receipt["files"]] == ["ticket.pdf"]
 
 
+def test_receipt_list_shows_the_spending_by_category(client: TestClient) -> None:
+    upload(client, ("ticket.pdf", make_pdf(CLASSIC_RECEIPT)))
+    [receipt] = client.get("/api/receipts").json()
+    amounts = [category["spent_cents"] for category in receipt["categories"]]
+
+    assert receipt["line_count"] == 4
+    assert sum(amounts) == receipt["total_cents"]
+    assert amounts == sorted(amounts, reverse=True)
+
+
 def test_a_failed_file_does_not_stop_the_others(client: TestClient) -> None:
     results = upload(
         client,

@@ -46,6 +46,8 @@ Son las mismas que ejecuta la integración continua.
 - `backend/tests/`: tests con tickets inventados.
 - `frontend/src/pages/`: una pantalla por fichero.
 - `frontend/src/components/`: piezas que comparten las pantallas.
+- `frontend/src/aisles.ts`: pasillos que reúnen las categorías y su color.
+- `frontend/src/productIcon.ts`: palabras que deciden el dibujo de cada producto.
 - `frontend/src/api/`: llamadas a la API y forma de sus respuestas.
 - `frontend/e2e/`: pruebas en el navegador.
 - `frontend/src/styles/`: colores, tipografía y estilos generales.

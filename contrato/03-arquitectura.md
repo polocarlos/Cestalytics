@@ -59,9 +59,9 @@ contrato/  docs/
 | Método y ruta | Función |
 |---|---|
 | `POST /api/imports` | Sube uno o varios PDF y devuelve el resultado de cada uno |
-| `GET /api/receipts`, `GET` y `DELETE /api/receipts/{id}` | Lista, detalle y borrado |
+| `GET /api/receipts`, `GET` y `DELETE /api/receipts/{id}` | Lista con el gasto por categoría, detalle y borrado |
 | `POST /api/receipts/{id}/accept` | Acepta un ticket por revisar |
-| `GET /api/products`, `PATCH /api/products/{id}` | Lista y corrección |
+| `GET /api/products`, `PATCH /api/products/{id}` | Lista con los precios pagados y corrección |
 | `POST /api/products/{id}/merge`, `/unmerge` | Une o separa nombres |
 | `GET /api/products/{id}/prices` | Evolución del precio |
 | `GET /api/analytics/{summary,basket,essentials,vat,price-changes}` | Análisis, con filtro de fecha |

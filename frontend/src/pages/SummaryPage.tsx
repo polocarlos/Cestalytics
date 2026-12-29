@@ -1,12 +1,14 @@
 import { Link } from 'react-router'
-import { usePriceChanges, useSummary } from '../api/queries'
+import { useBasket, usePriceChanges, useReceipt, useReceipts, useSummary } from '../api/queries'
 import type { ProductPriceChange, Summary } from '../api/types'
+import { AisleStrip } from '../components/AisleStrip'
 import { EmptyState } from '../components/EmptyState'
 import { MonthlySpendingChart } from '../components/MonthlySpendingChart'
-import { PageTitle } from '../components/PageTitle'
+import { PageHeader } from '../components/PageHeader'
 import { PeriodFilter } from '../components/PeriodFilter'
 import { PriceShelf } from '../components/PriceShelf'
 import { QueryState } from '../components/QueryState'
+import { ReceiptPaper } from '../components/ReceiptPaper'
 import { formatMoney, formatMonth, formatPurchases, toIsoDate } from '../format'
 import { ALL_TIME, usePeriod } from '../period'
 
@@ -26,18 +28,20 @@ export function SummaryPage() {
         }
         return (
           <>
-            <PeriodFilter />
+            <SummaryHeader summary={data} />
             <ReviewNotice count={data.needs_review_count} />
-            {hasData ? (
+            {hasData && (
               <>
-                <Headline summary={data} />
-                <MonthlySpendingChart months={data.months} />
-                <QueryState query={priceChanges}>
-                  {(changes) => <PriceChanges changes={changes} />}
-                </QueryState>
+                <div className="summary-columns">
+                  <div>
+                    <QueryState query={priceChanges}>
+                      {(changes) => <PriceChanges changes={changes} />}
+                    </QueryState>
+                  </div>
+                  <LatestPurchase />
+                </div>
+                <SpendingByAisle />
               </>
-            ) : (
-              <PageTitle name="Resumen">No hay tickets en este periodo</PageTitle>
             )}
           </>
         )
@@ -59,26 +63,75 @@ function ReviewNotice({ count }: { count: number }) {
   )
 }
 
-function Headline({ summary }: { summary: Summary }) {
+function SummaryHeader({ summary }: { summary: Summary }) {
   const latest = summary.months.at(-1)
-  if (!latest) return null
+  if (!latest) {
+    return (
+      <PageHeader
+        name="Resumen"
+        title="No hay tickets en este periodo"
+        controls={<PeriodFilter />}
+      />
+    )
+  }
   const isCurrentMonth = latest.month === toIsoDate(new Date()).slice(0, 7)
   const purchases = formatPurchases(latest.purchase_count)
 
   return (
-    <>
-      <PageTitle name="Resumen">
-        En {formatMonth(latest.month)} {isCurrentMonth ? 'llevas gastados' : 'gastaste'}{' '}
-        {formatMoney(latest.spent_cents)} en {purchases}
-      </PageTitle>
-      <p className="lead">
-        En todo el periodo suman {formatMoney(summary.spent_cents)} en{' '}
-        {formatPurchases(summary.purchase_count)}
-        {summary.average_purchase_cents !== null &&
-          `, con una media de ${formatMoney(summary.average_purchase_cents)} por compra`}
-        .
-      </p>
-    </>
+    <PageHeader
+      name="Resumen"
+      title={
+        <>
+          En {formatMonth(latest.month)} {isCurrentMonth ? 'llevas gastados' : 'gastaste'}{' '}
+          {formatMoney(latest.spent_cents)} en {purchases}
+        </>
+      }
+      lead={
+        <>
+          En todo el periodo suman {formatMoney(summary.spent_cents)} en{' '}
+          {formatPurchases(summary.purchase_count)}
+          {summary.average_purchase_cents !== null &&
+            `, con una media de ${formatMoney(summary.average_purchase_cents)} por compra`}
+          .
+        </>
+      }
+      controls={<PeriodFilter />}
+    >
+      <MonthlySpendingChart months={summary.months} />
+    </PageHeader>
+  )
+}
+
+/** La última compra de todas, aunque el periodo elegido sea otro. */
+function LatestPurchase() {
+  const { data: receipts } = useReceipts()
+  const latest = receipts?.find(
+    ({ kind, status }) => kind === 'purchase' && status !== 'needs_review',
+  )
+  return latest ? <LatestReceipt receiptId={latest.id} /> : null
+}
+
+function LatestReceipt({ receiptId }: { receiptId: number }) {
+  const receipt = useReceipt(receiptId)
+  return (
+    <section>
+      <div className="section-heading">
+        <h2>Tu última compra</h2>
+        <Link to={`/tickets/${receiptId}`}>Ver detalle</Link>
+      </div>
+      <QueryState query={receipt}>{(data) => <ReceiptPaper receipt={data} />}</QueryState>
+    </section>
+  )
+}
+
+function SpendingByAisle() {
+  const { selection } = usePeriod()
+  const basket = useBasket(selection.period)
+  return (
+    <section>
+      <h2>En qué se va el dinero</h2>
+      <QueryState query={basket}>{(data) => <AisleStrip categories={data} />}</QueryState>
+    </section>
   )
 }
 
@@ -110,7 +163,7 @@ function PriceChanges({ changes }: { changes: ProductPriceChange[] }) {
       {drops.length > 0 && (
         <section>
           <h2>Lo que más ha bajado</h2>
-          <PriceShelf changes={drops} />
+          <PriceShelf changes={drops} isOffer />
         </section>
       )}
       <p className="muted">Se compara la primera compra del periodo con la última.</p>

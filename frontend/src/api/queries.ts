@@ -10,7 +10,7 @@ import type {
   ProductPriceChange,
   ProductPrices,
   ReceiptDetail,
-  ReceiptSummary,
+  ReceiptListItem,
   StoreActivity,
   Summary,
   VatTotal,
@@ -41,11 +41,24 @@ export const useVat = (period: Period) => useAnalysis<VatTotal[]>('vat', period)
 export const usePriceChanges = (period: Period) =>
   useAnalysis<ProductPriceChange[]>('price-changes', period)
 
+/** La API las devuelve en el orden de las reglas; en pantalla van por orden alfabético. */
+const sortByName = (categories: Category[]) =>
+  categories.toSorted((a, b) => a.name.localeCompare(b.name, 'es'))
+
 export function useCategories() {
   return useQuery({
     queryKey: ['categories'],
     queryFn: () => request<Category[]>('/categories'),
+    select: sortByName,
   })
+}
+
+/** Devuelve una función que da la clave de una categoría a partir de su número. */
+export function useCategoryKeys() {
+  const { data } = useCategories()
+  const keys = new Map(data?.map((category) => [category.id, category.key]))
+  return (categoryId: number | null) =>
+    categoryId === null ? null : (keys.get(categoryId) ?? null)
 }
 
 export function useProducts() {
@@ -60,7 +73,10 @@ export function useProductPrices(productId: number) {
 }
 
 export function useReceipts() {
-  return useQuery({ queryKey: ['receipts'], queryFn: () => request<ReceiptSummary[]>('/receipts') })
+  return useQuery({
+    queryKey: ['receipts'],
+    queryFn: () => request<ReceiptListItem[]>('/receipts'),
+  })
 }
 
 export function useReceipt(receiptId: number) {

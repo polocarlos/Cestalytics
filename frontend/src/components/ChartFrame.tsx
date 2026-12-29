@@ -15,7 +15,7 @@ export function ChartFrame({ title, note, columns, rows, children }: ChartFrameP
   const titleId = useId()
 
   return (
-    <section aria-labelledby={titleId} className="chart-frame">
+    <section aria-labelledby={titleId} className="panel chart-frame">
       <div className="section-heading">
         <h2 id={titleId}>{title}</h2>
         <button type="button" className="link-button" onClick={() => setShowsTable(!showsTable)}>

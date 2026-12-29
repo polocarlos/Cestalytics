@@ -1,4 +1,13 @@
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts'
 import type { Summary } from '../api/types'
 import { formatMoney, formatMonth, formatPurchases, formatShortMonth, listMonths } from '../format'
 import { ChartFrame } from './ChartFrame'
@@ -43,7 +52,7 @@ export function MonthlySpendingChart({ months }: { months: Summary['months'] }) 
             axisLine={false}
           />
           <Tooltip
-            cursor={{ fill: 'var(--color-frost)' }}
+            cursor={{ fill: 'var(--chart-cursor)' }}
             isAnimationActive={false}
             content={({ active, payload }) => {
               const bar = payload?.[0]?.payload as MonthBar | undefined
@@ -56,13 +65,15 @@ export function MonthlySpendingChart({ months }: { months: Summary['months'] }) 
               )
             }}
           />
-          <Bar
-            dataKey="euros"
-            fill="var(--color-shelf-blue)"
-            maxBarSize={24}
-            radius={[4, 4, 0, 0]}
-            isAnimationActive={false}
-          />
+          <Bar dataKey="euros" maxBarSize={24} radius={[2, 2, 0, 0]} isAnimationActive={false}>
+            {bars.map((bar, index) => (
+              // El último mes, del que habla el título, se distingue del resto.
+              <Cell
+                key={bar.month}
+                fill={index === bars.length - 1 ? 'var(--color-white)' : 'var(--color-shelf-blue)'}
+              />
+            ))}
+          </Bar>
         </BarChart>
       </ResponsiveContainer>
     </ChartFrame>

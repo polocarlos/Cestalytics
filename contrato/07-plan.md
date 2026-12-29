@@ -11,7 +11,7 @@ Cada fase termina con algo que se puede comprobar, y requiere aprobación para p
 
 **Aceptación**
 - [x] `docker compose up` muestra una página y la API responde en `localhost`.
-- [ ] La integración continua pasa en GitHub.
+- [x] La integración continua pasa en GitHub.
 - [x] `git check-ignore` confirma que tickets, bases de datos, `.env` y `config/secrets/` están excluidos.
 - [x] Se ha comprobado en GitHub que el repositorio es privado.
 
@@ -68,19 +68,30 @@ Datos ficticios, PDF de ejemplo, README con capturas, guía para añadir superme
 
 Aquí termina la v1.
 
+## Fase 6. Rediseño
+Dar más cuerpo a todas las pantallas sin perder claridad ni rapidez, según [06-diseno.md](06-diseno.md).
+
+**Aceptación**
+- [x] Todas las pantallas siguen el nuevo diseño, también en móvil.
+- [x] Se mantienen los mínimos: teclado, contraste AA y 360 px de ancho, comprobados en Playwright.
+- [x] Los dibujos son propios. No se usan fotos ni logotipos de Mercadona.
+- [ ] El autor da el visto bueno con sus propios tickets.
+
 ## Fases posteriores
 
-Pendientes de aprobar. El orden es el propuesto.
+El orden está aprobado. Cada fase concreta su alcance antes de empezar.
 
-- **Fase 6. Índice de precios personal:** cuánto ha subido la cesta propia, comparado con el IPC de alimentos del INE. Antes hay que decidir cómo tratar los productos que se compran pocas veces.
-- **Fase 7. Demo pública:** la demo con datos inventados en Internet, para probarla sin instalar nada. No aceptará tickets reales.
-- **Fase 8. Funciones con IA:** clasificar los productos dudosos, unir nombres y preguntar en lenguaje natural. Requiere su propio contrato.
+- **Fase 7. Índice de precios personal:** cuánto ha subido la cesta propia, comparado con el IPC de alimentos del INE. Solo entran los productos comprados más de 5 veces. Falta fijar su peso y el tratamiento de las bandejas de peso variable.
+- **Fase 8. Catálogo de Mercadona:** precio actual y formato de cada producto, a partir de la copia semanal de datania. Los tickets abrevian los nombres y no traen código de barras, así que primero se mide cuántos productos se emparejan bien. Las parejas dudosas las confirma el usuario.
+- **Fase 9. Demo pública:** la demo con datos inventados en Internet, para probarla sin instalar nada. No aceptará tickets reales.
+- **Fase 10. Funciones con IA:** clasificar los productos dudosos, unir nombres y preguntar en lenguaje natural. Requiere su propio contrato.
 
 ## Riesgos
 
 | Riesgo | Respuesta |
 |---|---|
 | Un supermercado cambia el formato | Validación de sumas, estado «por revisar» y versión del parser |
+| El catálogo de datania deja de publicarse o cambia | La app funciona completa sin él |
 | Confundir peso con precio | Aviso solo si el cambio es significativo, con el límite del método a la vista |
 | Filtrar datos al publicar | Datos ficticios, lista de permitidos y revisión del historial |
 | La clasificación manual cansa | Ordenar lo pendiente por gasto |

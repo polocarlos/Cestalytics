@@ -1,88 +1,199 @@
-import { Link, useSearchParams } from 'react-router'
-import { useDeleteAllData, useReceipts } from '../api/queries'
-import type { ReceiptSummary } from '../api/types'
+import { useEffect, useRef } from 'react'
+import { Link, useParams, useSearchParams } from 'react-router'
+import { useCategoryKeys, useDeleteAllData, useReceipt, useReceipts } from '../api/queries'
+import type { ReceiptListItem } from '../api/types'
+import { sumByAisle } from '../aisles'
 import { ActionError } from '../components/ActionError'
+import { AisleLegend, AisleMix } from '../components/AisleStrip'
 import { ConfirmButton } from '../components/ConfirmButton'
 import { EmptyState } from '../components/EmptyState'
-import { PageTitle } from '../components/PageTitle'
+import { PageHeader } from '../components/PageHeader'
 import { QueryState } from '../components/QueryState'
+import { ReceiptPaper } from '../components/ReceiptPaper'
 import { API_BASE } from '../demo'
-import { formatDate, formatMoney } from '../format'
+import { formatDate, formatMoney, formatMonthOfYear, parseLocalDate } from '../format'
+import { ReceiptDetails } from './ReceiptDetails'
 
+/** Lista de tickets con el elegido al lado. Sin elegir ninguno, muestra el último. */
 export function ReceiptsPage() {
   const receipts = useReceipts()
+  const { receiptId } = useParams()
   return (
     <QueryState query={receipts}>
-      {(data) =>
-        data.length === 0 ? <EmptyState pageName="Tickets" /> : <ReceiptList receipts={data} />
-      }
+      {(data) => {
+        if (data.length === 0) return <EmptyState pageName="Tickets" />
+        if (receiptId === undefined) return <ReceiptOverview receipts={data} />
+        const selected = data.find(({ id }) => id === Number(receiptId))
+        return selected ? (
+          <SelectedReceipt receipts={data} selected={selected} />
+        ) : (
+          <PageHeader
+            name="Ticket"
+            title="Este ticket no existe"
+            lead={<Link to="/tickets">Ver todos los tickets</Link>}
+          />
+        )
+      }}
     </QueryState>
   )
 }
 
-function ReceiptList({ receipts }: { receipts: ReceiptSummary[] }) {
+function ReceiptOverview({ receipts }: { receipts: ReceiptListItem[] }) {
   const [parameters, setParameters] = useSearchParams()
   const onlyPending = parameters.get('estado') === 'revisar'
-  const pendingCount = receipts.filter(({ status }) => status === 'needs_review').length
-  const visible = onlyPending
-    ? receipts.filter(({ status }) => status === 'needs_review')
-    : receipts
+  const pending = receipts.filter(({ status }) => status === 'needs_review')
+  const visible = onlyPending ? pending : receipts
+  const [latest] = visible
 
   return (
     <>
-      <PageTitle name="Tickets" />
-      {(pendingCount > 0 || onlyPending) && (
-        <label className="checkbox-label">
-          <input
-            type="checkbox"
-            checked={onlyPending}
-            onChange={(event) =>
-              setParameters(event.target.checked ? { estado: 'revisar' } : {}, { replace: true })
-            }
-          />
-          Ver solo los pendientes de revisar ({pendingCount})
-        </label>
-      )}
-      <p role="status" className="muted">
-        {visible.length === 1 ? '1 ticket' : `${visible.length} tickets`}
-      </p>
-      {visible.length > 0 && (
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Fecha</th>
-              <th scope="col">Tienda</th>
-              <th scope="col" className="number">
-                Total
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {visible.map((receipt) => (
-              <tr key={receipt.id}>
-                <td>
-                  <Link to={`/tickets/${receipt.id}`}>{formatDate(receipt.purchased_at)}</Link>
-                  {receipt.kind === 'refund' && <span className="tag">Devolución</span>}
-                  {receipt.status === 'needs_review' && (
-                    <span className="tag tag-warning">Por revisar</span>
-                  )}
-                </td>
-                <td>{receipt.store.address}</td>
-                <td className="number">{formatMoney(receipt.total_cents)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
+      <PageHeader
+        name="Tickets"
+        lead={
+          <>
+            <span role="status">
+              {visible.length === 1 ? '1 ticket' : `${visible.length} tickets`}
+            </span>
+            . Los colores indican de qué pasillos viene cada compra.
+          </>
+        }
+        controls={
+          (pending.length > 0 || onlyPending) && (
+            <label className="checkbox-label">
+              <input
+                type="checkbox"
+                checked={onlyPending}
+                onChange={(event) =>
+                  setParameters(event.target.checked ? { estado: 'revisar' } : {}, {
+                    replace: true,
+                  })
+                }
+              />
+              Ver solo los pendientes de revisar ({pending.length})
+            </label>
+          )
+        }
+      />
+      <div className="receipt-columns">
+        <ReceiptList receipts={visible} selectedId={null} />
+        {latest && <ReceiptPreview receipt={latest} />}
+      </div>
       <YourData />
     </>
+  )
+}
+
+interface SelectedReceiptProps {
+  receipts: ReceiptListItem[]
+  selected: ReceiptListItem
+}
+
+function SelectedReceipt({ receipts, selected }: SelectedReceiptProps) {
+  const isRefund = selected.kind === 'refund'
+  const { store } = selected
+  return (
+    <>
+      <PageHeader
+        name={isRefund ? 'Devolución' : 'Ticket'}
+        title={`${isRefund ? 'Devolución' : 'Compra'} de ${formatMoney(Math.abs(selected.total_cents))}`}
+        lead={
+          <>
+            {store.address}, {store.postal_code} {store.city}
+            <br />
+            <Link to="/tickets">Ver todos los tickets</Link>
+          </>
+        }
+      />
+      <div className="receipt-columns receipt-columns-selected">
+        <ReceiptList receipts={receipts} selectedId={selected.id} />
+        {/* La clave evita que una acción o su error pasen de un ticket a otro. */}
+        <ReceiptDetails key={selected.id} receipt={selected} />
+      </div>
+    </>
+  )
+}
+
+interface ReceiptListProps {
+  receipts: ReceiptListItem[]
+  selectedId: number | null
+}
+
+function ReceiptList({ receipts, selectedId }: ReceiptListProps) {
+  const getCategoryKey = useCategoryKeys()
+  const listRef = useRef<HTMLUListElement>(null)
+
+  // Al llegar desde otra pantalla, el ticket elegido puede estar muy abajo. Solo
+  // se mueve la lista, no la página.
+  useEffect(() => {
+    const list = listRef.current
+    const item = list?.querySelector('[aria-current]')?.closest('li')
+    if (!list || !item) return
+    const isVisible =
+      item.offsetTop >= list.scrollTop &&
+      item.offsetTop + item.offsetHeight <= list.scrollTop + list.clientHeight
+    if (!isVisible) list.scrollTop = item.offsetTop
+  }, [selectedId])
+
+  return (
+    <ul ref={listRef} className="receipt-list" aria-label="Tickets">
+      {receipts.map((receipt) => (
+        <li key={receipt.id}>
+          <Link
+            to={`/tickets/${receipt.id}`}
+            className="receipt-stub"
+            aria-current={receipt.id === selectedId ? 'true' : undefined}
+          >
+            <span className="visually-hidden">{formatDate(receipt.purchased_at)}</span>
+            <span className="receipt-stub-date" aria-hidden="true">
+              <strong>{parseLocalDate(receipt.purchased_at).getDate()}</strong>
+              {formatMonthOfYear(receipt.purchased_at)}
+            </span>
+            <span className="receipt-stub-content">
+              <span>
+                {receipt.line_count === 1 ? '1 producto' : `${receipt.line_count} productos`}
+                {receipt.kind === 'refund' && <span className="tag">Devolución</span>}
+                {receipt.status === 'needs_review' && (
+                  <span className="tag tag-warning">Por revisar</span>
+                )}
+              </span>
+              <span className="row-detail">{receipt.store.address}</span>
+              <AisleMix aisles={sumReceiptByAisle(receipt, getCategoryKey)} />
+            </span>
+            <span className="receipt-stub-total">{formatMoney(receipt.total_cents)}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function ReceiptPreview({ receipt }: { receipt: ReceiptListItem }) {
+  const detail = useReceipt(receipt.id)
+  const getCategoryKey = useCategoryKeys()
+  return (
+    <div className="receipt-preview">
+      <QueryState query={detail}>{(data) => <ReceiptPaper receipt={data} />}</QueryState>
+      <AisleLegend aisles={sumReceiptByAisle(receipt, getCategoryKey)} />
+    </div>
+  )
+}
+
+function sumReceiptByAisle(
+  receipt: ReceiptListItem,
+  getCategoryKey: (categoryId: number | null) => string | null,
+) {
+  return sumByAisle(
+    receipt.categories.map(({ category_id, spent_cents }) => ({
+      categoryKey: getCategoryKey(category_id),
+      cents: spent_cents,
+    })),
   )
 }
 
 function YourData() {
   const deleteAllData = useDeleteAllData()
   return (
-    <section>
+    <section className="panel">
       <h2>Tus datos</h2>
       <p>El fichero CSV se abre con Excel y tiene una fila por producto de cada ticket.</p>
       <div className="button-row">

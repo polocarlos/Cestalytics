@@ -1,16 +1,42 @@
 /* Valores definidos en contrato/06-diseno.md */
 :root {
   --color-white: #ffffff;
+  --color-floor: #e6edf5;
   --color-frost: #f3f7fc;
   --color-ink: #12263f;
-  --color-slate: #52657d;
+  --color-slate: #4c5f77;
   --color-shelf-blue: #1b4f9c;
   --color-light-blue: #2e9ccb;
-  --color-line: #d5dfeb;
+  --color-line: #cfdae7;
+  /* Fondo de la cabecera. Dentro de ella cambian los demás: ver «.page-header». */
+  --color-fascia: #1a2d49;
+  --color-fascia-dark: #111f35;
+  /* Gris azulado que apaga los colores de los pasillos. */
+  --color-aisle-base: #46566b;
+  /* Amarillo de las etiquetas de oferta. Siempre con texto en tinta. */
+  --color-label: #f3d264;
+  --color-focus: #12263f;
+  --chart-cursor: #f3f7fc;
   --color-error: #b3402e;
   --color-warning: #8a5a00;
 
+  /* Pasillos. Todos admiten texto blanco encima. */
+  --aisle-produce: #5f7420;
+  --aisle-meat: #a3383a;
+  --aisle-fish: #17727f;
+  --aisle-dairy: #4663b3;
+  --aisle-bakery: #9a5f14;
+  --aisle-pantry: #7b4a33;
+  --aisle-snacks: #a03a6e;
+  --aisle-nuts: #7a6440;
+  --aisle-prepared: #ad4e25;
+  --aisle-drinks: #65479a;
+  --aisle-home: #45606f;
+  --aisle-other: #5a6675;
+
   --font-family: 'Archivo Variable', system-ui, sans-serif;
+
+  --page-width: 78rem;
 
   --space-1: 0.25rem;
   --space-2: 0.5rem;

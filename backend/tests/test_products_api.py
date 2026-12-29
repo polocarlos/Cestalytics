@@ -32,6 +32,18 @@ def test_products_are_classified_on_import(client: TestClient) -> None:
     assert product["category_source"] == "rule"
 
 
+def test_product_list_includes_every_price(client: TestClient) -> None:
+    upload(
+        client,
+        make_simple_receipt(2, [("PAN DE PRUEBA", 130)]),
+        make_simple_receipt(1, [("PAN DE PRUEBA", 120)]),
+    )
+    product = find_product(client, "PAN DE PRUEBA")
+
+    assert [price["price_cents"] for price in product["prices"]] == [120, 130]
+    assert product["prices"] == client.get(f"/api/products/{product['id']}/prices").json()["points"]
+
+
 def test_refunds_reduce_the_spending(client: TestClient) -> None:
     upload(client, CLASSIC_RECEIPT, REFUND_RECEIPT)
 

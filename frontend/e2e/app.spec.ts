@@ -41,7 +41,11 @@ test('de subir un PDF a corregir una categoría', async ({ page }) => {
   await page.getByRole('link', { name: 'Cesta', exact: true }).click()
   await page.getByRole('link', { name: 'sin clasificar', exact: true }).click()
   await page.getByRole('link', { name: 'Cosa rara' }).click()
-  await page.getByLabel('Categoría').selectOption('Limpieza y hogar')
+  const categorySelect = page.getByLabel('Categoría')
+  const names = await categorySelect.locator('option:not([value=""])').allTextContents()
+  expect(names.length).toBeGreaterThan(20)
+  expect(names).toEqual(names.toSorted((a, b) => a.localeCompare(b, 'es')))
+  await categorySelect.selectOption('Limpieza y hogar')
   await expect(page.getByText('Volver a la categoría automática')).toBeVisible()
 
   await page.getByRole('link', { name: 'Cesta', exact: true }).click()
@@ -90,6 +94,30 @@ test('borrar pide confirmación', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Sube tus tickets')
 })
 
+test('elegir un ticket lo muestra junto a la lista', async ({ page }) => {
+  await uploadFiles(page, RECEIPTS)
+  await page.goto('/#/tickets')
+  await page.getByRole('link', { name: '27 feb 2026' }).click()
+  await expect(page.getByRole('row', { name: /^Total/ })).toContainText('5,62')
+  await expect(page.getByRole('list', { name: 'Tickets' }).getByRole('listitem')).toHaveCount(4)
+  await expectAccessible(page)
+})
+
+test('el resumen y los productos se recorren por pasillos', async ({ page }) => {
+  await uploadFiles(page, RECEIPTS)
+  await page.goto('/#/')
+  await page
+    .getByRole('main')
+    .getByRole('link', { name: /^Otros y sin clasificar/ })
+    .click()
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Otros y sin clasificar'])
+  await expect(page.getByRole('link', { name: 'Cosa rara' })).toBeVisible()
+
+  await page.getByRole('button', { name: 'Todos los pasillos' }).click()
+  await expect(page.getByRole('link', { name: 'Leche' })).toBeVisible()
+  await expectAccessible(page)
+})
+
 test('todas las pantallas son accesibles y caben en un móvil', async ({ page }) => {
   await uploadFiles(page, RECEIPTS)
   await page.setViewportSize({ width: 360, height: 740 })
@@ -118,6 +146,8 @@ test('se puede llegar al contenido con el teclado', async ({ page }) => {
   await expect(page.getByRole('main')).toBeFocused()
   // Sin esta espera, Tab podría pulsarse antes de que exista el enlace.
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Sube tus tickets')
+  await expectAccessible(page)
+  await page.getByRole('main').focus()
   await page.keyboard.press('Tab')
   await expect(page.getByRole('main').getByRole('link', { name: 'Subir tickets' })).toBeFocused()
 })

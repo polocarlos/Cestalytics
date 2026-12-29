@@ -1,9 +1,13 @@
 import { Link } from 'react-router'
+import { useCategoryKeys } from '../api/queries'
 import type { CategorySpending } from '../api/types'
+import { getAisle, getAisleStyle } from '../aisles'
 import { formatMoney, formatShare } from '../format'
+import { ProductIcon } from './ProductIcon'
 
 /** Ranking de categorías. Es una tabla con barras, así que no necesita otra vista. */
 export function CategoryBars({ categories }: { categories: CategorySpending[] }) {
+  const getCategoryKey = useCategoryKeys()
   const total = categories.reduce((sum, category) => sum + category.spent_cents, 0)
   const largest = Math.max(...categories.map((category) => category.spent_cents), 1)
 
@@ -19,8 +23,12 @@ export function CategoryBars({ categories }: { categories: CategorySpending[] })
       </thead>
       <tbody>
         {categories.map((category) => (
-          <tr key={category.category_id ?? 'none'}>
-            <th scope="row">
+          <tr
+            key={category.category_id ?? 'none'}
+            style={getAisleStyle(getAisle(getCategoryKey(category.category_id)))}
+          >
+            <th scope="row" className="with-icon">
+              <ProductIcon categoryKey={getCategoryKey(category.category_id)} />
               <Link to={`/productos?categoria=${category.category_id ?? 'ninguna'}`}>
                 {category.name}
               </Link>

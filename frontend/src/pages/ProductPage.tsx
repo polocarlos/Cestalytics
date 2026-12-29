@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import {
   useCategories,
+  useCategoryKeys,
   useMergeProduct,
   useProductPrices,
   useProducts,
@@ -10,8 +11,9 @@ import {
 } from '../api/queries'
 import type { Product, ProductPrices, Unit } from '../api/types'
 import { ActionError } from '../components/ActionError'
-import { PageTitle } from '../components/PageTitle'
+import { PageHeader } from '../components/PageHeader'
 import { PriceHistoryChart } from '../components/PriceHistoryChart'
+import { ShelfProduct } from '../components/PriceShelf'
 import { PriceTag } from '../components/PriceTag'
 import { QueryState } from '../components/QueryState'
 import { formatDate, formatMoney, formatShare, formatUnit } from '../format'
@@ -31,13 +33,16 @@ export function ProductPage() {
           // La clave reinicia los formularios al pasar de un producto a otro.
           <ProductDetail key={product.id} product={product} allProducts={data} />
         ) : (
-          <>
-            <PageTitle name="Producto">Este producto no existe</PageTitle>
-            <p>
-              Puede que lo hayas unido a otro o que hayas borrado sus tickets.{' '}
-              <Link to="/productos">Ver todos los productos</Link>
-            </p>
-          </>
+          <PageHeader
+            name="Producto"
+            title="Este producto no existe"
+            lead={
+              <>
+                Puede que lo hayas unido a otro o que hayas borrado sus tickets.{' '}
+                <Link to="/productos">Ver todos los productos</Link>
+              </>
+            }
+          />
         )
       }}
     </QueryState>
@@ -49,11 +54,15 @@ function ProductDetail({ product, allProducts }: { product: Product; allProducts
 
   return (
     <>
-      <PageTitle name={product.display_name} />
-      <p className="lead">
-        {formatMoney(product.spent_cents)} en{' '}
-        {product.receipt_count === 1 ? '1 ticket' : `${product.receipt_count} tickets`}
-      </p>
+      <PageHeader
+        name={product.display_name}
+        lead={
+          <>
+            {formatMoney(product.spent_cents)} en{' '}
+            {product.receipt_count === 1 ? '1 ticket' : `${product.receipt_count} tickets`}
+          </>
+        }
+      />
       <QueryState query={prices}>
         {(data) => <PriceSection product={product} prices={data} />}
       </QueryState>
@@ -63,6 +72,7 @@ function ProductDetail({ product, allProducts }: { product: Product; allProducts
 }
 
 function PriceSection({ product, prices }: { product: Product; prices: ProductPrices }) {
+  const getCategoryKey = useCategoryKeys()
   return UNITS.map((unit) => {
     const points = prices.points.filter((point) => point.unit === unit)
     const latest = points.at(-1)
@@ -75,15 +85,21 @@ function PriceSection({ product, prices }: { product: Product; prices: ProductPr
 
     return (
       <div key={unit} className="price-section">
-        <PriceTag
-          name={product.display_name}
-          cents={typicalPrice?.median_cents ?? latest.price_cents}
-          detail={isVariable ? 'por bandeja' : formatUnit(unit)}
-        >
-          {typicalPrice
-            ? `Importe estimado. Normalmente, entre ${formatMoney(typicalPrice.low_cents)} y ${formatMoney(typicalPrice.high_cents)}`
-            : `Última compra: ${formatDate(latest.purchased_at)}`}
-        </PriceTag>
+        <div className="price-section-tag">
+          <ShelfProduct
+            categoryKey={getCategoryKey(product.category_id)}
+            productName={product.display_name}
+          />
+          <PriceTag
+            name={product.display_name}
+            cents={typicalPrice?.median_cents ?? latest.price_cents}
+            detail={isVariable ? 'por bandeja' : formatUnit(unit)}
+          >
+            {typicalPrice
+              ? `Importe estimado. Normalmente, entre ${formatMoney(typicalPrice.low_cents)} y ${formatMoney(typicalPrice.high_cents)}`
+              : `Última compra: ${formatDate(latest.purchased_at)}`}
+          </PriceTag>
+        </div>
         <div className="price-section-history">
           {dates.size >= MIN_DATES_FOR_CHART ? (
             <PriceHistoryChart
@@ -104,7 +120,7 @@ function PriceSection({ product, prices }: { product: Product; prices: ProductPr
 
 function ShortHistory({ points }: { points: ProductPrices['points'] }) {
   return (
-    <section>
+    <section className="panel">
       <h2>Precios pagados</h2>
       <ul className="plain-list">
         {points.map((point, index) => (
@@ -145,7 +161,7 @@ function Corrections({ product, allProducts }: { product: Product; allProducts: 
   const updateProduct = useUpdateProduct(product.id)
 
   return (
-    <section>
+    <section className="panel">
       <h2>Corregir este producto</h2>
       <div className="form-stack">
         <label>

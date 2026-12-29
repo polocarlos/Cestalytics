@@ -1,12 +1,11 @@
 import { useState } from 'react'
 import { createHashRouter, Link, RouterProvider } from 'react-router'
 import { Layout } from './components/Layout'
-import { PageTitle } from './components/PageTitle'
+import { PageHeader } from './components/PageHeader'
 import { BasketPage } from './pages/BasketPage'
 import { MapPage } from './pages/MapPage'
 import { ProductPage } from './pages/ProductPage'
 import { ProductsPage } from './pages/ProductsPage'
-import { ReceiptPage } from './pages/ReceiptPage'
 import { ReceiptsPage } from './pages/ReceiptsPage'
 import { SummaryPage } from './pages/SummaryPage'
 import { UploadPage } from './pages/UploadPage'
@@ -23,7 +22,7 @@ const router = createHashRouter([
       { path: '/cesta', element: <BasketPage /> },
       { path: '/mapa', element: <MapPage /> },
       { path: '/tickets', element: <ReceiptsPage /> },
-      { path: '/tickets/:receiptId', element: <ReceiptPage /> },
+      { path: '/tickets/:receiptId', element: <ReceiptsPage /> },
       { path: '/subir', element: <UploadPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
@@ -41,9 +40,10 @@ export function App() {
 
 function NotFoundPage() {
   return (
-    <>
-      <PageTitle name="Página no encontrada">Esta página no existe</PageTitle>
-      <Link to="/">Ir al resumen</Link>
-    </>
+    <PageHeader
+      name="Página no encontrada"
+      title="Esta página no existe"
+      lead={<Link to="/">Ir al resumen</Link>}
+    />
   )
 }

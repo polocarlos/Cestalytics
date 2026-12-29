@@ -41,6 +41,12 @@ export interface ReceiptSummary {
   store: Store
 }
 
+/** Ticket de la lista, con lo que se gastó en cada categoría. */
+export interface ReceiptListItem extends ReceiptSummary {
+  line_count: number
+  categories: { category_id: number | null; spent_cents: number }[]
+}
+
 export interface ReceiptLine {
   product_id: number
   raw_name: string
@@ -86,6 +92,7 @@ export interface Product {
   spent_cents: number
   receipt_count: number
   last_purchased_at: string
+  prices: PricePoint[]
 }
 
 export interface PricePoint {

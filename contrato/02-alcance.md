@@ -47,6 +47,7 @@ No se usa el IVA superreducido como criterio: deja fuera la carne y el pescado, 
 |---|---|---|
 | Índice de precios personal, comparado con el IPC de alimentos del INE | La función más llamativa para el portfolio | Requiere validar bien el método con datos dispersos |
 | Demo pública estática | Probar sin instalar nada | Necesita la interfaz terminada |
+| Catálogo de Mercadona | Precio actual y formato de cada producto | Hay que medir cuántos nombres abreviados se emparejan bien |
 | Consum y comparador entre cadenas | Dónde sale mejor cada producto | Faltan tickets de Consum y una tabla de equivalencias |
 | Descarga de tickets desde Gmail | Reunir todos los PDF de golpe | Pide permiso para leer todo el correo; iría fuera de la app |
 | Hábitos: día, hora y frecuencia de reposición | Curioso y barato de hacer | No es esencial |
@@ -57,4 +58,4 @@ No se usa el IVA superreducido como criterio: deja fuera la carne y el pescado, 
 
 ## Fuera de alcance
 
-Cuentas de usuario, despliegue en Internet, aplicación móvil, consulta de precios en webs de supermercados y conexión con el correo desde la app.
+Cuentas de usuario, despliegue en Internet (salvo la demo con datos inventados), aplicación móvil, consulta directa de precios en webs de supermercados y conexión con el correo desde la app.

@@ -3,7 +3,7 @@ import { useGeocodeStore, usePlaceStore, useStores } from '../api/queries'
 import type { StoreActivity } from '../api/types'
 import { ActionError } from '../components/ActionError'
 import { EmptyState } from '../components/EmptyState'
-import { PageTitle } from '../components/PageTitle'
+import { PageHeader } from '../components/PageHeader'
 import { PeriodFilter } from '../components/PeriodFilter'
 import { QueryState } from '../components/QueryState'
 import { type Position, StoreMap } from '../components/StoreMap'
@@ -47,8 +47,7 @@ function StoresOnMap({ stores }: { stores: StoreActivity[] }) {
 
   return (
     <>
-      <PageTitle name="Mapa">Dónde compras</PageTitle>
-      <PeriodFilter />
+      <PageHeader name="Mapa" title="Dónde compras" controls={<PeriodFilter />} />
       <SearchPanel stores={stores} />
       {storeToPlace && (
         <div className="notice" role="status">
@@ -66,18 +65,20 @@ function StoresOnMap({ stores }: { stores: StoreActivity[] }) {
         </div>
       )}
       <ActionError error={placeStore.error} />
-      <StoreMap
-        stores={stores}
-        storeToPlace={storeToPlace}
-        focusedStore={focusedStore}
-        onPlace={handlePlace}
-      />
-      <StoreTable
-        stores={stores}
-        onChoose={setStoreIdToPlace}
-        // Una copia nueva permite volver a la misma tienda tras mover el mapa.
-        onFocus={(store) => setFocusedStore({ ...store })}
-      />
+      <div className="map-columns">
+        <StoreMap
+          stores={stores}
+          storeToPlace={storeToPlace}
+          focusedStore={focusedStore}
+          onPlace={handlePlace}
+        />
+        <StoreTable
+          stores={stores}
+          onChoose={setStoreIdToPlace}
+          // Una copia nueva permite volver a la misma tienda tras mover el mapa.
+          onFocus={(store) => setFocusedStore({ ...store })}
+        />
+      </div>
     </>
   )
 }
@@ -133,7 +134,7 @@ interface StoreTableProps {
 function StoreTable({ stores, onChoose, onFocus }: StoreTableProps) {
   if (stores.length === 0) return <p>No hay tickets en este periodo.</p>
   return (
-    <section>
+    <section className="panel">
       <h2>Compras por tienda</h2>
       <table>
         <thead>

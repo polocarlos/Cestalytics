@@ -1,6 +1,6 @@
 # Contrato de Cestalytics
 
-**Estado: aprobado el 28 de diciembre de 2026.** Fases 1 a 5 terminadas: la primera versión está completa.
+**Estado: aprobado el 28 de diciembre de 2026.** Fases 0 a 5 terminadas: la primera versión está completa. La fase 6, el rediseño, está pendiente del visto bueno del autor.
 
 Cestalytics es una aplicación local que lee los tickets en PDF de Mercadona y muestra en qué se va el dinero y cómo cambian los precios.
 
@@ -30,6 +30,9 @@ Cestalytics es una aplicación local que lee los tickets en PDF de Mercadona y m
 | D10 | IVA por producto | Método sencillo y rápido. Lo que no se resuelve queda sin determinar |
 | D11 | Estilo de código | Prima la legibilidad, aunque ocupe más líneas |
 | D12 | Tickets escaneados | Aviso claro en la v1. El OCR se estudiará más adelante |
+| D13 | Publicación del repositorio | Más adelante, cuando lo decida el autor |
+| D14 | Productos del índice de precios | Solo los comprados más de 5 veces |
+| D15 | Datos del catálogo de Mercadona | Copia semanal de datania, descargada entera. Ni los datos ni las fotos se incluyen en el repositorio |
 
 ## Cambios al contrato
 
@@ -37,5 +40,9 @@ Una vez aprobado, todo cambio de alcance se anota aquí con fecha y motivo.
 
 | Fecha | Cambio | Motivo |
 |---|---|---|
+| 29 de diciembre de 2026 | Cabecera sobria, pasillos con colores apagados y dulces, frutos secos y preparados en pasillos distintos | El primer rediseño parecía poco serio y un pasillo mezclaba demasiado |
+| 29 de diciembre de 2026 | Nueva fase 6 de rediseño, antes del índice de precios. Las demás se retrasan un puesto | Las pantallas eran claras, pero parecían vacías |
+| 29 de diciembre de 2026 | Nueva fase 8: catálogo de Mercadona | Permite conocer el precio actual y el formato de los productos |
+| 29 de diciembre de 2026 | La lista de productos incluye sus precios, y la de tickets, su gasto por categoría | Las pantallas nuevas los muestran sin pedirlos uno a uno |
 | 28 de diciembre de 2026 | La búsqueda de tiendas hace más intentos y admite posiciones aproximadas | Algunas direcciones del ticket no coinciden con las de OpenStreetMap |
 | 28 de diciembre de 2026 | Categorías nuevas: «Frutos secos» y «Conservas y encurtidos» | «Dulces y aperitivos» mezclaba productos muy distintos |

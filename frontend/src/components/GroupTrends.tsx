@@ -1,17 +1,22 @@
 import { Bar, BarChart, ResponsiveContainer, Tooltip, YAxis } from 'recharts'
+import { useCategoryKeys } from '../api/queries'
 import type { CategorySpending } from '../api/types'
+import { getAisle, getAisleStyle } from '../aisles'
 import { formatMoney, formatMonth, formatShortMonth, listMonths } from '../format'
 import { ChartFrame } from './ChartFrame'
 import { ChartTooltip } from './ChartTooltip'
 
 interface GroupTrend {
   name: string
+  /** Una categoría cualquiera del grupo: todas son del mismo pasillo. */
+  categoryId: number | null
   months: { month: string; cents: number }[]
   total: number
 }
 
 /** Un gráfico pequeño por grupo, todos con la misma escala para poder compararlos. */
 export function GroupTrends({ categories }: { categories: CategorySpending[] }) {
+  const getCategoryKey = useCategoryKeys()
   const months = findMonths(categories)
   const trends = buildTrends(categories, months)
   const highest = Math.max(...trends.flatMap((trend) => trend.months.map(({ cents }) => cents)), 1)
@@ -28,13 +33,13 @@ export function GroupTrends({ categories }: { categories: CategorySpending[] }) 
     >
       <ul className="group-trends">
         {trends.map((trend) => (
-          <li key={trend.name}>
+          <li key={trend.name} style={getAisleStyle(getAisle(getCategoryKey(trend.categoryId)))}>
             <h3>{trend.name}</h3>
             <ResponsiveContainer width="100%" height={84}>
               <BarChart data={trend.months} margin={{ top: 4, right: 0, bottom: 0, left: 0 }}>
                 <YAxis hide domain={[0, highest]} />
                 <Tooltip
-                  cursor={{ fill: 'var(--color-frost)' }}
+                  cursor={{ fill: 'var(--chart-cursor)' }}
                   isAnimationActive={false}
                   content={({ active, payload }) => {
                     const item = payload?.[0]?.payload as GroupTrend['months'][number] | undefined
@@ -49,7 +54,7 @@ export function GroupTrends({ categories }: { categories: CategorySpending[] }) 
                 />
                 <Bar
                   dataKey="cents"
-                  fill="var(--color-shelf-blue)"
+                  fill="var(--aisle-muted)"
                   maxBarSize={24}
                   radius={[2, 2, 0, 0]}
                   isAnimationActive={false}
@@ -79,6 +84,7 @@ function buildTrends(categories: CategorySpending[], months: string[]): GroupTre
   return [...groups]
     .map(([name, members]) => ({
       name,
+      categoryId: members[0]?.category_id ?? null,
       months: months.map((month) => ({
         month,
         cents: members.reduce((sum, member) => sum + (member.cents_by_month[month] ?? 0), 0),

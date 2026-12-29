@@ -30,19 +30,21 @@ export function Layout() {
     <>
       <DemoBanner />
       <header className="site-header">
-        <Link to="/" className="brand">
-          Cestalytics
-        </Link>
-        <nav aria-label="Principal">
-          {SECTIONS.map(({ path, label }) => (
-            <NavLink key={path} to={path} end={path === '/'}>
-              {label}
-            </NavLink>
-          ))}
-        </nav>
-        <Link to="/subir" className="button upload-link">
-          Subir tickets
-        </Link>
+        <div className="site-header-content">
+          <Link to="/" className="brand">
+            Cestalytics
+          </Link>
+          <nav aria-label="Principal">
+            {SECTIONS.map(({ path, label }) => (
+              <NavLink key={path} to={path} end={path === '/'}>
+                {label}
+              </NavLink>
+            ))}
+          </nav>
+          <Link to="/subir" className="button upload-link">
+            Subir tickets
+          </Link>
+        </div>
       </header>
       <main ref={mainRef} tabIndex={-1}>
         <Outlet />

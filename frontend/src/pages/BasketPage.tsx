@@ -5,7 +5,7 @@ import { DataTable } from '../components/ChartFrame'
 import { EmptyState } from '../components/EmptyState'
 import { EssentialsPanel } from '../components/EssentialsPanel'
 import { GroupTrends } from '../components/GroupTrends'
-import { PageTitle } from '../components/PageTitle'
+import { PageHeader } from '../components/PageHeader'
 import { PeriodFilter } from '../components/PeriodFilter'
 import { QueryState } from '../components/QueryState'
 import { formatMoney, formatVatRate } from '../format'
@@ -25,21 +25,24 @@ export function BasketPage() {
         }
         return (
           <>
-            <PageTitle name="Cesta" />
-            <PeriodFilter />
+            <PageHeader name="Cesta" controls={<PeriodFilter />} />
             {categories.length === 0 ? (
               <p>No hay tickets en este periodo.</p>
             ) : (
               <>
-                <QueryState query={essentials}>
-                  {(data) => <EssentialsPanel essentials={data} />}
-                </QueryState>
-                <section>
-                  <h2>Gasto por categoría</h2>
-                  <CategoryBars categories={categories} />
-                </section>
+                <div className="basket-columns">
+                  <section className="panel">
+                    <h2>Gasto por categoría</h2>
+                    <CategoryBars categories={categories} />
+                  </section>
+                  <div>
+                    <QueryState query={essentials}>
+                      {(data) => <EssentialsPanel essentials={data} />}
+                    </QueryState>
+                    <QueryState query={vat}>{(totals) => <VatTable totals={totals} />}</QueryState>
+                  </div>
+                </div>
                 <GroupTrends categories={categories} />
-                <QueryState query={vat}>{(totals) => <VatTable totals={totals} />}</QueryState>
               </>
             )}
           </>
@@ -52,7 +55,7 @@ export function BasketPage() {
 function VatTable({ totals }: { totals: VatTotal[] }) {
   const totalTax = totals.reduce((sum, { tax_cents }) => sum + tax_cents, 0)
   return (
-    <section>
+    <section className="panel">
       <h2 id="vat-title">IVA pagado</h2>
       <p>
         Has pagado {formatMoney(totalTax)} de IVA. Es la suma exacta de lo impreso en los tickets.

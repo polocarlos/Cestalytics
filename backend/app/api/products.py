@@ -1,5 +1,6 @@
 """Productos: consulta, correcciones y evolución de precios."""
 
+from collections import defaultdict
 from datetime import datetime
 
 from fastapi import APIRouter, HTTPException, status
@@ -24,6 +25,13 @@ from app.services.tray_prices import detect_price_change, estimate_typical_price
 router = APIRouter(prefix="/products")
 
 
+class PricePoint(BaseModel):
+    receipt_id: int
+    purchased_at: datetime
+    unit: Unit
+    price_cents: int
+
+
 class ProductResponse(BaseModel):
     id: int
     display_name: str
@@ -36,6 +44,8 @@ class ProductResponse(BaseModel):
     spent_cents: int
     receipt_count: int
     last_purchased_at: datetime | None
+    # Cada precio pagado, del más antiguo al más reciente.
+    prices: list[PricePoint]
 
 
 class ProductUpdate(BaseModel):
@@ -51,13 +61,6 @@ class MergeRequest(BaseModel):
 
 class UnmergeRequest(BaseModel):
     raw_name: str
-
-
-class PricePoint(BaseModel):
-    receipt_id: int
-    purchased_at: datetime
-    unit: Unit
-    price_cents: int
 
 
 class TypicalPriceResponse(BaseModel):
@@ -158,27 +161,7 @@ def unmerge_product(
 def get_prices(product_id: int, session: SessionDependency) -> PricesResponse:
     """Devuelve cada precio pagado, del más antiguo al más reciente."""
     product = _get_or_404(session, product_id)
-    query = (
-        select(ReceiptLine, Receipt.purchased_at)
-        .join(ReceiptLine.alias)
-        .join(Receipt, Receipt.id == ReceiptLine.receipt_id)
-        .where(
-            ProductAlias.product_id == product.id,
-            Receipt.kind == ReceiptKind.PURCHASE,
-            Receipt.status != ReceiptStatus.NEEDS_REVIEW,
-            ReceiptLine.amount_cents > 0,
-        )
-        .order_by(Receipt.purchased_at, Receipt.id, ReceiptLine.position)
-    )
-    points = [
-        PricePoint(
-            receipt_id=line.receipt_id,
-            purchased_at=purchased_at,
-            unit=line.unit,
-            price_cents=line.unit_price_cents,
-        )
-        for line, purchased_at in session.execute(query)
-    ]
+    points = _load_prices(session)[product.id]
     response = PricesResponse(
         variable_weight=product.variable_weight,
         points=points,
@@ -209,6 +192,39 @@ def _load_product(session: Session, product_id: int) -> ProductResponse:
     return next(product for product in _load_products(session) if product.id == product_id)
 
 
+def _load_prices(session: Session) -> defaultdict[int, list[PricePoint]]:
+    """Devuelve los precios pagados de cada producto, del más antiguo al más reciente."""
+    query = (
+        select(
+            ProductAlias.product_id,
+            Receipt.id,
+            Receipt.purchased_at,
+            ReceiptLine.unit,
+            ReceiptLine.unit_price_cents,
+        )
+        .select_from(ReceiptLine)
+        .join(ReceiptLine.alias)
+        .join(Receipt, Receipt.id == ReceiptLine.receipt_id)
+        .where(
+            Receipt.kind == ReceiptKind.PURCHASE,
+            Receipt.status != ReceiptStatus.NEEDS_REVIEW,
+            ReceiptLine.amount_cents > 0,
+        )
+        .order_by(Receipt.purchased_at, Receipt.id, ReceiptLine.position)
+    )
+    prices: defaultdict[int, list[PricePoint]] = defaultdict(list)
+    for product_id, receipt_id, purchased_at, unit, price_cents in session.execute(query):
+        prices[product_id].append(
+            PricePoint(
+                receipt_id=receipt_id,
+                purchased_at=purchased_at,
+                unit=unit,
+                price_cents=price_cents,
+            )
+        )
+    return prices
+
+
 def _load_products(session: Session) -> list[ProductResponse]:
     # Los tickets por revisar no cuentan. Los productos sin compras se conservan
     # en la base de datos, con sus correcciones, pero no se muestran.
@@ -227,6 +243,7 @@ def _load_products(session: Session) -> list[ProductResponse]:
         .order_by(func.sum(ReceiptLine.amount_cents).desc(), Product.id)
         .options(selectinload(Product.aliases))
     )
+    prices = _load_prices(session)
     return [
         ProductResponse(
             id=product.id,
@@ -239,6 +256,7 @@ def _load_products(session: Session) -> list[ProductResponse]:
             spent_cents=spent_cents,
             receipt_count=receipt_count,
             last_purchased_at=last_purchased_at,
+            prices=prices[product.id],
         )
         for product, spent_cents, receipt_count, last_purchased_at in session.execute(query)
     ]

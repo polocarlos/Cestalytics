@@ -4,7 +4,7 @@ import { useUploadFiles } from '../api/queries'
 import type { ImportResult, ImportStatus } from '../api/types'
 import { ActionError } from '../components/ActionError'
 import { isDemo } from '../demo'
-import { PageTitle } from '../components/PageTitle'
+import { PageHeader } from '../components/PageHeader'
 
 /** Se envían por partes para poder mostrar el avance. */
 const FILES_PER_REQUEST = 25
@@ -44,11 +44,10 @@ export function UploadPage() {
 
   return (
     <>
-      <PageTitle name="Subir tickets" />
-      <p>
-        Elige los PDF que Mercadona te envía por correo. No se guardan: solo se conservan los datos
-        de la compra, sin los de la tarjeta.
-      </p>
+      <PageHeader
+        name="Subir tickets"
+        lead="Elige los PDF que Mercadona te envía por correo. No se guardan: solo se conservan los datos de la compra, sin los de la tarjeta."
+      />
       {isDemo && <ExampleFiles />}
       <DropArea isDisabled={isUploading} onFiles={(files) => void uploadFiles(files)} />
       <p role="status">{describeProgress(results, pendingCount)}</p>
@@ -132,7 +131,7 @@ function ResultList({ results }: { results: ImportResult[] }) {
 
   return (
     <>
-      <ul className="upload-results">
+      <ul className="upload-results panel">
         {sorted.map((result, index) => (
           <UploadResult key={index} result={result} />
         ))}

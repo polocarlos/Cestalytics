@@ -10,7 +10,7 @@ export function EssentialsPanel({ essentials }: { essentials: Essentials }) {
   const share = essentials.essential_cents / essentials.spent_cents
 
   return (
-    <section aria-labelledby="essentials-title">
+    <section className="panel" aria-labelledby="essentials-title">
       <h2 id="essentials-title">Primera necesidad</h2>
       <p className="lead">
         El {formatShare(share)} del gasto, {formatMoney(essentials.essential_cents)}, fue en

@@ -16,6 +16,7 @@ const dateFormat = new Intl.DateTimeFormat(LOCALE, {
 })
 const dateTimeFormat = new Intl.DateTimeFormat(LOCALE, { dateStyle: 'long', timeStyle: 'short' })
 const monthFormat = new Intl.DateTimeFormat(LOCALE, { month: 'long', year: 'numeric' })
+const monthOfYearFormat = new Intl.DateTimeFormat(LOCALE, { month: 'short', year: 'numeric' })
 const shortMonthFormat = new Intl.DateTimeFormat(LOCALE, { month: 'short', year: '2-digit' })
 
 export const formatMoney = (cents: number) => currencyFormat.format(cents / 100)
@@ -28,6 +29,10 @@ export const formatVatRate = (basisPoints: number) => percentFormat.format(basis
 
 export const formatDate = (isoDate: string) => dateFormat.format(parseLocalDate(isoDate))
 export const formatDateTime = (isoDate: string) => dateTimeFormat.format(parseLocalDate(isoDate))
+
+/** Convierte una fecha en «nov 2026». */
+export const formatMonthOfYear = (isoDate: string) =>
+  monthOfYearFormat.format(parseLocalDate(isoDate))
 
 /** Convierte «2026-11» en «noviembre de 2026». */
 export const formatMonth = (month: string) => monthFormat.format(parseLocalDate(`${month}-01`))
