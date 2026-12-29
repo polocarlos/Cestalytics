@@ -10,11 +10,13 @@ import subprocess
 import sys
 import tempfile
 import time
+import traceback
 from pathlib import Path
+from typing import NoReturn
 
 import httpx2
 
-from app.desktop import PORT, URL, is_cestalytics
+from app.desktop import PORT, URL, claim_port, is_cestalytics
 
 EXAMPLES = Path(__file__).parents[2] / "frontend" / "public" / "ejemplos"
 TIMEOUT_SECONDS = 60.0
@@ -22,32 +24,48 @@ TIMEOUT_SECONDS = 60.0
 
 def main() -> None:
     program = Path(sys.argv[1]).resolve()
-    if is_cestalytics(URL):
-        raise SystemExit("Cierra antes Cestalytics: la prueba usa el mismo puerto.")
+    listener = claim_port(PORT)
+    if listener is None:
+        fail(f"el puerto {PORT} está ocupado. Si tienes Cestalytics abierta, ciérrala.")
+    listener.close()
 
-    with tempfile.TemporaryDirectory() as data_dir:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as data_dir:
         environment = os.environ | {"LOCALAPPDATA": data_dir}
-
-        process = open_program(program, environment)
         try:
-            check_web()
-            receipts = import_examples()
-            check_backup()
-            check_demo()
-            check_second_instance(program, environment)
-        finally:
-            close_program(process)
+            check_program(program, environment)
+        except Exception:
+            log = Path(data_dir) / "Cestalytics" / "errores.log"
+            details = log.read_text(encoding="utf-8") if log.exists() else "sin fichero de errores"
+            fail(f"{traceback.format_exc()}\n{details}")
 
-        process = open_program(program, environment)
-        try:
-            check(count_receipts() == receipts, "conserva los tickets al volver a abrirse")
-        finally:
-            close_program(process)
+
+def check_program(program: Path, environment: dict[str, str]) -> None:
+    process = open_program(program, environment)
+    try:
+        check_web()
+        receipts = import_examples()
+        check_backup()
+        check_demo()
+        check_second_instance(program, environment)
+    finally:
+        close_program(process)
+
+    process = open_program(program, environment)
+    try:
+        check(count_receipts() == receipts, "conserva los tickets al volver a abrirse")
+    finally:
+        close_program(process)
+
+
+def fail(reason: str) -> NoReturn:
+    # Con este formato, GitHub muestra el motivo en la página del flujo.
+    print("::error::" + reason.replace("\n", "%0A"))
+    raise SystemExit(1)
 
 
 def check(condition: bool, description: str) -> None:
     if not condition:
-        raise SystemExit(f"FALLA: {description}")
+        raise RuntimeError(f"No cumple: {description}")
     print(f"Bien: {description}")
 
 
@@ -57,7 +75,7 @@ def open_program(program: Path, environment: dict[str, str]) -> subprocess.Popen
     while not is_cestalytics(URL):
         if process.poll() is not None or time.monotonic() > deadline:
             process.kill()
-            raise SystemExit(f"FALLA: el programa no responde en el puerto {PORT}.")
+            raise RuntimeError(f"El programa no responde en el puerto {PORT}.")
         time.sleep(0.2)
     return process
 
@@ -69,7 +87,7 @@ def close_program(process: subprocess.Popen[bytes]) -> None:
         exit_code = process.wait(timeout=20)
     except subprocess.TimeoutExpired:
         process.kill()
-        raise SystemExit("FALLA: el programa no se cierra.") from None
+        raise RuntimeError("El programa no se cierra.") from None
     check(exit_code == 0, "termina sin errores")
 
 

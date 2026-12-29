@@ -51,13 +51,17 @@ def main() -> None:
         return
 
     # No hay consola donde escribir los errores. Se guardan los de la última vez.
-    logging.basicConfig(
-        filename=data_dir / "errores.log", filemode="w", encoding="utf-8", level=logging.WARNING
-    )
-    server = LocalServer(data_dir, listener)
-    server.start()
-    StatusWindow(server, open_browser).run()
-    server.stop()
+    log_path = data_dir / "errores.log"
+    logging.basicConfig(filename=log_path, filemode="w", encoding="utf-8", level=logging.WARNING)
+    try:
+        server = LocalServer(data_dir, listener)
+        server.start()
+        StatusWindow(server, open_browser).run()
+        server.stop()
+    except Exception:
+        logging.exception("Error inesperado")
+        show_error(f"Ha ocurrido un error. El motivo está en este fichero:\n\n{log_path}")
+        sys.exit(1)
 
 
 def get_data_dir() -> Path:
