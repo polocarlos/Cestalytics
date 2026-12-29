@@ -1,6 +1,6 @@
 # Contrato de Cestalytics
 
-**Estado: aprobado el 28 de diciembre de 2026.** Fases 0 a 10 terminadas. La fase 11, la instalación, está pendiente de publicar la primera versión.
+**Estado: aprobado el 28 de diciembre de 2026.** Fases 0 a 10 terminadas. La fase 11, la instalación, tiene publicada la versión 1.0.0 y espera el visto bueno del autor.
 
 Cestalytics es una aplicación local que lee los tickets digitales de supermercado en PDF y muestra en qué se va el dinero y cómo cambian los precios.
 

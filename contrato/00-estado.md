@@ -4,7 +4,7 @@
 
 ## En una frase
 
-La aplicación está completa para uso personal: lee los tickets de Mercadona y Consum, analiza el gasto y los precios, y los compara con el IPC y con el catálogo actual. La demo está publicada en Internet. Queda facilitar la instalación y añadir funciones con IA.
+La aplicación está completa para uso personal: lee los tickets de Mercadona y Consum, analiza el gasto y los precios, y los compara con el IPC y con el catálogo actual. La demo está publicada en Internet y la versión 1.0.0 se puede descargar. Queda añadir funciones con IA.
 
 ## Fases
 
@@ -16,7 +16,7 @@ La aplicación está completa para uso personal: lee los tickets de Mercadona y 
 | 8 | Catálogo de Mercadona | Terminada |
 | 9 | Demo pública en Internet, con datos inventados | Terminada: <https://polocarlos.github.io/Cestalytics/> |
 | 10 | Varios supermercados: Consum | Terminada |
-| 11 | Instalación más sencilla y copia de seguridad | Programada. Falta publicar la primera versión |
+| 11 | Instalación más sencilla y copia de seguridad | Versión 1.0.0 [publicada](https://github.com/polocarlos/Cestalytics/releases). Falta el visto bueno del autor |
 | 12 | Funciones con IA | Sin empezar. Necesita su propio contrato |
 
 ## Qué hace hoy
@@ -57,5 +57,6 @@ La aplicación está completa para uso personal: lee los tickets de Mercadona y 
 
 ## Pendiente
 
-1. Publicar la versión 1.0.0 y probar la guía en otro ordenador.
-2. Fase 12: escribir su contrato. La primera función prevista es decidir las parejas dudosas del catálogo.
+1. Probar la guía de instalación con la descarga publicada, mejor en otro ordenador, y cerrar la fase 11.
+2. Volver a ejecutar «Publicar la demo»: su página de instalación todavía no menciona el programa de Windows.
+3. Fase 12: escribir su contrato. La primera función prevista es decidir las parejas dudosas del catálogo.
