@@ -1,4 +1,7 @@
 * text=auto eol=lf
+# Windows necesita sus propios saltos de línea en estos ficheros.
+*.cmd text eol=crlf
+instalacion/LEEME.txt text eol=crlf
 *.pdf binary
 *.png binary
 *.woff2 binary

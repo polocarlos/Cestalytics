@@ -1,0 +1,18 @@
+CESTALYTICS
+
+Antes de empezar, instala Docker Desktop:
+https://www.docker.com/products/docker-desktop/
+
+WINDOWS
+  Doble clic en «Abrir Cestalytics». Se abrirá en el navegador.
+  Los otros dos accesos sirven para cerrarla y para actualizarla.
+
+MAC Y LINUX
+  Abre un terminal en esta carpeta y escribe:
+    docker compose up --detach --no-build --wait
+  Después, abre http://localhost:8080
+
+Tus datos se quedan en este ordenador. No borres el fichero compose.yml.
+
+Guía completa, copia de seguridad y problemas frecuentes:
+https://github.com/polocarlos/Cestalytics/blob/main/docs/instalacion.md

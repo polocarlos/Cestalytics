@@ -16,7 +16,7 @@ La aplicación está completa para uso personal: lee los tickets de Mercadona y 
 | 8 | Catálogo de Mercadona | Terminada |
 | 9 | Demo pública en Internet, con datos inventados | Terminada: <https://polocarlos.github.io/Cestalytics/> |
 | 10 | Varios supermercados: Consum | Terminada |
-| 11 | Instalación más sencilla | Sin empezar |
+| 11 | Instalación más sencilla y copia de seguridad | Programada. Falta publicar la primera versión |
 | 12 | Funciones con IA | Sin empezar. Necesita su propio contrato |
 
 ## Qué hace hoy
@@ -27,7 +27,7 @@ La aplicación está completa para uso personal: lee los tickets de Mercadona y 
 - **Precios:** índice personal frente al IPC de alimentos, y cualquier compra con los precios de otro mes.
 - **Catálogo:** nombre completo, formato y precio actual, si el usuario lo descarga.
 - **Mapa:** compras por tienda.
-- **Control:** corregir categorías, unir nombres, elegir parejas del catálogo, exportar a CSV y borrarlo todo.
+- **Control:** corregir categorías, unir nombres, elegir parejas del catálogo, guardar y recuperar copias, exportar a CSV y borrarlo todo.
 
 ## Resultados con los 196 tickets reales de Mercadona
 
@@ -41,7 +41,7 @@ La aplicación está completa para uso personal: lee los tickets de Mercadona y 
 
 ## Calidad
 
-- 213 tests del backend, 37 de la web y 17 recorridos en un navegador, 3 de ellos de la demo pública. Estos últimos comprueban también el contraste, el teclado y el ancho de un móvil.
+- 226 tests del backend, 37 de la web y 18 recorridos en un navegador, 3 de ellos de la demo pública. Estos últimos comprueban también el contraste, el teclado y el ancho de un móvil.
 - La integración continua repite las comprobaciones en cada subida, construye la imagen de Docker y vigila que no se cuelen tickets ni claves.
 
 ## Límites conocidos
@@ -56,5 +56,5 @@ La aplicación está completa para uso personal: lee los tickets de Mercadona y 
 
 ## Pendiente
 
-1. Fase 11: facilitar la instalación.
+1. Publicar la versión 1.0.0 y probar la guía en otro ordenador.
 2. Fase 12: escribir su contrato. La primera función prevista es decidir las parejas dudosas del catálogo.

@@ -24,6 +24,9 @@ ENV PATH="/srv/.venv/bin:$PATH" \
     PYTHONUNBUFFERED=1 \
     CESTALYTICS_DATABASE_PATH=/data/cestalytics.db \
     CESTALYTICS_STATIC_DIR=/srv/static
+# El número se indica al publicar una versión.
+ARG VERSION=""
+ENV CESTALYTICS_VERSION=$VERSION
 EXPOSE 8000
 HEALTHCHECK --interval=10s --timeout=3s --start-period=10s --retries=3 \
     CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health', timeout=2)"]

@@ -1,6 +1,6 @@
 # Contrato de Cestalytics
 
-**Estado: aprobado el 28 de diciembre de 2026.** Fases 0 a 10 terminadas. La siguiente es la 11, la instalación.
+**Estado: aprobado el 28 de diciembre de 2026.** Fases 0 a 10 terminadas. La fase 11, la instalación, está pendiente de publicar la primera versión.
 
 Cestalytics es una aplicación local que lee los tickets digitales de supermercado en PDF y muestra en qué se va el dinero y cómo cambian los precios.
 
@@ -18,6 +18,7 @@ Cestalytics es una aplicación local que lee los tickets digitales de supermerca
 | [09-catalogo.md](09-catalogo.md) | Catálogo de Mercadona: descarga, parejas y usos |
 | [10-demo-publica.md](10-demo-publica.md) | Demo en Internet, sin servidor y con datos inventados |
 | [11-supermercados.md](11-supermercados.md) | Mercadona, Consum y qué hace falta para añadir otro |
+| [12-instalacion.md](12-instalacion.md) | Instalación, versiones y copia de seguridad |
 
 ## Decisiones tomadas
 

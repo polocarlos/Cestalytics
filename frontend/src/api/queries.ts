@@ -257,6 +257,21 @@ export function useDeleteReceipt(receiptId: number) {
   })
 }
 
+export function useVersion() {
+  return useQuery({
+    queryKey: ['version'],
+    queryFn: async () => (await request<{ version: string }>('/health')).version,
+  })
+}
+
+export function useRestoreBackup() {
+  return useChange((file: File) => {
+    const form = new FormData()
+    form.append('file', file)
+    return request<undefined>('/backup', { method: 'POST', body: form })
+  })
+}
+
 export function useDeleteAllData() {
   return useChange(() => request<undefined>('/data', { method: 'DELETE' }))
 }

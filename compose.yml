@@ -1,11 +1,19 @@
+# Fijo, para que tus datos estén en el mismo sitio aunque cambies la carpeta de nombre.
+name: cestalytics
+
 services:
   app:
+    # Se descarga ya preparada. Con «docker compose up --build» se usa el código de
+    # esta carpeta en su lugar.
+    image: ghcr.io/polocarlos/cestalytics:latest
     build: .
     ports:
       # Solo accesible desde este ordenador: la app no tiene contraseña.
       - "127.0.0.1:8080:8000"
     volumes:
       - data:/data
+    # Vuelve a arrancar con Docker, salvo que la hayas cerrado tú.
+    restart: unless-stopped
 
 volumes:
   data:

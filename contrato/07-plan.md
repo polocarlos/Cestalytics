@@ -120,11 +120,20 @@ Tickets de Consum y todo lo necesario para que Mercadona sea un caso más, segú
 - [x] Los tickets de Mercadona ya importados dan los mismos resultados.
 - [x] El autor da el visto bueno con sus propios tickets.
 
+## Fase 11. Instalación
+Instalar, actualizar y guardar copias sin conocimientos técnicos, según [12-instalacion.md](12-instalacion.md).
+
+**Aceptación**
+- [x] En Windows, un doble clic arranca la aplicación y la abre en el navegador.
+- [x] Una copia de seguridad recupera tickets y correcciones, también si es de una versión anterior.
+- [x] Un fichero dañado o ajeno se rechaza sin cambiar nada.
+- [x] Actualizar conserva los datos.
+- [ ] La primera versión está publicada y se instala siguiendo solo la guía.
+
 ## Fases posteriores
 
 El orden está aprobado. Cada fase concreta su alcance antes de empezar.
 
-- **Fase 11. Instalación:** imagen ya preparada para no compilar, arranque con doble clic en Windows, guía con capturas y copia de seguridad de los datos.
 - **Fase 12. Funciones con IA:** decidir las parejas dudosas del catálogo, clasificar los productos dudosos, unir nombres y preguntar en lenguaje natural. Requiere su propio contrato.
 
 ## Riesgos

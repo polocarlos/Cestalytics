@@ -39,6 +39,16 @@ def test_receipts_from_the_first_version_are_kept(tmp_path: Path) -> None:
     assert all(product["category_id"] is not None for product in products)
 
 
+def test_a_backup_from_the_first_version_can_be_restored(tmp_path: Path) -> None:
+    old_path = tmp_path / "old.db"
+    _create_first_version(old_path)
+    app = create_app(Settings(database_path=tmp_path / "new.db", static_dir=None))
+    with TestClient(app, base_url="http://localhost") as client:
+        response = client.post("/api/backup", files={"file": ("old.db", old_path.read_bytes())})
+        assert response.status_code == 204
+        assert len(client.get("/api/products").json()) == 2
+
+
 def _create_first_version(database_path: Path) -> None:
     """Crea una base de datos como la de la fase 1, con un ticket."""
     engine = create_database_engine(database_path)

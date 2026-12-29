@@ -10,7 +10,7 @@ def test_health_reports_ok(client: TestClient) -> None:
     response = client.get("/api/health")
 
     assert response.status_code == 200
-    assert response.json() == {"status": "ok"}
+    assert response.json() == {"status": "ok", "version": "desarrollo"}
 
 
 def test_unknown_host_is_rejected(client: TestClient) -> None:
@@ -40,4 +40,4 @@ def test_web_and_api_share_the_same_server(tmp_path: Path) -> None:
     client = TestClient(app, base_url="http://localhost")
 
     assert "Cestalytics" in client.get("/").text
-    assert client.get("/api/health").json() == {"status": "ok"}
+    assert client.get("/api/health").json() == {"status": "ok", "version": "desarrollo"}

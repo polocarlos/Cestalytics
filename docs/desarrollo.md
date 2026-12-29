@@ -94,6 +94,15 @@ Si añades una consulta a la API que use la web, añádela también a `backend/s
 
 Para publicarla en GitHub Pages, ejecuta a mano el flujo «Publicar la demo» en la pestaña Actions.
 
+## Publicar una versión
+
+```bash
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+El flujo «Publicar una versión» prepara la imagen y la página de descarga. Los accesos de Windows están en `instalacion/windows/`: escríbelos sin acentos.
+
 ## Datos personales
 
 `tickets/`, las bases de datos, `.env` y `config/secrets/` están excluidos de Git. No uses tickets reales en tests ni en capturas: para eso está la demo.

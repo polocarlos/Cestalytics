@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { isDemo } from '../demo'
 import { isPublicDemo } from '../publicDemo'
 import { DemoBanner, EnterDemoButton } from './DemoControls'
+import { LocalOnly } from './LocalOnly'
 import { Link, Outlet, useLocation } from 'react-router'
 
 interface Section {
@@ -70,7 +71,12 @@ export function Layout() {
             : 'Tus datos se quedan en este ordenador.'}{' '}
           Proyecto independiente, sin relación con los supermercados.
         </p>
-        {!isDemo && <EnterDemoButton className="link-button" />}
+        <div className="footer-links">
+          <LocalOnly>
+            <Link to="/datos">Tus datos y copia de seguridad</Link>
+          </LocalOnly>
+          {!isDemo && <EnterDemoButton className="link-button" />}
+        </div>
       </footer>
     </>
   )

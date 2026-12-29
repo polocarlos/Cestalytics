@@ -74,6 +74,7 @@ contrato/  docs/
 | `GET /api/categories`, `PATCH /api/categories/{id}` | Categorías y cuáles son básicas |
 | `GET /api/stores`, `PATCH /api/stores/{id}` | Tiendas y corrección de posición |
 | `POST /api/stores/{id}/geocode` | Busca coordenadas |
+| `GET` y `POST /api/backup` | Guarda o recupera una copia de seguridad |
 | `GET /api/export.csv`, `DELETE /api/data` | Exportación y borrado total |
 
 La demo responde a las mismas rutas en `/demo-api`, sobre otra base de datos. Añade `POST /demo-api/reload`, que la crea desde cero.

@@ -1,19 +1,15 @@
 import { useContext, useEffect, useRef } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
-import { useCategoryKeys, useDeleteAllData, useReceipt, useReceipts } from '../api/queries'
+import { useCategoryKeys, useReceipt, useReceipts } from '../api/queries'
 import type { ReceiptListItem } from '../api/types'
 import { sumByAisle } from '../aisles'
-import { ActionError } from '../components/ActionError'
 import { AisleLegend, AisleMix } from '../components/AisleSpending'
-import { ConfirmButton } from '../components/ConfirmButton'
 import { EmptyState } from '../components/EmptyState'
-import { LocalOnly } from '../components/LocalOnly'
 import { PageHeader } from '../components/PageHeader'
 import { QueryState } from '../components/QueryState'
 import { ReceiptPaper } from '../components/ReceiptPaper'
 import { SupermarketFilter, SupermarketName } from '../components/SupermarketFilter'
 import { getStoreAddress, getStoreName, SupermarketContext } from '../supermarket'
-import { API_BASE } from '../demo'
 import { formatDate, formatMoney, formatMonthOfYear, parseLocalDate } from '../format'
 import { ReceiptDetails } from './ReceiptDetails'
 
@@ -86,9 +82,6 @@ function ReceiptOverview({ receipts }: { receipts: ReceiptListItem[] }) {
         <ReceiptList receipts={visible} selectedId={null} />
         {latest && <ReceiptPreview receipt={latest} />}
       </div>
-      <LocalOnly>
-        <YourData />
-      </LocalOnly>
     </>
   )
 }
@@ -201,30 +194,5 @@ function sumReceiptByAisle(
       categoryKey: getCategoryKey(category_id),
       cents: spent_cents,
     })),
-  )
-}
-
-function YourData() {
-  const deleteAllData = useDeleteAllData()
-  return (
-    <section className="panel">
-      <h2>Tus datos</h2>
-      <p>El fichero CSV se abre con Excel y tiene una fila por producto de cada ticket.</p>
-      <div className="button-row">
-        <a className="button-secondary" href={`${API_BASE}/export.csv`} download>
-          Exportar a CSV
-        </a>
-        <ConfirmButton
-          label="Borrar todos los datos"
-          question="¿Borrar todos los datos?"
-          isPending={deleteAllData.isPending}
-          onConfirm={() => deleteAllData.mutate(undefined)}
-        >
-          Se borrarán los tickets, las tiendas, el catálogo y tus correcciones. No se puede
-          deshacer, pero podrás volver a subir los PDF.
-        </ConfirmButton>
-      </div>
-      <ActionError error={deleteAllData.error} />
-    </section>
   )
 }

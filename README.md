@@ -10,17 +10,15 @@ Admite tickets de **Mercadona** y **Consum**, y está preparada para [añadir ot
 
 ## Instálala
 
-Solo necesitas [Docker](https://docs.docker.com/get-started/get-docker/). Desde la carpeta del proyecto:
+1. Instala [Docker Desktop](https://www.docker.com/products/docker-desktop/), gratuito para uso personal.
+2. Descarga `Cestalytics.zip` de [la última versión](https://github.com/polocarlos/Cestalytics/releases/latest) y descomprímelo.
+3. En Windows, haz doble clic en **Abrir Cestalytics**. En Mac y Linux, escribe `docker compose up --detach --no-build --wait` en esa carpeta y abre <http://localhost:8080>.
 
-```bash
-docker compose up --build
-```
+Después, pulsa **Subir tickets** y elige los PDF de tu ticket digital. Puedes subirlos todos a la vez.
 
-Abre <http://localhost:8080> y pulsa **Probar con datos de ejemplo**. No hace falta tener tickets: la demo usa compras inventadas y una base de datos aparte.
+La [guía de instalación](docs/instalacion.md) explica cómo actualizarla, guardar una copia de seguridad, desinstalarla y resolver los problemas más frecuentes.
 
-Para usarla con los tuyos, pulsa **Subir tickets** y elige los PDF de tu ticket digital. Puedes subirlos todos a la vez.
-
-Para pararla, pulsa `Ctrl+C`. Tus datos se conservan entre una sesión y otra, salvo que ejecutes `docker compose down -v`, que los borra.
+Si has clonado el repositorio y quieres usar su código, ejecuta `docker compose up --build`.
 
 ## Qué hace
 
@@ -32,7 +30,7 @@ Para pararla, pulsa `Ctrl+C`. Tus datos se conservan entre una sesión y otra, s
 - **Mapa:** compras por tienda, sobre OpenStreetMap.
 - **Tickets:** detalle de cada compra. Los repetidos no cuentan dos veces.
 
-También puedes corregir categorías, unir nombres del mismo producto, exportarlo todo a CSV o borrarlo.
+También puedes corregir categorías, unir nombres del mismo producto, guardar una copia de seguridad, exportarlo todo a CSV o borrarlo.
 
 ## Pantallas
 

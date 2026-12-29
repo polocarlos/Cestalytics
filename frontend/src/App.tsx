@@ -6,6 +6,7 @@ import { isPublicDemo } from './publicDemo'
 import { PageHeader } from './components/PageHeader'
 import { BasketPage } from './pages/BasketPage'
 import { CatalogPage } from './pages/CatalogPage'
+import { DataPage } from './pages/DataPage'
 import { InstallPage } from './pages/InstallPage'
 import { MapPage } from './pages/MapPage'
 import { PricesPage } from './pages/PricesPage'
@@ -24,7 +25,13 @@ const router = createHashRouter([
       { path: '/', element: <SummaryPage /> },
       { path: '/productos', element: <ProductsPage /> },
       { path: '/productos/:productId', element: <ProductPage /> },
-      ...(isPublicDemo ? [] : [{ path: '/catalogo', element: <CatalogPage /> }]),
+      // Pantallas que solo tienen sentido si hay un servidor detrás.
+      ...(isPublicDemo
+        ? []
+        : [
+            { path: '/catalogo', element: <CatalogPage /> },
+            { path: '/datos', element: <DataPage /> },
+          ]),
       { path: '/cesta', element: <BasketPage /> },
       { path: '/precios', element: <PricesPage /> },
       { path: '/mapa', element: <MapPage /> },

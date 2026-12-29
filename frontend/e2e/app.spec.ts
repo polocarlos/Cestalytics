@@ -117,9 +117,37 @@ test('borrar pide confirmación', async ({ page }) => {
   await page.getByRole('dialog').getByRole('button', { name: 'Borrar ticket' }).click()
   await expect(page.getByText('3 tickets')).toBeVisible()
 
+  await page.getByRole('link', { name: 'Tus datos y copia de seguridad' }).click()
   await page.getByRole('button', { name: 'Borrar todos los datos' }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Borrar todos los datos' }).click()
+  await expect(page.getByText('Datos borrados.')).toBeVisible()
+  await page.goto('/#/tickets')
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Sube tus tickets')
+})
+
+test('una copia de seguridad recupera todo', async ({ page }) => {
+  await uploadFiles(page, RECEIPTS)
+  await page.goto('/#/datos')
+  const downloadPromise = page.waitForEvent('download')
+  await page.getByRole('link', { name: 'Guardar una copia' }).click()
+  const backupPath = await (await downloadPromise).path()
+  await page.request.delete('/api/data')
+  await uploadFiles(page, ['consum.pdf'])
+
+  await page.goto('/#/datos')
+  const restore = async (file: string) => {
+    await page.getByLabel('Fichero de la copia').setInputFiles(file)
+    await page.getByRole('button', { name: 'Recuperar la copia' }).click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Recuperar la copia' }).click()
+  }
+  await restore(path.join(PDF_DIR, 'compra-1.pdf'))
+  await expect(page.getByText('Este fichero no es una copia de Cestalytics.')).toBeVisible()
+  await restore(backupPath)
+  await expect(page.getByText('Copia recuperada.')).toBeVisible()
+  await expectAccessible(page)
+
+  await page.goto('/#/')
+  await expect(page.getByText('suman 13,77 € en 4 compras')).toBeVisible()
 })
 
 test('elegir un ticket lo muestra junto a la lista', async ({ page }) => {

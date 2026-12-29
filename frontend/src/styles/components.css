@@ -164,6 +164,13 @@
   font-size: 0.875rem;
 }
 
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  align-items: baseline;
+}
+
 @media (max-width: 40rem) {
   .site-header nav {
     flex-basis: 100%;
@@ -1444,6 +1451,7 @@
   cursor: pointer;
 }
 
+.file-field input::file-selector-button,
 .drop-area input::file-selector-button {
   min-height: 2.75rem;
   margin-right: var(--space-3);
@@ -1466,6 +1474,12 @@
   font-weight: 650;
 }
 
+.file-field {
+  display: block;
+  margin: var(--space-2) 0 var(--space-3);
+}
+
+.file-field input,
 .drop-area input {
   width: 100%;
   max-width: 100%;

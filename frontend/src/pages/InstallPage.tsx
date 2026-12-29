@@ -11,20 +11,29 @@ export function InstallPage() {
         lead="Esta demo no admite ficheros. Tus tickets dicen dónde y qué compras, así que Cestalytics solo los lee en tu propio equipo."
         controls={
           <div className="button-row">
-            <a className="button" href={REPOSITORY_URL}>
-              Ver cómo instalarla
+            <a className="button" href={`${REPOSITORY_URL}/releases/latest`}>
+              Descargar Cestalytics
+            </a>
+            <a
+              className="button-secondary"
+              href={`${REPOSITORY_URL}/blob/main/docs/instalacion.md`}
+            >
+              Guía de instalación
             </a>
           </div>
         }
       />
       <section className="panel">
-        <h2>Qué necesitas</h2>
+        <h2>En tres pasos</h2>
         <ol>
-          <li>Docker, gratuito para uso personal.</li>
-          <li>Tus tickets digitales en PDF, de Mercadona o de Consum.</li>
-          <li>Unos minutos: se instala con una sola orden.</li>
+          <li>Instala Docker Desktop, gratuito para uso personal.</li>
+          <li>Descarga Cestalytics y descomprime la carpeta.</li>
+          <li>
+            En Windows, haz doble clic en «Abrir Cestalytics». En Mac y Linux, la guía explica la
+            orden equivalente.
+          </li>
         </ol>
-        <p>Allí también podrás corregir categorías, unir productos y exportar tus datos.</p>
+        <p>Necesitarás tus tickets digitales en PDF, de Mercadona o de Consum.</p>
       </section>
     </>
   )

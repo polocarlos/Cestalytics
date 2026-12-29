@@ -14,6 +14,11 @@ test('capturas del README', async ({ page, context }) => {
   await page.setViewportSize(SCREEN)
   const monitor = await context.newPage()
 
+  // Antes de entrar en la demo, que no ofrece copias de seguridad.
+  await page.goto('/#/datos')
+  await expect(page.getByRole('heading', { name: 'Copia de seguridad' })).toBeVisible()
+  await capture(page, monitor, 'tus-datos')
+
   await page.goto('/')
   await page.getByRole('main').getByRole('button', { name: 'Probar con datos de ejemplo' }).click()
   await expect(page.getByRole('heading', { name: 'Gasto por mes' })).toBeVisible()
