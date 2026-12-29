@@ -88,13 +88,23 @@ Dar más cuerpo a todas las pantallas sin perder claridad ni rapidez, según [06
 - [x] Los recuadros tienen su equivalente en una tabla y se manejan con el teclado.
 - [x] El autor da el visto bueno con sus propios tickets.
 
+## Fase 8. Catálogo de Mercadona
+Nombre completo, formato y precio actual de cada producto, según [09-catalogo.md](09-catalogo.md).
+
+**Aceptación**
+- [x] Sin pulsar el botón no se hace ninguna petición.
+- [x] Ninguna petición revela qué productos se han comprado.
+- [x] Un fallo en la descarga conserva el catálogo anterior.
+- [x] Al menos el 50 % de los productos reales tiene pareja automática, y las dudosas las decide el usuario.
+- [x] Toda pareja se puede corregir, y la corrección se mantiene al actualizar.
+- [ ] El autor da el visto bueno con sus propios tickets.
+
 ## Fases posteriores
 
 El orden está aprobado. Cada fase concreta su alcance antes de empezar.
 
-- **Fase 8. Catálogo de Mercadona:** precio actual y formato de cada producto, a partir de la copia semanal de datania. Los tickets abrevian los nombres y no traen código de barras, así que primero se mide cuántos productos se emparejan bien. Las parejas dudosas las confirma el usuario.
 - **Fase 9. Demo pública:** la demo con datos inventados en Internet, para probarla sin instalar nada. No aceptará tickets reales.
-- **Fase 10. Funciones con IA:** clasificar los productos dudosos, unir nombres y preguntar en lenguaje natural. Requiere su propio contrato.
+- **Fase 10. Funciones con IA:** decidir las parejas dudosas del catálogo, clasificar los productos dudosos, unir nombres y preguntar en lenguaje natural. Requiere su propio contrato.
 
 ## Riesgos
 

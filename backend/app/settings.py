@@ -6,6 +6,7 @@ from pathlib import Path
 
 DEFAULT_DATABASE_PATH = "data/cestalytics.db"
 DEFAULT_NOMINATIM_URL = "https://nominatim.openstreetmap.org"
+DEFAULT_CATALOG_URL = "https://huggingface.co"
 
 
 @dataclass(frozen=True)
@@ -17,6 +18,8 @@ class Settings:
     static_dir: Path | None
     # Servicio que busca las tiendas en el mapa. Se puede usar una instancia propia.
     nominatim_url: str = DEFAULT_NOMINATIM_URL
+    # Servidor que publica el catálogo de Mercadona.
+    catalog_url: str = DEFAULT_CATALOG_URL
 
     @property
     def demo_database_path(self) -> Path:
@@ -30,4 +33,5 @@ def load_settings() -> Settings:
         database_path=Path(os.environ.get("CESTALYTICS_DATABASE_PATH", DEFAULT_DATABASE_PATH)),
         static_dir=Path(static_dir) if static_dir else None,
         nominatim_url=os.environ.get("CESTALYTICS_NOMINATIM_URL", DEFAULT_NOMINATIM_URL),
+        catalog_url=os.environ.get("CESTALYTICS_CATALOG_URL", DEFAULT_CATALOG_URL),
     )

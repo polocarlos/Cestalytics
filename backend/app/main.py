@@ -10,6 +10,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from app.api import demo
 from app.api.app import create_api, open_database
 from app.api.security import LOCAL_HOSTS, LocalOriginMiddleware
+from app.services.catalog_download import CatalogClient
 from app.services.geocoding import Geocoder
 from app.services.pdf_text import PdfTextReader
 from app.settings import Settings, load_settings
@@ -24,8 +25,9 @@ def create_app(settings: Settings) -> FastAPI:
     async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
         pdf_reader = PdfTextReader()
         geocoder = Geocoder(settings.nominatim_url)
-        open_database(api, settings.database_path, pdf_reader, geocoder)
-        open_database(demo_api, settings.demo_database_path, pdf_reader, geocoder)
+        catalog_client = CatalogClient(settings.catalog_url)
+        open_database(api, settings.database_path, pdf_reader, geocoder, catalog_client)
+        open_database(demo_api, settings.demo_database_path, pdf_reader, geocoder, catalog_client)
         yield
         pdf_reader.close()
         api.state.engine.dispose()

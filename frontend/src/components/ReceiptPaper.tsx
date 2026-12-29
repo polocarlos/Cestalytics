@@ -66,7 +66,7 @@ function LineVat({ line }: { line: ReceiptLine }) {
   return (
     <>
       {formatVatRate(line.vat_rate_bp)}
-      {line.vat_source === 'inferred' && (
+      {line.vat_source !== 'proven' && (
         <>
           <span aria-hidden="true"> *</span>
           <span className="visually-hidden">, deducido</span>

@@ -4,6 +4,7 @@ import path from 'node:path'
 import { defineConfig } from '@playwright/test'
 
 const PORT = 8787
+const CATALOG_PORT = 8788
 
 // Playwright vuelve a leer este fichero en cada proceso: la carpeta se crea una
 // sola vez y se comparte con una variable de entorno.
@@ -32,18 +33,27 @@ export default defineConfig({
       use: { viewport: { width: 1200, height: 860 } },
     },
   ],
-  webServer: {
-    // Sirve la web compilada: ejecuta antes «npm run build».
-    command:
-      `uv run python -m tests.make_sample_pdfs "${path.join(workDir, 'pdf')}" && ` +
-      `uv run uvicorn app.main:app --port ${PORT}`,
-    cwd: '../backend',
-    url: `http://localhost:${PORT}/api/health`,
-    env: {
-      CESTALYTICS_DATABASE_PATH: path.join(workDir, 'e2e.db'),
-      CESTALYTICS_STATIC_DIR: path.resolve('dist'),
-      // Dirección sin servicio: las pruebas nunca llaman a OpenStreetMap.
-      CESTALYTICS_NOMINATIM_URL: 'http://127.0.0.1:9',
+  webServer: [
+    {
+      command: `uv run python -m tests.fake_catalog ${CATALOG_PORT}`,
+      cwd: '../backend',
+      url: `http://127.0.0.1:${CATALOG_PORT}/`,
     },
-  },
+    {
+      // Sirve la web compilada: ejecuta antes «npm run build».
+      command:
+        `uv run python -m tests.make_sample_pdfs "${path.join(workDir, 'pdf')}" && ` +
+        `uv run uvicorn app.main:app --port ${PORT}`,
+      cwd: '../backend',
+      url: `http://localhost:${PORT}/api/health`,
+      env: {
+        CESTALYTICS_DATABASE_PATH: path.join(workDir, 'e2e.db'),
+        CESTALYTICS_STATIC_DIR: path.resolve('dist'),
+        // Dirección sin servicio: las pruebas nunca llaman a OpenStreetMap.
+        CESTALYTICS_NOMINATIM_URL: 'http://127.0.0.1:9',
+        // Un catálogo inventado, servido desde este ordenador.
+        CESTALYTICS_CATALOG_URL: `http://127.0.0.1:${CATALOG_PORT}`,
+      },
+    },
+  ],
 })

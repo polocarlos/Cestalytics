@@ -22,6 +22,7 @@ from app.db.models import (
     ReceiptVat,
 )
 from app.parsers.base import ReceiptKind, Unit
+from app.services.catalog_sizes import load_size_prices
 from app.services.price_formats import number_formats
 from app.services.tray_prices import detect_price_change
 
@@ -226,19 +227,23 @@ def get_price_changes(session: Session, period: Period) -> list[ProductPriceChan
         products[product.id] = product
         prices[product.id, unit].append((purchased_at.date(), price_cents))
 
+    size_prices = load_size_prices(session)
     changes = []
     for (product_id, unit), observations in prices.items():
-        change = _compare_prices(products[product_id], unit, observations)
+        change = _compare_prices(products[product_id], unit, observations, size_prices[product_id])
         if change is not None and change.percent != 0:
             changes.append(change)
     return sorted(changes, key=lambda change: change.percent, reverse=True)
 
 
 def _compare_prices(
-    product: Product, unit: Unit, observations: Sequence[tuple[date, int]]
+    product: Product,
+    unit: Unit,
+    observations: Sequence[tuple[date, int]],
+    size_prices: Sequence[int],
 ) -> ProductPriceChange | None:
     # Solo se compara el formato de la última compra, no una lata con un paquete.
-    formats = number_formats([price for _, price in observations])
+    formats = number_formats([price for _, price in observations], size_prices)
     current_format = formats[observations[-1][1]]
     observations = [item for item in observations if formats[item[1]] == current_format]
     if len({day for day, _ in observations}) < MIN_DATES_FOR_CHANGE:

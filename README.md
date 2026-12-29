@@ -24,6 +24,7 @@ Para pararla, pulsa `Ctrl+C`. Tus datos se conservan entre una sesión y otra, s
 - **Productos:** evolución del precio de cada uno.
 - **Cesta:** gasto por categoría, porcentaje de primera necesidad e IVA pagado.
 - **Precios:** cuánto ha subido tu compra habitual frente al IPC de alimentos, y cuánto costaría cualquier ticket en otra fecha.
+- **Catálogo de Mercadona**, opcional: nombre completo, formato y precio actual de tus productos.
 - **Mapa:** compras por tienda, sobre OpenStreetMap.
 - **Tickets:** detalle de cada compra. Los repetidos no cuentan dos veces.
 
@@ -43,13 +44,17 @@ También puedes corregir categorías, unir nombres del mismo producto, exportarl
 
 **Índice de precios personal.** Compara cada producto consigo mismo, mes a mes, y los combina con una media geométrica ponderada por gasto. Así, una oferta pasajera o comprar cosas más caras no parecen inflación. El código está en [price_index.py](backend/app/services/price_index.py).
 
+**Del nombre abreviado al producto real.** El ticket dice «Q. UNTAR SUAVE» y no lleva código de barras. Se busca en los 4.400 productos del catálogo por palabras, precio, sección y formato. Las parejas dudosas las confirmas tú. El código está en [catalog_matching.py](backend/app/services/catalog_matching.py).
+
 **Nada se da por bueno sin comprobar.** Si los productos o el IVA de un ticket no suman el total, queda pendiente de revisión y no cuenta en los análisis.
 
 ## Privacidad
 
 - Los PDF no se guardan. Los datos de la tarjeta se descartan al leerlos.
 - La aplicación solo es accesible desde tu ordenador.
-- Solo usa Internet en la pantalla Mapa. Descarga el fondo de OpenStreetMap y, si pulsas «Buscar tiendas», envía la dirección de las tiendas y el nombre del supermercado a su buscador, Nominatim.
+- Solo usa Internet en dos casos:
+  - **Mapa.** Descarga el fondo de OpenStreetMap y, si pulsas «Buscar tiendas», envía la dirección de las tiendas y el nombre del supermercado a su buscador, Nominatim.
+  - **Catálogo de Mercadona**, si pulsas «Descargar». Se baja entero, así que nadie sabe qué compras.
 
 ## Limitaciones
 
@@ -67,4 +72,4 @@ Python, FastAPI, SQLAlchemy y SQLite en la API; React, TypeScript, Recharts y Le
 
 ## Licencia
 
-[MIT](LICENSE). Proyecto independiente, sin relación con Mercadona. IPC: Instituto Nacional de Estadística (INE). Mapas © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright).
+[MIT](LICENSE). Proyecto independiente, sin relación con Mercadona. IPC: Instituto Nacional de Estadística (INE). Catálogo: copia de [datania](https://github.com/datania/mercadona-catalog), que no se incluye en este repositorio. Mapas © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright).

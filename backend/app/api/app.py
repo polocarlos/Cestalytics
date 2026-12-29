@@ -9,8 +9,20 @@ from pathlib import Path
 from fastapi import FastAPI
 from sqlalchemy.orm import Session
 
-from app.api import analytics, categories, data, health, imports, prices, products, receipts, stores
+from app.api import (
+    analytics,
+    catalog,
+    categories,
+    data,
+    health,
+    imports,
+    prices,
+    products,
+    receipts,
+    stores,
+)
 from app.db.database import apply_migrations, create_database_engine
+from app.services.catalog_download import CatalogClient
 from app.services.geocoding import Geocoder
 from app.services.importer import ReceiptImporter
 from app.services.pdf_text import PdfTextReader
@@ -25,6 +37,7 @@ def create_api(title: str) -> FastAPI:
         receipts,
         products,
         categories,
+        catalog,
         analytics,
         prices,
         stores,
@@ -35,7 +48,11 @@ def create_api(title: str) -> FastAPI:
 
 
 def open_database(
-    api: FastAPI, database_path: Path, pdf_reader: PdfTextReader, geocoder: Geocoder
+    api: FastAPI,
+    database_path: Path,
+    pdf_reader: PdfTextReader,
+    geocoder: Geocoder,
+    catalog_client: CatalogClient,
 ) -> None:
     """Prepara la base de datos y los servicios que usan las rutas."""
     engine = create_database_engine(database_path)
@@ -47,4 +64,5 @@ def open_database(
 
     api.state.engine = engine
     api.state.geocoder = geocoder
+    api.state.catalog_client = catalog_client
     api.state.importer = ReceiptImporter(engine, pdf_reader)

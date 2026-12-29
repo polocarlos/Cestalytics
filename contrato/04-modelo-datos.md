@@ -40,12 +40,25 @@ Registro de los PDF agregados. Un ticket puede tener varios ficheros si se subi�
 
 `key` identifica la categoría en el fichero de reglas. `group_name` reúne varias en un mismo grupo, como «Pan» y «Bollería y galletas».
 
+### `catalog_downloads`
+`revision`, `published_at`, `downloaded_at`. Como mucho, una fila.
+
+### `catalog_products`
+`id` (el de Mercadona), `name`, `section`, `packaging`, `price_cents`, `reference_price_cents`, `reference_unit`, `size_milli`, `size_unit`, `pack_count`, `vat_rate_bp`, `is_approximate`, `is_available`
+
+### `catalog_matches`
+`product_id`, `catalog_id`, `source` (`rule` o `manual`). Sin `catalog_id`, el usuario ha dicho que el producto no está en el catálogo.
+
+### `catalog_candidates`
+`product_id`, `position`, `catalog_id`. Parejas posibles de los productos por confirmar.
+
 ## Procedencia del IVA de una línea
 
 | Valor | Significado | En la interfaz |
 |---|---|---|
 | `proven` | Único reparto compatible con el propio ticket | Sin marca |
 | `inferred` | Aprendido de otros tickets y compatible con este | «Deducido» |
+| `catalog` | Tomado del catálogo de Mercadona y compatible con el ticket | «Deducido» |
 | `null` | No se sabe | «Sin determinar» |
 
 Los totales de IVA se calculan siempre con `receipt_vat`. Los análisis basados en líneas indican qué parte es deducida o sin determinar.

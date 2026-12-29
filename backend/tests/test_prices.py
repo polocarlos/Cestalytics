@@ -154,6 +154,15 @@ def test_formats_are_told_apart_by_a_large_jump() -> None:
     assert number_formats([]) == {}
 
 
+def test_catalog_sizes_tell_formats_apart() -> None:
+    prices = [190, 200, 115]
+    assert set(number_formats(prices).values()) == {0}
+    assert number_formats(prices, size_prices=[110, 190]) == {115: 0, 190: 1, 200: 1}
+    # Un solo tamaño, o precios que no se parecen, no demuestran nada.
+    assert set(number_formats(prices, size_prices=[110]).values()) == {0}
+    assert set(number_formats([820, 495], size_prices=[400, 1100]).values()) == {0}
+
+
 def test_two_sizes_alternate_but_a_price_change_stays() -> None:
     # El mismo salto: dos tamaños que se compran por turnos, o una bajada.
     assert number_formats([99, 165, 99, 165]) == {99: 0, 165: 1}

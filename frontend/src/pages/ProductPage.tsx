@@ -11,6 +11,7 @@ import {
 } from '../api/queries'
 import type { PricePoint, Product, ProductPrices } from '../api/types'
 import { ActionError } from '../components/ActionError'
+import { CatalogPanel } from '../components/CatalogPanel'
 import { PageHeader } from '../components/PageHeader'
 import { PriceHistoryChart } from '../components/PriceHistoryChart'
 import { PriceTag } from '../components/PriceTag'
@@ -65,6 +66,7 @@ function ProductDetail({ product, allProducts }: { product: Product; allProducts
       <QueryState query={prices}>
         {(data) => <PriceSection product={product} prices={data} />}
       </QueryState>
+      <CatalogPanel product={product} />
       <Corrections product={product} allProducts={allProducts} />
     </>
   )

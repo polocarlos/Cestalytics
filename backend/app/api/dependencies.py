@@ -7,6 +7,7 @@ from fastapi import Depends, Request
 from sqlalchemy import Engine
 from sqlalchemy.orm import Session
 
+from app.services.catalog_download import CatalogClient
 from app.services.geocoding import Geocoder
 from app.services.importer import ReceiptImporter
 
@@ -36,3 +37,10 @@ def get_geocoder(request: Request) -> Geocoder:
 
 
 GeocoderDependency = Annotated[Geocoder, Depends(get_geocoder)]
+
+
+def get_catalog_client(request: Request) -> CatalogClient:
+    return cast(CatalogClient, request.app.state.catalog_client)
+
+
+CatalogClientDependency = Annotated[CatalogClient, Depends(get_catalog_client)]

@@ -19,6 +19,7 @@ from app.db.models import (
     ValueSource,
 )
 from app.parsers.base import ReceiptKind, Unit
+from app.services.catalog_sizes import load_size_prices
 from app.services.price_formats import number_formats
 from app.services.products import merge_products, refresh_corrections, split_alias
 from app.services.tray_prices import detect_price_change, estimate_typical_price
@@ -220,7 +221,11 @@ def _load_prices(session: Session) -> defaultdict[int, list[PricePoint]]:
     prices_by_unit: defaultdict[tuple[int, Unit], list[int]] = defaultdict(list)
     for product_id, _, _, unit, price_cents in rows:
         prices_by_unit[product_id, unit].append(price_cents)
-    formats = {key: number_formats(values) for key, values in prices_by_unit.items()}
+    size_prices = load_size_prices(session)
+    formats = {
+        (product_id, unit): number_formats(values, size_prices[product_id])
+        for (product_id, unit), values in prices_by_unit.items()
+    }
 
     prices: defaultdict[int, list[PricePoint]] = defaultdict(list)
     for product_id, receipt_id, purchased_at, unit, price_cents in rows:

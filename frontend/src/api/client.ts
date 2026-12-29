@@ -15,7 +15,7 @@ export async function request<Result>(path: string, options?: RequestInit): Prom
 
 export function requestJson<Result>(
   path: string,
-  method: 'POST' | 'PATCH',
+  method: 'POST' | 'PATCH' | 'PUT',
   body: unknown,
 ): Promise<Result> {
   return request<Result>(path, {

@@ -7,6 +7,10 @@ from sqlalchemy import Engine, delete, select, text
 from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.db.models import (
+    CatalogCandidate,
+    CatalogDownload,
+    CatalogMatch,
+    CatalogProduct,
     Category,
     ImportedFile,
     Product,
@@ -98,6 +102,10 @@ def delete_all_data(engine: Engine) -> None:
             ReceiptLine,
             Receipt,
             Store,
+            CatalogCandidate,
+            CatalogMatch,
+            CatalogProduct,
+            CatalogDownload,
             ProductAlias,
             Product,
             Category,

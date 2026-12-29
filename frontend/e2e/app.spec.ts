@@ -4,7 +4,16 @@ import { expect, type Page, test } from '@playwright/test'
 
 const PDF_DIR = path.join(process.env.E2E_DIR ?? '', 'pdf')
 const RECEIPTS = ['compra-1.pdf', 'compra-2.pdf', 'compra-3.pdf', 'compra-4.pdf']
-const SCREENS = ['/', '/productos', '/cesta', '/precios', '/mapa', '/tickets', '/subir']
+const SCREENS = [
+  '/',
+  '/productos',
+  '/cesta',
+  '/precios',
+  '/catalogo',
+  '/mapa',
+  '/tickets',
+  '/subir',
+]
 
 async function uploadFiles(page: Page, fileNames: string[]) {
   await page.goto('/#/subir')
@@ -171,6 +180,34 @@ test('el resumen y los productos se recorren por pasillos', async ({ page }) => 
   await page.getByLabel('Precio').selectOption('Ha subido')
   await expect(page.getByRole('status')).toContainText('1 producto')
   await expectAccessible(page)
+})
+
+test('el catálogo se descarga a petición y se confirman las dudas', async ({ page }) => {
+  await uploadFiles(page, RECEIPTS)
+  await page.goto('/#/productos')
+  await page.getByRole('link', { name: 'Catálogo de Mercadona' }).click()
+  await page.getByRole('button', { name: 'Descargar' }).click()
+  await expect(page.getByText(/^Al día\./)).toBeVisible()
+  await expect(page.getByText('Queda 1 producto con un nombre parecido')).toBeVisible()
+  await expectAccessible(page)
+  await page.setViewportSize({ width: 360, height: 740 })
+  await expectNoHorizontalScroll(page, 'El catálogo con dudas')
+
+  await page.getByRole('button', { name: /^Leche es Leche desnatada inventada/ }).click()
+  await expect(page.getByText('No queda ninguno.')).toBeVisible()
+
+  await page.goto('/#/productos?buscar=leche')
+  await page.getByRole('link', { name: 'Leche', exact: true }).click()
+  await expect(page.getByText('Leche desnatada inventada')).toBeVisible()
+  await expect(page.getByRole('definition').filter({ hasText: /^\+5,6\s%$/ })).toBeVisible()
+  await expectAccessible(page)
+  await expectNoHorizontalScroll(page, 'La ficha con catálogo')
+
+  // Una pareja equivocada se puede cambiar buscando otra.
+  await page.getByText('No es este producto').click()
+  await page.getByLabel('Buscar en el catálogo').fill('leche entera')
+  await page.getByRole('button', { name: /^Leche es Leche entera inventada/ }).click()
+  await expect(page.locator('.lead').getByText('Leche entera inventada')).toBeVisible()
 })
 
 test('todas las pantallas son accesibles y caben en un móvil', async ({ page }) => {

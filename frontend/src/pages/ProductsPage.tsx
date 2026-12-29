@@ -1,6 +1,12 @@
 import { Fragment } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { useCategories, useCategoryKeys, usePriceChanges, useProducts } from '../api/queries'
+import {
+  useCatalog,
+  useCategories,
+  useCategoryKeys,
+  usePriceChanges,
+  useProducts,
+} from '../api/queries'
 import type { Category, Product, ProductPriceChange } from '../api/types'
 import { type Aisle, getAisle, getAisleStyle } from '../aisles'
 import { EmptyState } from '../components/EmptyState'
@@ -137,6 +143,7 @@ function ProductList({ products, categories }: { products: Product[]; categories
           onChoose={choosePlace}
         />
         <div>
+          <CatalogNotice />
           {visibleAisles.map((aisle) => (
             <AisleSection
               key={aisle.aisle.key}
@@ -150,6 +157,24 @@ function ProductList({ products, categories }: { products: Product[]; categories
         </div>
       </div>
     </>
+  )
+}
+
+/** Invita a descargar el catálogo o a resolver lo que quede pendiente. */
+function CatalogNotice() {
+  const { data: catalog } = useCatalog()
+  if (catalog === undefined) return null
+  const text =
+    catalog === null
+      ? 'Completa tus productos con su nombre, formato y precio actual.'
+      : catalog.pending_count === 1
+        ? 'Queda 1 producto por confirmar en el catálogo.'
+        : `Quedan ${catalog.pending_count} productos por confirmar en el catálogo.`
+  return (
+    <p className="catalog-notice">
+      {catalog?.pending_count !== 0 && `${text} `}
+      <Link to="/catalogo">Catálogo de Mercadona</Link>
+    </p>
   )
 }
 

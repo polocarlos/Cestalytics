@@ -1067,6 +1067,77 @@
   color: var(--color-shelf-blue);
 }
 
+/* Catálogo de Mercadona */
+.catalog-notice {
+  max-width: none;
+  margin: 0 0 var(--space-3);
+  color: var(--color-slate);
+}
+
+.pending-matches {
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pending-matches > li {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: var(--space-2) var(--space-4);
+  align-items: start;
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--color-line);
+}
+
+.catalog-options {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.catalog-options li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-2) 0;
+}
+
+.catalog-options li + li {
+  border-top: 1px solid var(--color-line);
+}
+
+.catalog-options strong {
+  font-weight: 600;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-5);
+  margin: var(--space-3) 0;
+}
+
+.facts dt {
+  color: var(--color-slate);
+  font-size: 0.875rem;
+}
+
+.facts dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+@media (max-width: 48rem) {
+  .pending-matches > li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .catalog-options li {
+    gap: var(--space-2);
+  }
+}
+
 /* Índice de precios y compras en otra fecha */
 .line-legend {
   display: flex;

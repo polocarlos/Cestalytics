@@ -206,8 +206,8 @@ function YourData() {
           isPending={deleteAllData.isPending}
           onConfirm={() => deleteAllData.mutate(undefined)}
         >
-          Se borrarán los tickets, las tiendas y tus correcciones. No se puede deshacer, pero podrás
-          volver a subir los PDF.
+          Se borrarán los tickets, las tiendas, el catálogo y tus correcciones. No se puede
+          deshacer, pero podrás volver a subir los PDF.
         </ConfirmButton>
       </div>
       <ActionError error={deleteAllData.error} />

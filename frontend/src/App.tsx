@@ -3,6 +3,7 @@ import { createHashRouter, Link, RouterProvider } from 'react-router'
 import { Layout } from './components/Layout'
 import { PageHeader } from './components/PageHeader'
 import { BasketPage } from './pages/BasketPage'
+import { CatalogPage } from './pages/CatalogPage'
 import { MapPage } from './pages/MapPage'
 import { PricesPage } from './pages/PricesPage'
 import { ProductPage } from './pages/ProductPage'
@@ -20,6 +21,7 @@ const router = createHashRouter([
       { path: '/', element: <SummaryPage /> },
       { path: '/productos', element: <ProductsPage /> },
       { path: '/productos/:productId', element: <ProductPage /> },
+      { path: '/catalogo', element: <CatalogPage /> },
       { path: '/cesta', element: <BasketPage /> },
       { path: '/precios', element: <PricesPage /> },
       { path: '/mapa', element: <MapPage /> },

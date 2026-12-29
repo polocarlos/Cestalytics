@@ -1,14 +1,18 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { request, requestJson } from './client'
 import type {
+  CatalogProduct,
+  CatalogStatus,
   Category,
   CategorySpending,
   Essentials,
   ImportResult,
   Period,
+  PendingProduct,
   PriceIndex,
   Product,
   ProductPriceChange,
+  ProductMatch,
   ProductPrices,
   ReceiptDetail,
   ReceiptListItem,
@@ -93,6 +97,37 @@ export function useTimeMachine(source: TimeMachineSource) {
   })
 }
 
+/** Nulo si el catálogo todavía no se ha descargado. */
+export function useCatalog() {
+  return useQuery({
+    queryKey: ['catalog'],
+    queryFn: () => request<CatalogStatus | null>('/catalog'),
+  })
+}
+
+export function usePendingMatches() {
+  return useQuery({
+    queryKey: ['catalog', 'pending'],
+    queryFn: () => request<PendingProduct[]>('/catalog/pending'),
+  })
+}
+
+export function useCatalogSearch(text: string) {
+  return useQuery({
+    queryKey: ['catalog', 'search', text],
+    queryFn: () => request<CatalogProduct[]>(`/catalog/search?q=${encodeURIComponent(text)}`),
+    enabled: text.length >= 3,
+    placeholderData: keepPreviousData,
+  })
+}
+
+export function useProductMatch(productId: number) {
+  return useQuery({
+    queryKey: ['products', productId, 'catalog'],
+    queryFn: () => request<ProductMatch>(`/products/${productId}/catalog`),
+  })
+}
+
 export function useReceipts() {
   return useQuery({
     queryKey: ['receipts'],
@@ -129,6 +164,28 @@ export function useUploadFiles() {
 export interface ProductChanges {
   category_id?: number | null
   variable_weight?: boolean | null
+}
+
+export function useUpdateCatalog() {
+  return useChange(() => request<CatalogStatus>('/catalog/update', { method: 'POST' }))
+}
+
+interface MatchChoice {
+  productId: number
+  /** Nulo si el producto no está en el catálogo. */
+  catalogId: string | null
+}
+
+export function useChooseMatch() {
+  return useChange(({ productId, catalogId }: MatchChoice) =>
+    requestJson<ProductMatch>(`/products/${productId}/catalog`, 'PUT', { catalog_id: catalogId }),
+  )
+}
+
+export function useResetMatch(productId: number) {
+  return useChange(() =>
+    request<ProductMatch>(`/products/${productId}/catalog`, { method: 'DELETE' }),
+  )
 }
 
 export function useUpdateProduct(productId: number) {

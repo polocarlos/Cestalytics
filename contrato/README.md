@@ -1,6 +1,6 @@
 # Contrato de Cestalytics
 
-**Estado: aprobado el 28 de diciembre de 2026.** Fases 0 a 7 terminadas. En curso, la fase 8: el catálogo de Mercadona.
+**Estado: aprobado el 28 de diciembre de 2026.** Fases 0 a 7 terminadas. La fase 8, el catálogo de Mercadona, está pendiente del visto bueno del autor.
 
 Cestalytics es una aplicación local que lee los tickets en PDF de Mercadona y muestra en qué se va el dinero y cómo cambian los precios.
 
@@ -14,6 +14,7 @@ Cestalytics es una aplicación local que lee los tickets en PDF de Mercadona y m
 | [06-diseno.md](06-diseno.md) | Identidad visual, pantallas y gráficos |
 | [07-plan.md](07-plan.md) | Fases y criterios de aceptación |
 | [08-precios.md](08-precios.md) | Índice de precios, IPC y compras en otra fecha |
+| [09-catalogo.md](09-catalogo.md) | Catálogo de Mercadona: descarga, parejas y usos |
 
 ## Decisiones tomadas
 
@@ -33,7 +34,7 @@ Cestalytics es una aplicación local que lee los tickets en PDF de Mercadona y m
 | D12 | Tickets escaneados | Aviso claro en la v1. El OCR se estudiará más adelante |
 | D13 | Publicación del repositorio | Más adelante, cuando lo decida el autor |
 | D14 | Productos del índice de precios | Solo los comprados más de 5 veces |
-| D15 | Datos del catálogo de Mercadona | Copia semanal de datania, descargada entera. Ni los datos ni las fotos se incluyen en el repositorio |
+| D15 | Datos del catálogo de Mercadona | Copia semanal de datania, descargada entera y solo al pulsar un botón. Ni los datos ni las fotos se incluyen en el repositorio |
 
 ## Cambios al contrato
 

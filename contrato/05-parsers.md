@@ -25,11 +25,12 @@ Una línea no reconocida dentro de la tabla de productos nunca se ignora: deja e
 
 ## IVA por producto
 
-Tres pasos, sin repeticiones ni búsquedas abiertas:
+Cuatro pasos, sin repeticiones ni búsquedas abiertas:
 
 1. **Demostrar.** Con los importes de cada tipo se comprueba qué repartos de líneas cuadran al céntimo. Las líneas con un único tipo posible quedan `proven`. Las del mismo nombre comparten tipo.
 2. **Deducir.** Para el resto se mira la prueba anterior y la posterior más cercanas del mismo producto, dentro del mismo periodo fiscal. Si no se contradicen, se fija ese tipo y se repite el paso 1 **una sola vez**. Lo obtenido es `inferred`. Si el ticket deja de cuadrar, se descarta la deducción.
-3. **Parar.** Lo que quede se muestra como «Sin determinar». No se inventa un tipo.
+3. **Consultar el catálogo.** Si se ha descargado, se prueba el tipo que indica para las compras del periodo fiscal actual, con la misma condición: el ticket debe seguir cuadrando.
+4. **Parar.** Lo que quede se muestra como «Sin determinar». No se inventa un tipo.
 
 Periodos fiscales, según los tipos observados: hasta septiembre de 2024 (0 y 5 %), de octubre a diciembre de 2024 (2 y 7,5 %) y desde enero de 2025 (4 y 10 %). El aceite de oliva cambió además el 1 de julio de 2024, así que esa fecha también separa periodos. Las fechas proceden de los Reales Decretos-ley 20/2022 y 4/2024; las de 2024 se han contrastado con la Agencia Tributaria.
 

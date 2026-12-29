@@ -1,6 +1,7 @@
 """Precios pagados por cada producto, preparados para compararlos en el tiempo."""
 
 from collections import defaultdict
+from collections.abc import Collection
 from dataclasses import dataclass, field, replace
 from datetime import datetime
 
@@ -9,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.db.models import Category, Product, ProductAlias, Receipt, ReceiptLine, ReceiptStatus
 from app.parsers.base import ReceiptKind, Unit
+from app.services.catalog_sizes import load_size_prices
 from app.services.price_formats import number_formats
 
 # Lo que el INE no cuenta como «alimentos y bebidas no alcohólicas».
@@ -80,12 +82,17 @@ def load_price_histories(session: Session) -> list[PriceHistory]:
         histories[key].prices.append(
             PaidPrice(purchased_at, line.unit_price_cents, line.quantity_milli, line.amount_cents)
         )
-    return [part for history in histories.values() for part in split_formats(history)]
+    size_prices = load_size_prices(session)
+    return [
+        part
+        for history in histories.values()
+        for part in split_formats(history, size_prices[history.product_id])
+    ]
 
 
-def split_formats(history: PriceHistory) -> list[PriceHistory]:
+def split_formats(history: PriceHistory, size_prices: Collection[int] = ()) -> list[PriceHistory]:
     """Separa, por ejemplo, la lata del paquete de seis si se llaman igual."""
-    formats = number_formats([price.price_cents for price in history.prices])
+    formats = number_formats([price.price_cents for price in history.prices], size_prices)
     parts: defaultdict[int, list[PaidPrice]] = defaultdict(list)
     for price in history.prices:
         parts[formats[price.price_cents]].append(price)

@@ -27,6 +27,8 @@ class VatSource(StrEnum):
     PROVEN = "proven"
     # Aprendido de otros tickets.
     INFERRED = "inferred"
+    # Tomado del catálogo de Mercadona, y compatible con el ticket.
+    CATALOG = "catalog"
 
 
 class ValueSource(StrEnum):
@@ -114,6 +116,65 @@ class ProductAlias(Base):
     product_id: Mapped[int] = mapped_column(ForeignKey("products.id"), index=True)
 
     product: Mapped[Product] = relationship(back_populates="aliases")
+
+
+class CatalogDownload(Base):
+    """La última descarga del catálogo. Como mucho hay una fila."""
+
+    __tablename__ = "catalog_downloads"
+
+    # Versión publicada, para no descargar dos veces la misma.
+    revision: Mapped[str] = mapped_column(primary_key=True)
+    published_at: Mapped[datetime]
+    downloaded_at: Mapped[datetime]
+
+
+class CatalogProduct(Base):
+    """Un producto de la tienda online de Mercadona."""
+
+    __tablename__ = "catalog_products"
+
+    # El de Mercadona.
+    id: Mapped[str] = mapped_column(primary_key=True)
+    name: Mapped[str]
+    section: Mapped[str]
+    packaging: Mapped[str | None]
+    price_cents: Mapped[int]
+    # Precio por kilo, litro, unidad…, según «reference_unit».
+    reference_price_cents: Mapped[int | None]
+    reference_unit: Mapped[str | None]
+    size_milli: Mapped[int | None]
+    size_unit: Mapped[str | None]
+    pack_count: Mapped[int | None]
+    vat_rate_bp: Mapped[int | None]
+    # Se vende al peso: el precio de la bandeja es orientativo.
+    is_approximate: Mapped[bool]
+    # Falso si ya no está en el catálogo, pero el usuario lo eligió.
+    is_available: Mapped[bool]
+
+
+class CatalogMatch(Base):
+    """Pareja de un producto. Sin «catalog_id», el usuario ha dicho que no tiene."""
+
+    __tablename__ = "catalog_matches"
+
+    product_id: Mapped[int] = mapped_column(
+        ForeignKey("products.id", ondelete="CASCADE"), primary_key=True
+    )
+    catalog_id: Mapped[str | None] = mapped_column(ForeignKey("catalog_products.id"), index=True)
+    source: Mapped[ValueSource] = mapped_column(_enum_type(ValueSource))
+
+
+class CatalogCandidate(Base):
+    """Posible pareja de un producto, a la espera de que el usuario decida."""
+
+    __tablename__ = "catalog_candidates"
+
+    product_id: Mapped[int] = mapped_column(
+        ForeignKey("products.id", ondelete="CASCADE"), primary_key=True
+    )
+    position: Mapped[int] = mapped_column(primary_key=True)
+    catalog_id: Mapped[str] = mapped_column(ForeignKey("catalog_products.id"), index=True)
 
 
 class Receipt(Base):

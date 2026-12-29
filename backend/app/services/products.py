@@ -19,8 +19,9 @@ from app.db.models import (
     VatSource,
 )
 from app.parsers.base import ReceiptKind, Unit
+from app.services.catalog_store import load_catalog_vat_rates, refresh_matches
 from app.services.tray_prices import PriceObservation, has_variable_weight
-from app.services.vat import infer_rate, solve_vat
+from app.services.vat import get_tax_period, infer_rate, solve_vat
 
 
 def sync_categories(session: Session) -> None:
@@ -85,7 +86,8 @@ def split_alias(session: Session, alias: ProductAlias) -> Product:
 def refresh_derived_data(session: Session) -> None:
     """Recalcula todo lo que depende de las reglas o del conjunto de los tickets."""
     refresh_corrections(session)
-    _refresh_vat(session)
+    refresh_matches(session)
+    refresh_vat(session)
     session.flush()
 
 
@@ -143,7 +145,8 @@ def load_unit_prices(session: Session) -> defaultdict[int, list[PriceObservation
     return observations
 
 
-def _refresh_vat(session: Session) -> None:
+def refresh_vat(session: Session) -> None:
+    """Calcula el IVA de cada línea: demostrado, deducido o tomado del catálogo."""
     query = (
         select(Receipt)
         .options(selectinload(Receipt.lines), selectinload(Receipt.vat))
@@ -160,10 +163,18 @@ def _refresh_vat(session: Session) -> None:
         for alias_id, rate in proven.items():
             evidence[alias_id].append((receipt.purchased_at.date(), rate))
 
+    # El catálogo solo conoce los tipos de hoy.
+    catalog_rates = load_catalog_vat_rates(session)
+    current_period = get_tax_period(date.today())
+
     # Paso 2: lo que se deduce de otros tickets, solo si el ticket sigue cuadrando.
+    # Paso 3: lo que falte se busca en el catálogo, con la misma condición.
     for receipt in receipts:
         proven = proven_by_receipt[receipt.id]
         inferred = _infer_missing_rates(receipt, proven, evidence)
+        from_catalog: dict[int, int] = {}
+        if get_tax_period(receipt.purchased_at.date()) == current_period:
+            from_catalog = _complete_rates(receipt, proven | inferred, catalog_rates)
         for line in receipt.lines:
             if line.alias_id in proven:
                 line.vat_rate_bp = proven[line.alias_id]
@@ -171,6 +182,9 @@ def _refresh_vat(session: Session) -> None:
             elif line.alias_id in inferred:
                 line.vat_rate_bp = inferred[line.alias_id]
                 line.vat_source = VatSource.INFERRED
+            elif line.alias_id in from_catalog:
+                line.vat_rate_bp = from_catalog[line.alias_id]
+                line.vat_source = VatSource.CATALOG
             else:
                 line.vat_rate_bp = None
                 line.vat_source = None
@@ -187,6 +201,16 @@ def _infer_missing_rates(
     if len(known_rates) == len(proven):
         return {}
     return _solve_receipt(receipt, known_rates) or {}
+
+
+def _complete_rates(
+    receipt: Receipt, solved_rates: dict[int, int], catalog_rates: dict[int, int]
+) -> dict[int, int]:
+    missing = {line.alias_id for line in receipt.lines} - solved_rates.keys()
+    found = {alias_id: catalog_rates[alias_id] for alias_id in missing & catalog_rates.keys()}
+    if not found:
+        return {}
+    return _solve_receipt(receipt, solved_rates | found) or {}
 
 
 def _solve_receipt(receipt: Receipt, known_rates: dict[int, int]) -> dict[int, int] | None:

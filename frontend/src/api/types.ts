@@ -56,7 +56,7 @@ export interface ReceiptLine {
   unit_price_source: 'printed' | 'computed'
   amount_cents: number
   vat_rate_bp: number | null
-  vat_source: 'proven' | 'inferred' | null
+  vat_source: 'proven' | 'inferred' | 'catalog' | null
 }
 
 export interface VatTotal {
@@ -151,6 +151,43 @@ export interface ProductPriceChange {
   last_price_cents: number | null
   first_date: string
   last_date: string
+}
+
+/** Producto de la tienda online de Mercadona. */
+export interface CatalogProduct {
+  id: string
+  name: string
+  packaging: string | null
+  price_cents: number
+  /** Precio por «reference_unit»: kilo, litro, unidad… */
+  reference_price_cents: number | null
+  reference_unit: string | null
+  size_milli: number | null
+  size_unit: string | null
+  pack_count: number | null
+  /** Se vende al peso: el precio de la bandeja es orientativo. */
+  is_approximate: boolean
+  is_available: boolean
+}
+
+export interface CatalogStatus {
+  published_at: string
+  downloaded_at: string
+  product_count: number
+  matched_count: number
+  pending_count: number
+}
+
+export interface PendingProduct {
+  product_id: number
+  candidates: CatalogProduct[]
+}
+
+export interface ProductMatch {
+  product: CatalogProduct | null
+  /** Nulo si no hay pareja clara ni decisión del usuario. */
+  source: ValueSource | null
+  candidates: CatalogProduct[]
 }
 
 export interface PriceIndex {

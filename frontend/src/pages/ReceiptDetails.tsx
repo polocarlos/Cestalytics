@@ -21,7 +21,8 @@ export function ReceiptDetails({ receipt }: { receipt: ReceiptSummary }) {
 }
 
 function Details({ receipt }: { receipt: ReceiptDetail }) {
-  const hasInferredVat = receipt.lines.some((line) => line.vat_source === 'inferred')
+  const sources = new Set(receipt.lines.map((line) => line.vat_source))
+  const hasInferredVat = sources.has('inferred') || sources.has('catalog')
   return (
     <>
       <ReceiptPaper receipt={receipt} showsVat />
@@ -32,7 +33,8 @@ function Details({ receipt }: { receipt: ReceiptDetail }) {
       )}
       <p className="muted">
         El ticket no indica el IVA de cada producto: se calcula a partir de los totales por tipo.
-        {hasInferredVat && ' El asterisco marca el que se ha deducido de otros tickets tuyos.'}
+        {hasInferredVat &&
+          ' El asterisco marca el que se ha deducido de otros tickets tuyos o del catálogo de Mercadona.'}
       </p>
       <section className="panel">
         <h2 id="receipt-vat">IVA impreso en el ticket</h2>

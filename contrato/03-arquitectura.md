@@ -8,7 +8,7 @@ Navegador ── http://localhost:8080
         ┌─────────▼──────────┐
         │ Contenedor app     │
         │  API (FastAPI)     │──► Nominatim (solo al situar tiendas)
-        │  Web compilada     │
+        │  Web compilada     │──► Hugging Face (solo al pedir el catálogo)
         └─────────┬──────────┘
           Volumen Docker: SQLite
 
@@ -67,6 +67,9 @@ contrato/  docs/
 | `GET /api/analytics/{summary,basket,essentials,vat,price-changes}` | Análisis, con filtro de fecha |
 | `GET /api/prices/index` | Índice de precios personal e IPC |
 | `GET /api/prices/receipts/{id}`, `GET /api/prices/sample?seed=` | Un ticket, o productos al azar, con los precios de cada mes |
+| `GET /api/catalog`, `POST /api/catalog/update` | Estado y descarga del catálogo de Mercadona |
+| `GET /api/catalog/pending`, `GET /api/catalog/search?q=` | Productos por confirmar y búsqueda |
+| `GET`, `PUT` y `DELETE /api/products/{id}/catalog` | Pareja de un producto, elección y vuelta a la automática |
 | `GET /api/categories`, `PATCH /api/categories/{id}` | Categorías y cuáles son básicas |
 | `GET /api/stores`, `PATCH /api/stores/{id}` | Tiendas y corrección de posición |
 | `POST /api/stores/{id}/geocode` | Busca coordenadas |
@@ -112,6 +115,7 @@ class AIProvider(Protocol):
 |---|---|---|
 | Categorizar | Resuelve lo que las reglas no reconocen | Nombres de producto |
 | Unificar nombres | Propone abreviaturas y equivalencias entre cadenas | Nombres de producto y cadena |
+| Decidir parejas del catálogo | Resuelve las dudosas y busca las que las reglas no encuentran | Nombres de producto, último precio y candidatos |
 | Preguntar en lenguaje natural | «¿Cuánto gasté en fruta en verano?» | La pregunta y los nombres de los filtros disponibles |
 
 Reglas para esa fase:
