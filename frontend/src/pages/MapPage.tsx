@@ -3,6 +3,7 @@ import { useGeocodeStore, usePlaceStore, useStores } from '../api/queries'
 import type { StoreActivity } from '../api/types'
 import { ActionError } from '../components/ActionError'
 import { EmptyState } from '../components/EmptyState'
+import { LocalOnly } from '../components/LocalOnly'
 import { PageHeader } from '../components/PageHeader'
 import { PeriodFilter } from '../components/PeriodFilter'
 import { QueryState } from '../components/QueryState'
@@ -167,14 +168,16 @@ function StoreTable({ stores, onChoose, onFocus }: StoreTableProps) {
                   {store.location_source === 'approximate' && (
                     <span className="muted">Posición aproximada</span>
                   )}
-                  <button
-                    type="button"
-                    className="link-button"
-                    aria-label={`${store.lat === null ? 'Situar a mano' : 'Corregir posición'}: ${store.address}`}
-                    onClick={() => onChoose(store.id)}
-                  >
-                    {store.lat === null ? 'Situar a mano' : 'Corregir posición'}
-                  </button>
+                  <LocalOnly>
+                    <button
+                      type="button"
+                      className="link-button"
+                      aria-label={`${store.lat === null ? 'Situar a mano' : 'Corregir posición'}: ${store.address}`}
+                      onClick={() => onChoose(store.id)}
+                    >
+                      {store.lat === null ? 'Situar a mano' : 'Corregir posición'}
+                    </button>
+                  </LocalOnly>
                 </div>
               </td>
               <td className="number">{store.purchase_count}</td>

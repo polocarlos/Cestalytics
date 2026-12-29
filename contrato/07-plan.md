@@ -64,7 +64,7 @@ Datos ficticios, PDF de ejemplo, README con capturas, guía para añadir superme
 - [x] Todas las capturas proceden de la demo.
 - [x] Se ha revisado **todo el historial** de Git, no solo la última versión, en busca de datos personales y claves.
 - [x] El README indica la licencia MIT y que no hay relación con Mercadona.
-- [ ] El autor da el visto bueno antes de hacer público el repositorio.
+- [x] El autor da el visto bueno antes de hacer público el repositorio.
 
 Aquí termina la v1.
 
@@ -97,13 +97,22 @@ Nombre completo, formato y precio actual de cada producto, según [09-catalogo.m
 - [x] Un fallo en la descarga conserva el catálogo anterior.
 - [x] Al menos el 50 % de los productos reales tiene pareja automática, y las dudosas las decide el usuario.
 - [x] Toda pareja se puede corregir, y la corrección se mantiene al actualizar.
-- [ ] El autor da el visto bueno con sus propios tickets.
+- [x] El autor da el visto bueno con sus propios tickets.
+
+## Fase 9. Demo pública
+La aplicación en Internet con compras inventadas, según [10-demo-publica.md](10-demo-publica.md).
+
+**Aceptación**
+- [x] Funciona solo con ficheros estáticos.
+- [x] No admite tickets reales ni guarda datos de quien la visita.
+- [x] Todas las pantallas tienen sus datos y pasan las mismas pruebas de accesibilidad.
+- [x] Se publica a mano, después de pasar sus pruebas.
+- [ ] Está publicada en GitHub Pages.
 
 ## Fases posteriores
 
 El orden está aprobado. Cada fase concreta su alcance antes de empezar.
 
-- **Fase 9. Demo pública:** la demo con datos inventados en Internet, para probarla sin instalar nada. No aceptará tickets reales.
 - **Fase 10. Funciones con IA:** decidir las parejas dudosas del catálogo, clasificar los productos dudosos, unir nombres y preguntar en lenguaje natural. Requiere su propio contrato.
 
 ## Riesgos

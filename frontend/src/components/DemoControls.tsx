@@ -1,5 +1,6 @@
 import { useMutation } from '@tanstack/react-query'
 import { enterDemo, isDemo, leaveDemo } from '../demo'
+import { isPublicDemo } from '../publicDemo'
 import { ActionError } from './ActionError'
 
 interface EnterDemoButtonProps {
@@ -26,6 +27,13 @@ export function EnterDemoButton({ className }: EnterDemoButtonProps) {
 /** Aviso fijo para que nadie confunda la demo con sus propios datos. */
 export function DemoBanner() {
   if (!isDemo) return null
+  if (isPublicDemo) {
+    return (
+      <div className="demo-banner">
+        <p>Demo con tickets inventados. Puedes consultarlo todo, pero no guardar cambios.</p>
+      </div>
+    )
+  }
   return (
     <div className="demo-banner">
       <p>Estás viendo tickets inventados. Tus datos no se mezclan con ellos.</p>

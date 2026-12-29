@@ -22,6 +22,7 @@ import {
   formatMonth,
   formatShare,
 } from '../format'
+import { getRandomSeed } from '../publicDemo'
 import { compareWithOfficial, describePercent } from '../priceIndex'
 
 const PRODUCTS_PER_LIST = 5
@@ -112,12 +113,7 @@ function OtherDate({ purchases }: { purchases: ReceiptListItem[] }) {
           <button
             type="button"
             className="button-secondary"
-            onClick={() =>
-              setParameters(
-                { azar: String(1 + Math.floor(Math.random() * 1_000_000)) },
-                { replace: true },
-              )
-            }
+            onClick={() => setParameters({ azar: String(getRandomSeed()) }, { replace: true })}
           >
             {seed ? 'Probar con otros productos' : 'Productos al azar por 40-50 €'}
           </button>

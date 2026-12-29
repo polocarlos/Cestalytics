@@ -1,11 +1,20 @@
 import { useEffect, useRef } from 'react'
 import { isDemo } from '../demo'
+import { isPublicDemo } from '../publicDemo'
 import { DemoBanner, EnterDemoButton } from './DemoControls'
-import { Link, NavLink, Outlet, useLocation } from 'react-router'
+import { Link, Outlet, useLocation } from 'react-router'
 
-const SECTIONS = [
+interface Section {
+  path: string
+  label: string
+  /** Otra pantalla que también pertenece a la sección. */
+  includes?: string
+}
+
+const SECTIONS: Section[] = [
   { path: '/', label: 'Resumen' },
-  { path: '/productos', label: 'Productos' },
+  // El catálogo no tiene pestaña propia: se llega desde Productos.
+  { path: '/productos', label: 'Productos', includes: '/catalogo' },
   { path: '/cesta', label: 'Cesta' },
   { path: '/precios', label: 'Precios' },
   { path: '/mapa', label: 'Mapa' },
@@ -36,14 +45,18 @@ export function Layout() {
             Cestalytics
           </Link>
           <nav aria-label="Principal">
-            {SECTIONS.map(({ path, label }) => (
-              <NavLink key={path} to={path} end={path === '/'}>
-                {label}
-              </NavLink>
+            {SECTIONS.map((section) => (
+              <Link
+                key={section.path}
+                to={section.path}
+                aria-current={isInSection(pathname, section) ? 'page' : undefined}
+              >
+                {section.label}
+              </Link>
             ))}
           </nav>
           <Link to="/subir" className="button upload-link">
-            Subir tickets
+            {isPublicDemo ? 'Usar con mis tickets' : 'Subir tickets'}
           </Link>
         </div>
       </header>
@@ -52,10 +65,19 @@ export function Layout() {
       </main>
       <footer className="site-footer">
         <p>
-          Tus datos se quedan en este ordenador. Proyecto independiente, sin relación con Mercadona.
+          {isPublicDemo
+            ? 'Tiendas, compras y precios inventados.'
+            : 'Tus datos se quedan en este ordenador.'}{' '}
+          Proyecto independiente, sin relación con Mercadona.
         </p>
         {!isDemo && <EnterDemoButton className="link-button" />}
       </footer>
     </>
   )
+}
+
+/** La ficha de un producto, «/productos/12», también es de la sección Productos. */
+function isInSection(pathname: string, { path, includes }: Section): boolean {
+  if (path === '/') return pathname === '/'
+  return pathname === includes || pathname === path || pathname.startsWith(`${path}/`)
 }

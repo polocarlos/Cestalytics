@@ -7,6 +7,7 @@ import { ActionError } from '../components/ActionError'
 import { AisleLegend, AisleMix } from '../components/AisleSpending'
 import { ConfirmButton } from '../components/ConfirmButton'
 import { EmptyState } from '../components/EmptyState'
+import { LocalOnly } from '../components/LocalOnly'
 import { PageHeader } from '../components/PageHeader'
 import { QueryState } from '../components/QueryState'
 import { ReceiptPaper } from '../components/ReceiptPaper'
@@ -78,7 +79,9 @@ function ReceiptOverview({ receipts }: { receipts: ReceiptListItem[] }) {
         <ReceiptList receipts={visible} selectedId={null} />
         {latest && <ReceiptPreview receipt={latest} />}
       </div>
-      <YourData />
+      <LocalOnly>
+        <YourData />
+      </LocalOnly>
     </>
   )
 }

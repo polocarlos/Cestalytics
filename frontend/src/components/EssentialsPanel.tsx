@@ -3,6 +3,7 @@ import { useCategories, useUpdateCategory } from '../api/queries'
 import type { Essentials } from '../api/types'
 import { formatMoney, formatShare } from '../format'
 import { ActionError } from './ActionError'
+import { LocalOnly } from './LocalOnly'
 
 /** Porcentaje de primera necesidad y el criterio con el que se calcula. */
 export function EssentialsPanel({ essentials }: { essentials: Essentials }) {
@@ -26,10 +27,12 @@ export function EssentialsPanel({ essentials }: { essentials: Essentials }) {
           básicos.
         </p>
       )}
-      <details>
-        <summary>Elegir qué es básico</summary>
-        <EssentialCategories />
-      </details>
+      <LocalOnly>
+        <details>
+          <summary>Elegir qué es básico</summary>
+          <EssentialCategories />
+        </details>
+      </LocalOnly>
     </section>
   )
 }

@@ -10,6 +10,7 @@ import { PriceChangeTable } from '../components/PriceChangeTable'
 import { QueryState } from '../components/QueryState'
 import { formatDate, formatMoney, formatMonth, formatPurchases, toIsoDate } from '../format'
 import { ALL_TIME, usePeriod } from '../period'
+import { getToday } from '../publicDemo'
 import { compareWithOfficial, describePercent } from '../priceIndex'
 
 const PRODUCTS_PER_TABLE = 5
@@ -76,7 +77,7 @@ function SummaryHeader({ summary }: { summary: Summary }) {
       />
     )
   }
-  const isCurrentMonth = latest.month === toIsoDate(new Date()).slice(0, 7)
+  const isCurrentMonth = latest.month === toIsoDate(getToday()).slice(0, 7)
   const purchases = formatPurchases(latest.purchase_count)
 
   return (

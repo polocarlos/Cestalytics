@@ -1,4 +1,5 @@
 import type { Period } from '../api/types'
+import { getToday, isPublicDemo } from '../publicDemo'
 import { getPresetPeriod, type PeriodPreset, usePeriod } from '../period'
 
 const PRESETS: { value: PeriodPreset; label: string }[] = [
@@ -9,13 +10,16 @@ const PRESETS: { value: PeriodPreset; label: string }[] = [
   { value: 'custom', label: 'Entre dos fechas' },
 ]
 
+// La demo pública solo tiene calculados los periodos fijos.
+const AVAILABLE_PRESETS = PRESETS.filter(({ value }) => !isPublicDemo || value !== 'custom')
+
 export function PeriodFilter() {
   const { selection, setSelection } = usePeriod()
   const { preset, period } = selection
 
   const choosePreset = (value: PeriodPreset) => {
     // Al pasar a fechas libres se parte de las que ya había.
-    const newPeriod = value === 'custom' ? period : getPresetPeriod(value, new Date())
+    const newPeriod = value === 'custom' ? period : getPresetPeriod(value, getToday())
     setSelection({ preset: value, period: newPeriod })
   }
   const changeDates = (changes: Partial<Period>) => {
@@ -30,7 +34,7 @@ export function PeriodFilter() {
           value={preset}
           onChange={(event) => choosePreset(event.target.value as PeriodPreset)}
         >
-          {PRESETS.map(({ value, label }) => (
+          {AVAILABLE_PRESETS.map(({ value, label }) => (
             <option key={value} value={value}>
               {label}
             </option>

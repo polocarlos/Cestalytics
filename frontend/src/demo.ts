@@ -6,9 +6,11 @@
  * en memoria nada del modo anterior.
  */
 
+import { isPublicDemo } from './publicDemo'
+
 const STORAGE_KEY = 'cestalytics-demo'
 
-export const isDemo = sessionStorage.getItem(STORAGE_KEY) === 'yes'
+export const isDemo = isPublicDemo || sessionStorage.getItem(STORAGE_KEY) === 'yes'
 
 export const API_BASE = isDemo ? '/demo-api' : '/api'
 

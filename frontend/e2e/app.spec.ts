@@ -1,6 +1,6 @@
 import path from 'node:path'
-import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page, test } from '@playwright/test'
+import { expectAccessible, expectNoHorizontalScroll } from './checks'
 
 const PDF_DIR = path.join(process.env.E2E_DIR ?? '', 'pdf')
 const RECEIPTS = ['compra-1.pdf', 'compra-2.pdf', 'compra-3.pdf', 'compra-4.pdf']
@@ -21,18 +21,6 @@ async function uploadFiles(page: Page, fileNames: string[]) {
     .getByLabel(/Elige los PDF/)
     .setInputFiles(fileNames.map((name) => path.join(PDF_DIR, name)))
   await expect(page.getByText(/^Se han? importado/)).toBeVisible()
-}
-
-async function expectNoHorizontalScroll(page: Page, screen: string) {
-  const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - window.innerWidth,
-  )
-  expect(overflow, `${screen} no debe desplazarse en horizontal`).toBeLessThanOrEqual(0)
-}
-
-async function expectAccessible(page: Page) {
-  const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()
-  expect(results.violations.map(({ id, nodes }) => ({ id, target: nodes[0]?.target }))).toEqual([])
 }
 
 /**

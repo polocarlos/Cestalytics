@@ -239,3 +239,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Demo pública compilada
+frontend/dist-demo/
+frontend/test-results-demo/

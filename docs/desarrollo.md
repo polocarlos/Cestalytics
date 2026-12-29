@@ -28,7 +28,7 @@ Son las mismas que ejecuta la integración continua.
 | Carpeta | Órdenes |
 |---|---|
 | `backend/` | `uv run ruff check .`, `uv run ruff format --check .`, `uv run mypy`, `uv run pytest` |
-| `frontend/` | `npm run lint`, `npm run format:check`, `npm run test`, `npm run build`, `npm run test:e2e` |
+| `frontend/` | `npm run lint`, `npm run format:check`, `npm run test`, `npm run build`, `npm run test:e2e`, `npm run build:demo`, `npm run test:demo` |
 
 `npm run test:e2e` recorre la aplicación completa en un navegador, con PDF inventados y una base de datos temporal. Necesita la web compilada con `npm run build` y un navegador:
 
@@ -47,6 +47,8 @@ Son las mismas que ejecuta la integración continua.
 - `frontend/src/pages/`: una pantalla por fichero.
 - `frontend/src/components/`: piezas que comparten las pantallas.
 - `frontend/src/aisles.ts`: pasillos que reúnen las categorías y su color.
+- `frontend/src/productFilters.ts`: filtros y agrupación de la lista de productos.
+- `frontend/src/publicDemo.ts`: diferencias de la demo pública.
 - `frontend/src/productIcon.ts`: palabras que deciden el dibujo de cada producto.
 - `frontend/src/api/`: llamadas a la API y forma de sus respuestas.
 - `frontend/e2e/`: pruebas en el navegador.
@@ -83,6 +85,14 @@ La demo se genera al pulsar «Probar con datos de ejemplo», a partir de los pro
 
 - Los PDF descargables: `uv run python -m scripts.make_example_pdfs`, desde `backend/`.
 - Las capturas del README: `npm run build` y `npm run screenshots`, desde `frontend/`.
+
+## Demo pública
+
+`npm run build:demo` crea en `frontend/dist-demo/` una versión sin servidor, con compras inventadas. Para verla: `npx vite preview --mode demo`. Su funcionamiento está explicado en [el contrato](../contrato/10-demo-publica.md).
+
+Si añades una consulta a la API que use la web, añádela también a `backend/scripts/export_demo.py`. Si añades una acción que guarde cambios, envuélvela en `LocalOnly`.
+
+Para publicarla en GitHub Pages, ejecuta a mano el flujo «Publicar la demo» en la pestaña Actions.
 
 ## Datos personales
 

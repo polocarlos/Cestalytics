@@ -4,7 +4,7 @@
 
 ## En una frase
 
-La aplicación está completa para uso personal: lee los tickets de Mercadona, analiza el gasto y los precios, y los compara con el IPC y con el catálogo actual. Queda publicarla y añadirle funciones con IA.
+La aplicación está completa para uso personal: lee los tickets de Mercadona, analiza el gasto y los precios, y los compara con el IPC y con el catálogo actual. La demo pública está lista para publicarse. Queda añadir funciones con IA.
 
 ## Fases
 
@@ -13,8 +13,8 @@ La aplicación está completa para uso personal: lee los tickets de Mercadona, a
 | 0 a 5 | Primera versión: lectura de tickets, categorías, IVA, análisis, mapa y demo | Terminada |
 | 6 | Rediseño de la interfaz | Terminada |
 | 7 | Índice de precios personal y compras en otra fecha | Terminada |
-| 8 | Catálogo de Mercadona | Programada. Falta el visto bueno del autor |
-| 9 | Demo pública en Internet, con datos inventados | Sin empezar |
+| 8 | Catálogo de Mercadona | Terminada |
+| 9 | Demo pública en Internet, con datos inventados | Preparada y probada. Falta publicarla |
 | 10 | Funciones con IA | Sin empezar. Necesita su propio contrato |
 
 ## Qué hace hoy
@@ -39,7 +39,7 @@ La aplicación está completa para uso personal: lee los tickets de Mercadona, a
 
 ## Calidad
 
-- 192 tests del backend, 31 de la web y 13 recorridos en un navegador. Estos últimos comprueban también el contraste, el teclado y el ancho de un móvil.
+- 192 tests del backend, 35 de la web y 16 recorridos en un navegador, 3 de ellos de la demo pública. Estos últimos comprueban también el contraste, el teclado y el ancho de un móvil.
 - La integración continua repite las comprobaciones en cada subida, construye la imagen de Docker y vigila que no se cuelen tickets ni claves.
 
 ## Límites conocidos
@@ -53,8 +53,5 @@ La aplicación está completa para uso personal: lee los tickets de Mercadona, a
 
 ## Pendiente
 
-1. Visto bueno de la fase 8.
-2. Hacer más visible el acceso al catálogo, que hoy es un enlace en Productos.
-3. Fase 9: decidir dónde se aloja la demo y cómo se impide subir tickets reales.
-4. Fase 10: escribir su contrato. La primera función prevista es decidir las parejas dudosas del catálogo.
-5. Hacer público el repositorio, cuando lo decida el autor.
+1. Publicar la demo en GitHub Pages.
+2. Fase 10: escribir su contrato. La primera función prevista es decidir las parejas dudosas del catálogo.

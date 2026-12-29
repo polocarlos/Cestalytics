@@ -5,6 +5,7 @@ import type { ReceiptDetail, ReceiptListItem, ReceiptSummary } from '../api/type
 import { ActionError } from '../components/ActionError'
 import { DataTable } from '../components/ChartFrame'
 import { ConfirmButton } from '../components/ConfirmButton'
+import { LocalOnly } from '../components/LocalOnly'
 import { QueryState } from '../components/QueryState'
 import { ReceiptPaper } from '../components/ReceiptPaper'
 import { formatDate, formatMoney, formatVatRate } from '../format'
@@ -61,7 +62,9 @@ function Details({ receipt }: { receipt: ReceiptDetail }) {
             </li>
           ))}
         </ul>
-        <DeleteReceipt receiptId={receipt.id} />
+        <LocalOnly>
+          <DeleteReceipt receiptId={receipt.id} />
+        </LocalOnly>
       </section>
     </>
   )

@@ -1,6 +1,6 @@
 # Contrato de Cestalytics
 
-**Estado: aprobado el 28 de diciembre de 2026.** Fases 0 a 7 terminadas. La fase 8, el catálogo de Mercadona, está pendiente del visto bueno del autor.
+**Estado: aprobado el 28 de diciembre de 2026.** Fases 0 a 8 terminadas. La fase 9, la demo pública, está preparada y sin publicar.
 
 Cestalytics es una aplicación local que lee los tickets en PDF de Mercadona y muestra en qué se va el dinero y cómo cambian los precios.
 
@@ -16,6 +16,7 @@ Cestalytics es una aplicación local que lee los tickets en PDF de Mercadona y m
 | [07-plan.md](07-plan.md) | Fases y criterios de aceptación |
 | [08-precios.md](08-precios.md) | Índice de precios, IPC y compras en otra fecha |
 | [09-catalogo.md](09-catalogo.md) | Catálogo de Mercadona: descarga, parejas y usos |
+| [10-demo-publica.md](10-demo-publica.md) | Demo en Internet, sin servidor y con datos inventados |
 
 ## Decisiones tomadas
 
@@ -33,7 +34,7 @@ Cestalytics es una aplicación local que lee los tickets en PDF de Mercadona y m
 | D10 | IVA por producto | Método sencillo y rápido. Lo que no se resuelve queda sin determinar |
 | D11 | Estilo de código | Prima la legibilidad, aunque ocupe más líneas |
 | D12 | Tickets escaneados | Aviso claro en la v1. El OCR se estudiará más adelante |
-| D13 | Publicación del repositorio | Más adelante, cuando lo decida el autor |
+| D13 | Publicación del repositorio | Público desde el 29 de diciembre de 2026 |
 | D14 | Productos del índice de precios | Solo los comprados más de 5 veces |
 | D15 | Datos del catálogo de Mercadona | Copia semanal de datania, descargada entera y solo al pulsar un botón. Ni los datos ni las fotos se incluyen en el repositorio |
 
@@ -43,6 +44,7 @@ Una vez aprobado, todo cambio de alcance se anota aquí con fecha y motivo.
 
 | Fecha | Cambio | Motivo |
 |---|---|---|
+| 29 de diciembre de 2026 | La demo pública no tiene servidor: lee respuestas calculadas de antemano | Garantiza que no puede recibir tickets reales, y se aloja gratis |
 | 29 de diciembre de 2026 | Pasillos y categorías se filtran en un solo directorio de dos niveles, y se añade el filtro por cambio de precio | Había dos controles para lo mismo |
 | 29 de diciembre de 2026 | Diseño más sobrio: dibujos pequeños, tablas en lugar de estanterías y un solo color en los gráficos | El aspecto recordaba a un juguete y no a una herramienta de análisis |
 | 29 de diciembre de 2026 | Los formatos distintos con el mismo nombre se analizan por separado | Comprar una lata en lugar de un paquete parecía una bajada del 89 % |

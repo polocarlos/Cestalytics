@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { createHashRouter, Link, RouterProvider } from 'react-router'
 import { Layout } from './components/Layout'
+import { isPublicDemo } from './publicDemo'
 import { PageHeader } from './components/PageHeader'
 import { BasketPage } from './pages/BasketPage'
 import { CatalogPage } from './pages/CatalogPage'
+import { InstallPage } from './pages/InstallPage'
 import { MapPage } from './pages/MapPage'
 import { PricesPage } from './pages/PricesPage'
 import { ProductPage } from './pages/ProductPage'
@@ -21,13 +23,13 @@ const router = createHashRouter([
       { path: '/', element: <SummaryPage /> },
       { path: '/productos', element: <ProductsPage /> },
       { path: '/productos/:productId', element: <ProductPage /> },
-      { path: '/catalogo', element: <CatalogPage /> },
+      ...(isPublicDemo ? [] : [{ path: '/catalogo', element: <CatalogPage /> }]),
       { path: '/cesta', element: <BasketPage /> },
       { path: '/precios', element: <PricesPage /> },
       { path: '/mapa', element: <MapPage /> },
       { path: '/tickets', element: <ReceiptsPage /> },
       { path: '/tickets/:receiptId', element: <ReceiptsPage /> },
-      { path: '/subir', element: <UploadPage /> },
+      { path: '/subir', element: isPublicDemo ? <InstallPage /> : <UploadPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

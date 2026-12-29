@@ -1,4 +1,5 @@
 import { API_BASE } from '../demo'
+import { getDemoFile, isPublicDemo } from '../publicDemo'
 
 const CONNECTION_ERROR = 'La aplicación no responde. Comprueba que el contenedor sigue en marcha.'
 
@@ -28,7 +29,7 @@ export function requestJson<Result>(
 async function send(path: string, options?: RequestInit): Promise<Response> {
   let response: Response
   try {
-    response = await fetch(`${API_BASE}${path}`, options)
+    response = await fetch(isPublicDemo ? getDemoFile(path) : `${API_BASE}${path}`, options)
   } catch {
     throw new ApiError(CONNECTION_ERROR)
   }
