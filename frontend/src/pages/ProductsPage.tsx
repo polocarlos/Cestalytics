@@ -1,3 +1,4 @@
+import { Fragment } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useCategories, useCategoryKeys, usePriceChanges, useProducts } from '../api/queries'
 import type { Category, Product, ProductPriceChange } from '../api/types'
@@ -14,11 +15,21 @@ const WITHOUT_CATEGORY = 'ninguna'
 /** Productos de cada pasillo cuando se ven todos a la vez. */
 const PRODUCTS_PER_AISLE = 8
 
+interface CategoryProducts {
+  /** Valor del filtro: el número de la categoría o «ninguna». */
+  filter: string
+  name: string
+  count: number
+}
+
 interface AisleProducts {
   aisle: Aisle
   products: Product[]
   cents: number
+  categories: CategoryProducts[]
 }
+
+type PriceFilter = '' | 'sube' | 'baja'
 
 export function ProductsPage() {
   const products = useProducts()
@@ -43,26 +54,41 @@ function ProductList({ products, categories }: { products: Product[]; categories
   const search = parameters.get('buscar') ?? ''
   const categoryFilter = parameters.get('categoria') ?? ''
   const aisleFilter = parameters.get('pasillo') ?? ''
+  const priceFilter = (parameters.get('precio') ?? '') as PriceFilter
   const getCategoryKey = useCategoryKeys()
+  const { data: changes = [] } = usePriceChanges(ALL_TIME.period)
 
   const changeFilter = (name: string, value: string) => {
     const updated = new URLSearchParams(parameters)
     if (value) updated.set(name, value)
     else updated.delete(name)
-    // Una categoría ya pertenece a un pasillo: combinarlos podría no dar nada.
-    if (name === 'categoria') updated.delete('pasillo')
+    setParameters(updated, { replace: true })
+  }
+  /** Se elige un pasillo entero o una de sus categorías, nunca las dos cosas. */
+  const choosePlace = (place: Place) => {
+    const updated = new URLSearchParams(parameters)
+    updated.delete('pasillo')
+    updated.delete('categoria')
+    if (place.kind !== 'todo') updated.set(place.kind, place.value)
     setParameters(updated, { replace: true })
   }
 
   const matching = products.filter(
-    (product) => matchesSearch(product, search) && matchesCategory(product, categoryFilter),
+    (product) =>
+      matchesSearch(product, search) && matchesPrice(findChange(product, changes), priceFilter),
   )
-  const allAisles = groupByAisle(matching, getCategoryKey)
-  const visibleAisles = allAisles.filter(
-    ({ aisle }) => aisleFilter === '' || aisle.key === aisleFilter,
+  const allAisles = groupByAisle(matching, categories, getCategoryKey)
+  const visibleAisles = groupByAisle(
+    matching.filter(
+      (product) =>
+        matchesCategory(product, categoryFilter) &&
+        (aisleFilter === '' || getAisle(getCategoryKey(product.category_id)).key === aisleFilter),
+    ),
+    categories,
+    getCategoryKey,
   )
   const visibleCount = visibleAisles.reduce((sum, aisle) => sum + aisle.products.length, 0)
-  const isOverview = search === '' && categoryFilter === '' && aisleFilter === ''
+  const isOverview = [search, categoryFilter, aisleFilter, priceFilter].every((f) => f === '')
 
   return (
     <>
@@ -85,36 +111,39 @@ function ProductList({ products, categories }: { products: Product[]; categories
               />
             </label>
             <label>
-              Categoría
+              Precio
               <select
-                value={categoryFilter}
-                onChange={(event) => changeFilter('categoria', event.target.value)}
+                value={priceFilter}
+                onChange={(event) => changeFilter('precio', event.target.value)}
               >
-                <option value="">Todas</option>
-                <option value={WITHOUT_CATEGORY}>Sin clasificar</option>
-                {categories.map((category) => (
-                  <option key={category.id} value={category.id}>
-                    {category.name}
-                  </option>
-                ))}
+                <option value="">Todos</option>
+                <option value="sube">Ha subido</option>
+                <option value="baja">Ha bajado</option>
               </select>
             </label>
+            <PlaceSelect
+              aisles={allAisles}
+              value={categoryFilter ? `categoria:${categoryFilter}` : `pasillo:${aisleFilter}`}
+              onChoose={choosePlace}
+            />
           </div>
         }
       />
       <div className="aisle-columns">
         <AisleDirectory
           aisles={allAisles}
-          selected={aisleFilter}
-          onSelect={(key) => changeFilter('pasillo', key)}
+          selectedAisle={aisleFilter}
+          selectedCategory={categoryFilter}
+          onChoose={choosePlace}
         />
         <div>
           {visibleAisles.map((aisle) => (
             <AisleSection
               key={aisle.aisle.key}
               {...aisle}
+              categoryName={categoryFilter ? aisle.categories[0]?.name : undefined}
               limit={isOverview ? PRODUCTS_PER_AISLE : Infinity}
-              onShowAll={() => changeFilter('pasillo', aisle.aisle.key)}
+              onShowAll={() => choosePlace({ kind: 'pasillo', value: aisle.aisle.key })}
             />
           ))}
           {visibleCount === 0 && <p>Ningún producto coincide con estos filtros.</p>}
@@ -124,51 +153,128 @@ function ProductList({ products, categories }: { products: Product[]; categories
   )
 }
 
+type Place = { kind: 'todo' } | { kind: 'pasillo' | 'categoria'; value: string }
+
 interface AisleDirectoryProps {
   aisles: AisleProducts[]
-  selected: string
-  onSelect: (key: string) => void
+  selectedAisle: string
+  selectedCategory: string
+  onChoose: (place: Place) => void
 }
 
-/** El directorio que cuelga a la entrada: lleva a cada pasillo. */
-function AisleDirectory({ aisles, selected, onSelect }: AisleDirectoryProps) {
-  const getCategoryKey = useCategoryKeys()
+/** Pasillos y, dentro del elegido, sus categorías. */
+function AisleDirectory(props: AisleDirectoryProps) {
+  const { aisles, selectedAisle, selectedCategory, onChoose } = props
   return (
-    <nav className="aisle-directory" aria-label="Pasillos">
-      <button type="button" aria-pressed={selected === ''} onClick={() => onSelect('')}>
+    <nav className="aisle-directory" aria-label="Pasillos y categorías">
+      <button
+        type="button"
+        aria-pressed={selectedAisle === '' && selectedCategory === ''}
+        onClick={() => onChoose({ kind: 'todo' })}
+      >
         Todos los pasillos
       </button>
-      {aisles.map(({ aisle, products }) => (
-        <button
-          key={aisle.key}
-          type="button"
-          aria-pressed={selected === aisle.key}
-          onClick={() => onSelect(aisle.key)}
-        >
-          <ProductIcon
-            categoryKey={getCategoryKey(products[0]?.category_id ?? null)}
-            productName={products[0]?.display_name}
-          />
-          <span>{aisle.name}</span>
-          <span className="aisle-directory-count">{products.length}</span>
-        </button>
-      ))}
+      <ul>
+        {aisles.map(({ aisle, products, categories }) => {
+          const hasSelectedCategory = categories.some(({ filter }) => filter === selectedCategory)
+          const isOpen = selectedAisle === aisle.key || hasSelectedCategory
+          // Con una sola categoría, el segundo nivel repetiría el primero.
+          const hasLevels = categories.length > 1
+          return (
+            <li key={aisle.key}>
+              <button
+                type="button"
+                aria-pressed={selectedAisle === aisle.key}
+                aria-expanded={hasLevels ? isOpen : undefined}
+                onClick={() => onChoose({ kind: 'pasillo', value: aisle.key })}
+              >
+                <ProductIcon categoryKey={aisle.categoryKeys[0] ?? null} />
+                <span>{aisle.name}</span>
+                <span className="aisle-directory-count">{products.length}</span>
+              </button>
+              {isOpen && hasLevels && (
+                <ul className="aisle-directory-categories">
+                  {categories.map(({ filter, name, count }) => (
+                    <li key={filter}>
+                      <button
+                        type="button"
+                        aria-pressed={selectedCategory === filter}
+                        onClick={() => onChoose({ kind: 'categoria', value: filter })}
+                      >
+                        <span>{name}</span>
+                        <span className="aisle-directory-count">{count}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          )
+        })}
+      </ul>
     </nav>
   )
 }
 
+interface PlaceSelectProps {
+  aisles: AisleProducts[]
+  value: string
+  onChoose: (place: Place) => void
+}
+
+/** El mismo directorio en un desplegable, para pantallas estrechas. */
+function PlaceSelect({ aisles, value, onChoose }: PlaceSelectProps) {
+  return (
+    <label className="place-select">
+      Pasillo o categoría
+      <select
+        value={value}
+        onChange={(event) => {
+          const [kind, chosen = ''] = event.target.value.split(':')
+          if (chosen === '') onChoose({ kind: 'todo' })
+          else onChoose({ kind: kind === 'categoria' ? 'categoria' : 'pasillo', value: chosen })
+        }}
+      >
+        <option value="pasillo:">Todos los pasillos</option>
+        {aisles.map(({ aisle, products, categories }) => (
+          <Fragment key={aisle.key}>
+            <option value={`pasillo:${aisle.key}`} className="aisle-option">
+              {aisle.name} ({products.length})
+            </option>
+            {categories.length > 1 &&
+              categories.map(({ filter, name, count }) => (
+                // Los espacios marcan el segundo nivel en las listas del sistema.
+                <option key={filter} value={`categoria:${filter}`}>
+                  {'\u00a0\u00a0\u00a0'}
+                  {name} ({count})
+                </option>
+              ))}
+          </Fragment>
+        ))}
+      </select>
+    </label>
+  )
+}
+
 interface AisleSectionProps extends AisleProducts {
+  /** Si se ha elegido una categoría, el rótulo la añade al pasillo. */
+  categoryName: string | undefined
   limit: number
   onShowAll: () => void
 }
 
-function AisleSection({ aisle, products, cents, limit, onShowAll }: AisleSectionProps) {
+function AisleSection(props: AisleSectionProps) {
+  const { aisle, products, cents, categoryName, limit, onShowAll } = props
   const { data: changes } = usePriceChanges(ALL_TIME.period)
   const titleId = `pasillo-${aisle.key}`
   return (
     <section className="aisle" style={getAisleStyle(aisle)} aria-labelledby={titleId}>
       <div className="aisle-sign">
-        <h2 id={titleId}>{aisle.name}</h2>
+        <h2 id={titleId}>
+          {categoryName && categoryName !== aisle.name
+            ? `${aisle.name}: ${categoryName}`
+            : aisle.name}
+        </h2>
         <span className="number">{formatMoney(cents)}</span>
       </div>
       <table className="aisle-table">
@@ -256,8 +362,7 @@ function describeUnit(unit: 'unit' | 'kg', isTray: boolean): string {
 
 /** Compara la primera compra con la última, igual que las etiquetas del resumen. */
 function describeChange(product: Product, changes: ProductPriceChange[]) {
-  const unit = product.prices.at(-1)?.unit
-  const change = changes.find((item) => item.product_id === product.id && item.unit === unit)
+  const change = findChange(product, changes)
   if (!change) {
     return (
       <span className="muted">{product.variable_weight ? 'Sin cambio claro' : 'Sin cambio'}</span>
@@ -272,8 +377,14 @@ function describeChange(product: Product, changes: ProductPriceChange[]) {
   )
 }
 
+function findChange(product: Product, changes: ProductPriceChange[]) {
+  const unit = product.prices.at(-1)?.unit
+  return changes.find((item) => item.product_id === product.id && item.unit === unit)
+}
+
 function groupByAisle(
   products: Product[],
+  categories: Category[],
   getCategoryKey: (categoryId: number | null) => string | null,
 ): AisleProducts[] {
   const groups = Map.groupBy(products, ({ category_id }) => getAisle(getCategoryKey(category_id)))
@@ -282,8 +393,31 @@ function groupByAisle(
       aisle,
       products: members,
       cents: members.reduce((sum, product) => sum + product.spent_cents, 0),
+      categories: countByCategory(members, categories),
     }))
     .sort((a, b) => b.cents - a.cents)
+}
+
+/** Categorías con productos, por orden alfabético. Lo que falta por clasificar va al final. */
+function countByCategory(products: Product[], categories: Category[]): CategoryProducts[] {
+  const counts = new Map<number | null, number>()
+  for (const { category_id } of products) {
+    counts.set(category_id, (counts.get(category_id) ?? 0) + 1)
+  }
+  const classified = categories.flatMap(({ id, name }) => {
+    const count = counts.get(id)
+    return count ? [{ filter: String(id), name, count }] : []
+  })
+  const unclassified = counts.get(null)
+  return unclassified
+    ? [...classified, { filter: WITHOUT_CATEGORY, name: 'Sin clasificar', count: unclassified }]
+    : classified
+}
+
+function matchesPrice(change: ProductPriceChange | undefined, filter: PriceFilter): boolean {
+  if (filter === 'sube') return change !== undefined && change.percent > 0
+  if (filter === 'baja') return change !== undefined && change.percent < 0
+  return true
 }
 
 function matchesSearch(product: Product, search: string): boolean {

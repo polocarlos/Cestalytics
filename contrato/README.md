@@ -1,6 +1,6 @@
 # Contrato de Cestalytics
 
-**Estado: aprobado el 28 de diciembre de 2026.** Fases 0 a 6 terminadas. La fase 7, el índice de precios, está pendiente del visto bueno del autor.
+**Estado: aprobado el 28 de diciembre de 2026.** Fases 0 a 7 terminadas. En curso, la fase 8: el catálogo de Mercadona.
 
 Cestalytics es una aplicación local que lee los tickets en PDF de Mercadona y muestra en qué se va el dinero y cómo cambian los precios.
 
@@ -41,6 +41,7 @@ Una vez aprobado, todo cambio de alcance se anota aquí con fecha y motivo.
 
 | Fecha | Cambio | Motivo |
 |---|---|---|
+| 29 de diciembre de 2026 | Pasillos y categorías se filtran en un solo directorio de dos niveles, y se añade el filtro por cambio de precio | Había dos controles para lo mismo |
 | 29 de diciembre de 2026 | Diseño más sobrio: dibujos pequeños, tablas en lugar de estanterías y un solo color en los gráficos | El aspecto recordaba a un juguete y no a una herramienta de análisis |
 | 29 de diciembre de 2026 | Los formatos distintos con el mismo nombre se analizan por separado | Comprar una lata en lugar de un paquete parecía una bajada del 89 % |
 | 29 de diciembre de 2026 | La fase 7 incluye ver una compra con los precios de otra fecha | Petición del autor: hace visible cuánto cambian los precios |

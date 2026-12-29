@@ -161,6 +161,15 @@ test('el resumen y los productos se recorren por pasillos', async ({ page }) => 
 
   await page.getByRole('button', { name: 'Todos los pasillos' }).click()
   await expect(page.getByRole('link', { name: 'Leche' })).toBeVisible()
+
+  // El mismo directorio es un desplegable en un móvil.
+  await page.setViewportSize({ width: 360, height: 740 })
+  const place = page.getByLabel('Pasillo o categoría')
+  await place.selectOption({ label: 'Lácteos y charcutería (1)' })
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Lácteos y charcutería'])
+  await place.selectOption('Todos los pasillos')
+  await page.getByLabel('Precio').selectOption('Ha subido')
+  await expect(page.getByRole('status')).toContainText('1 producto')
   await expectAccessible(page)
 })
 

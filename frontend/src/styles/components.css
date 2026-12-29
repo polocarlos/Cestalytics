@@ -85,7 +85,30 @@
 .page-header input[type='date'] {
   border-color: #7389a6;
   background: var(--color-fascia-dark);
+  color: var(--color-white);
+}
+
+.page-header input {
   color-scheme: dark;
+}
+
+.page-header input[type='search'] {
+  width: min(20rem, 100%);
+}
+
+/* En pantallas anchas, el directorio lateral hace la misma función. */
+.place-select {
+  display: none;
+}
+
+@media (max-width: 60rem) {
+  .place-select {
+    display: block;
+  }
+
+  .aisle-columns .aisle-directory {
+    display: none;
+  }
 }
 
 /* En pantallas anchas, los filtros van a la derecha del título. */
@@ -194,7 +217,7 @@
   min-height: 2.75rem;
   padding: 0 var(--space-3);
   border: 1px solid var(--color-shelf-blue);
-  border-radius: 4px;
+  border-radius: var(--radius-control);
   background: var(--color-shelf-blue);
   color: var(--color-white);
   font: inherit;
@@ -303,7 +326,7 @@
   margin-top: var(--space-4);
   padding: var(--space-4);
   border: 1px solid var(--color-line);
-  border-radius: 3px;
+  border-radius: var(--radius-panel);
   background: var(--color-white);
 }
 
@@ -493,7 +516,7 @@
 .price-section-tag {
   padding: var(--space-3) var(--space-4) var(--space-4);
   border: 1px solid var(--color-line);
-  border-radius: 3px;
+  border-radius: var(--radius-panel);
   background: var(--color-white);
 }
 
@@ -720,7 +743,7 @@
   display: grid;
   padding: var(--space-1);
   border: 1px solid var(--color-line);
-  border-radius: 3px;
+  border-radius: var(--radius-panel);
   background: var(--color-white);
 }
 
@@ -731,7 +754,7 @@
   min-height: 2.75rem;
   padding: var(--space-1) var(--space-2);
   border: 0;
-  border-radius: 2px;
+  border-radius: 6px;
   background: none;
   color: inherit;
   font: inherit;
@@ -739,6 +762,27 @@
   line-height: 1.15;
   text-align: left;
   cursor: pointer;
+}
+
+.aisle-directory ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.aisle-directory li > button {
+  width: 100%;
+}
+
+.aisle-directory .aisle-directory-categories {
+  margin: 0 0 var(--space-1) 1.35rem;
+  padding-left: var(--space-2);
+  border-left: 1px solid var(--color-line);
+}
+
+.aisle-directory-categories button {
+  min-height: 2.25rem;
+  font-size: 0.9375rem;
 }
 
 .aisle-directory button:hover {
@@ -764,7 +808,7 @@
   margin: 0 0 var(--space-4);
   border: 1px solid var(--color-line);
   border-top: 3px solid var(--aisle-muted);
-  border-radius: 3px;
+  border-radius: var(--radius-panel);
   background: var(--color-white);
 }
 
@@ -870,14 +914,6 @@
   fill: none;
   stroke: var(--color-data);
   stroke-width: 1.8;
-}
-
-@media (max-width: 60rem) {
-  .aisle-directory {
-    position: static;
-    grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
-    margin-bottom: var(--space-4);
-  }
 }
 
 /* Gráficos */
@@ -1216,7 +1252,7 @@
 .receipt-paper {
   padding: var(--space-4);
   border: 1px solid var(--color-line);
-  border-radius: 3px;
+  border-radius: var(--radius-panel);
   background: var(--color-white);
 }
 
@@ -1257,7 +1293,7 @@
   margin: 0;
   padding: 0;
   border: 1px solid var(--color-line);
-  border-radius: 3px;
+  border-radius: var(--radius-panel);
   background: var(--color-white);
   list-style: none;
 }

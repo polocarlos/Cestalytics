@@ -86,6 +86,7 @@ Las cifras son inventadas.
 
 En una bandeja de peso variable, la etiqueta dice «Unos 5,10 € por bandeja, normalmente entre 4,40 y 5,80 €».
 
+- **Filtros de productos:** un solo directorio de dos niveles. Al elegir un pasillo se abren sus categorías. En móvil es un desplegable. Arriba quedan la búsqueda y el filtro de precios que han subido o bajado.
 - **Productos:** con todos los pasillos a la vista se enseñan 8 productos de cada uno. Al elegir uno, buscar o filtrar, se ven todos.
 - **Tickets en móvil:** la lista y el ticket son pantallas separadas.
 - **Sin datos:** dos acciones, «Subir tickets» y «Probar con datos de ejemplo».

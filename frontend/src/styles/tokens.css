@@ -40,6 +40,9 @@
   --font-family: 'Archivo Variable', system-ui, sans-serif;
 
   --page-width: 78rem;
+  /* Campos y botones, y bloques que los contienen. */
+  --radius-control: 10px;
+  --radius-panel: 8px;
 
   --space-1: 0.25rem;
   --space-2: 0.5rem;

@@ -86,7 +86,7 @@ Dar más cuerpo a todas las pantallas sin perder claridad ni rapidez, según [06
 - [x] Todo precio estimado está señalado y se indica qué parte del importe representa.
 - [x] La app no se conecta a Internet para obtener el IPC.
 - [x] Los recuadros tienen su equivalente en una tabla y se manejan con el teclado.
-- [ ] El autor da el visto bueno con sus propios tickets.
+- [x] El autor da el visto bueno con sus propios tickets.
 
 ## Fases posteriores
 
