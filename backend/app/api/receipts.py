@@ -32,6 +32,7 @@ class ResponseModel(BaseModel):
 class StoreResponse(ResponseModel):
     id: int
     chain: str
+    name: str | None
     address: str
     postal_code: str
     city: str

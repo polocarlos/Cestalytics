@@ -16,7 +16,13 @@ function makeResult(changes: Partial<ImportResult>): ImportResult {
     file_name: 'ticket.pdf',
     status: 'imported',
     message: 'Ticket importado.',
-    receipt_id: 1,
+    receipt: {
+      id: 1,
+      chain: 'consum',
+      purchased_at: '2026-10-03T14:23:00',
+      line_count: 5,
+      total_cents: 560,
+    },
     unrecognized_lines: [],
     ...changes,
   }
@@ -34,19 +40,23 @@ async function uploadFiles(fileNames: string[]) {
   await userEvent.upload(screen.getByLabelText(/Elige los PDF/), files)
 }
 
-test('muestra primero los ficheros con problemas', async () => {
+test('separa los problemas de los tickets importados', async () => {
   const results = [
     makeResult({ file_name: 'bueno.pdf' }),
-    makeResult({ file_name: 'escaneado.pdf', status: 'scanned', receipt_id: null }),
+    makeResult({ file_name: 'repetido.pdf', status: 'duplicate' }),
+    makeResult({ file_name: 'escaneado.pdf', status: 'scanned', receipt: null }),
   ]
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json(results)))
 
-  await uploadFiles(['bueno.pdf', 'escaneado.pdf'])
+  await uploadFiles(['bueno.pdf', 'repetido.pdf', 'escaneado.pdf'])
 
-  expect(await screen.findByText('Se ha importado 1 ticket de 2.')).toBeTruthy()
-  const items = screen.getAllByRole('listitem').map((item) => item.textContent)
-  expect(items[0]).toContain('escaneado.pdf')
-  expect(items[1]).toContain('bueno.pdf')
+  expect(await screen.findByText('Se ha importado 1 ticket de 3.')).toBeTruthy()
+  const titles = screen.getAllByRole('heading', { level: 2 }).map((title) => title.textContent)
+  expect(titles).toEqual(['Necesitan tu atención', 'Importados', 'Ya los tenías'])
+  expect(screen.getAllByRole('listitem')[0]?.textContent).toContain('escaneado.pdf')
+  // Del importado se ve el ticket, no el nombre del fichero.
+  expect(screen.getByRole('link', { name: '3 oct 2026' })).toBeTruthy()
+  expect(screen.queryByText('bueno.pdf')).toBeNull()
 })
 
 test('explica qué hacer si la aplicación no responde', async () => {

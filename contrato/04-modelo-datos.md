@@ -11,6 +11,8 @@
 ### `stores`
 `id`, `chain`, `store_code`, `name`, `address`, `postal_code`, `city`, `lat`, `lon`, `location_source` (`nominatim`, `approximate` o `manual`), `geocoded_at`
 
+`name` es el nombre corto que dan los tickets sin dirección; en ese caso, `address`, `postal_code` y `city` están vacíos.
+
 Única por `chain` + `store_code`. Si la dirección varía entre tickets, se conserva la más reciente.
 
 ### `receipts`

@@ -10,7 +10,7 @@ def upload(client: TestClient, *texts: str) -> list[int]:
     files = [("files", (f"{index}.pdf", make_pdf(text))) for index, text in enumerate(texts)]
     results = client.post("/api/imports", files=files).json()
     assert {result["status"] for result in results} == {"imported"}
-    return [result["receipt_id"] for result in results]
+    return [result["receipt"]["id"] for result in results]
 
 
 def find_product(client: TestClient, raw_name: str) -> dict[str, Any]:

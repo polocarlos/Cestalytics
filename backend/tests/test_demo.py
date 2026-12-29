@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 
 from app.demo.generator import generate_receipts
 from app.main import create_app
-from app.parsers.mercadona import MercadonaParser
+from app.parsers.registry import find_parser
 from app.settings import Settings
 from tests.sample_receipts import CLASSIC_RECEIPT, make_pdf
 
@@ -28,9 +28,12 @@ def demo_client(tmp_path_factory: pytest.TempPathFactory) -> Iterator[TestClient
 
 def test_generated_receipts_are_valid_and_repeatable() -> None:
     texts = generate_receipts(TODAY)
-    receipts = [MercadonaParser().parse(text) for text in texts]
+    parsers = [find_parser(text) for text in texts]
+    receipts = [parser.parse(text) for parser, text in zip(parsers, texts, strict=True) if parser]
 
     assert texts == generate_receipts(TODAY)
+    assert len(receipts) == len(texts)
+    assert {receipt.store.chain for receipt in receipts} == {"mercadona", "consum"}
     assert len({receipt.receipt_number for receipt in receipts}) == len(receipts)
     assert all(receipt.lines_match_total and receipt.vat_matches_total for receipt in receipts)
     assert not any(receipt.unrecognized_lines for receipt in receipts)
@@ -46,6 +49,8 @@ def test_demo_and_own_data_are_never_mixed(demo_client: TestClient) -> None:
     assert {receipt["store"]["city"] for receipt in demo_receipts} == {
         "VILLAEJEMPLO",
         "PLAYAEJEMPLO",
+        # Consum no da la dirección.
+        "",
     }
 
 

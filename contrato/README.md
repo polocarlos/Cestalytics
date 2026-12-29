@@ -1,8 +1,8 @@
 # Contrato de Cestalytics
 
-**Estado: aprobado el 28 de diciembre de 2026.** Fases 0 a 8 terminadas. La fase 9, la demo pública, está preparada y sin publicar.
+**Estado: aprobado el 28 de diciembre de 2026.** Fases 0 a 10 terminadas. La siguiente es la 11, la instalación.
 
-Cestalytics es una aplicación local que lee los tickets en PDF de Mercadona y muestra en qué se va el dinero y cómo cambian los precios.
+Cestalytics es una aplicación local que lee los tickets digitales de supermercado en PDF y muestra en qué se va el dinero y cómo cambian los precios.
 
 | Documento | Qué fija |
 |---|---|
@@ -17,6 +17,7 @@ Cestalytics es una aplicación local que lee los tickets en PDF de Mercadona y m
 | [08-precios.md](08-precios.md) | Índice de precios, IPC y compras en otra fecha |
 | [09-catalogo.md](09-catalogo.md) | Catálogo de Mercadona: descarga, parejas y usos |
 | [10-demo-publica.md](10-demo-publica.md) | Demo en Internet, sin servidor y con datos inventados |
+| [11-supermercados.md](11-supermercados.md) | Mercadona, Consum y qué hace falta para añadir otro |
 
 ## Decisiones tomadas
 
@@ -29,7 +30,7 @@ Cestalytics es una aplicación local que lee los tickets en PDF de Mercadona y m
 | D5 | Licencia | MIT |
 | D6 | Descarga desde Gmail | Fuera de la v1. Posible extra futuro |
 | D7 | Idioma | Interfaz y documentación en español; código en inglés |
-| D8 | Supermercados | Solo Mercadona en la v1. Consum se aplaza por falta de tickets |
+| D8 | Supermercados | Mercadona en la v1 y Consum desde la fase 10. Los productos de cada cadena van separados |
 | D9 | Bandejas de peso variable | Estimación estadística del importe habitual |
 | D10 | IVA por producto | Método sencillo y rápido. Lo que no se resuelve queda sin determinar |
 | D11 | Estilo de código | Prima la legibilidad, aunque ocupe más líneas |
@@ -44,6 +45,7 @@ Una vez aprobado, todo cambio de alcance se anota aquí con fecha y motivo.
 
 | Fecha | Cambio | Motivo |
 |---|---|---|
+| 29 de diciembre de 2026 | Nueva fase 10: varios supermercados, empezando por Consum. La instalación pasa a ser la fase 11 y la IA, la 12 | La aplicación se había centrado demasiado en Mercadona |
 | 29 de diciembre de 2026 | La demo pública no tiene servidor: lee respuestas calculadas de antemano | Garantiza que no puede recibir tickets reales, y se aloja gratis |
 | 29 de diciembre de 2026 | Pasillos y categorías se filtran en un solo directorio de dos niveles, y se añade el filtro por cambio de precio | Había dos controles para lo mismo |
 | 29 de diciembre de 2026 | Diseño más sobrio: dibujos pequeños, tablas en lugar de estanterías y un solo color en los gráficos | El aspecto recordaba a un juguete y no a una herramienta de análisis |

@@ -9,6 +9,7 @@ import sys
 import tempfile
 from collections.abc import Iterator
 from datetime import date
+from itertools import product
 from pathlib import Path
 
 from fastapi.testclient import TestClient
@@ -45,13 +46,16 @@ def main(output_dir: Path) -> None:
 
 
 def list_paths(client: TestClient, today: date, random_purchases: int) -> Iterator[str]:
-    yield from ("/categories", "/products", "/receipts", "/prices/index")
-    for path in PERIOD_PATHS:
-        yield path
-        for start in list_period_starts(today):
-            yield f"{path}?start={start}"
-    for product in client.get("/api/products").json():
-        yield f"/products/{product['id']}/prices"
+    yield from ("/supermarkets", "/categories", "/products", "/receipts", "/prices/index")
+    starts = [None, *list_period_starts(today)]
+    chains = [None, *(market["key"] for market in client.get("/api/supermarkets").json())]
+    for path, start, chain in product(PERIOD_PATHS, starts, chains):
+        # En el mismo orden que la web: ver «useFilteredQuery» en queries.ts.
+        filters = {"start": start, "chain": chain}
+        query = "&".join(f"{name}={value}" for name, value in filters.items() if value)
+        yield f"{path}?{query}" if query else path
+    for item in client.get("/api/products").json():
+        yield f"/products/{item['id']}/prices"
     for receipt in client.get("/api/receipts").json():
         yield f"/receipts/{receipt['id']}"
         yield f"/prices/receipts/{receipt['id']}"

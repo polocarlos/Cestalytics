@@ -46,6 +46,10 @@ test('los periodos, los productos y los tickets tienen sus datos', async ({ page
     await page.waitForLoadState('networkidle')
   }
   await expect(period.locator('option')).toHaveCount(4)
+  for (const name of ['Consum', 'Mercadona', 'Todos']) {
+    await page.getByLabel('Supermercado').selectOption(name)
+    await page.waitForLoadState('networkidle')
+  }
 
   await page.goto('/#/productos')
   await page.getByRole('link', { name: 'Ternera guisar' }).click()

@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import type { ReceiptDetail, ReceiptLine } from '../api/types'
+import { getStoreAddress } from '../supermarket'
 import { formatDateTime, formatMoney, formatQuantity, formatVatRate } from '../format'
 
 interface ReceiptPaperProps {
@@ -13,9 +14,7 @@ export function ReceiptPaper({ receipt, showsVat = false }: ReceiptPaperProps) {
   return (
     <div className="receipt-paper">
       <p className="receipt-paper-date">{formatDateTime(receipt.purchased_at)}</p>
-      <p className="muted">
-        {receipt.store.address}, {receipt.store.city}
-      </p>
+      <p className="muted">{getStoreAddress(receipt.store)}</p>
       <table>
         <thead className={showsVat ? undefined : 'visually-hidden'}>
           <tr>

@@ -4,7 +4,7 @@ from fastapi import APIRouter, UploadFile
 from pydantic import BaseModel
 
 from app.api.dependencies import ImporterDependency
-from app.services.importer import ImportStatus
+from app.services.importer import ImportedReceipt, ImportStatus
 from app.services.pdf_text import MAX_FILE_BYTES
 
 router = APIRouter()
@@ -14,7 +14,8 @@ class ImportResponse(BaseModel):
     file_name: str
     status: ImportStatus
     message: str
-    receipt_id: int | None
+    # Nulo si el fichero no contiene un ticket que se pueda leer.
+    receipt: ImportedReceipt | None
     unrecognized_lines: list[str]
 
 
@@ -31,7 +32,7 @@ def import_receipts(files: list[UploadFile], importer: ImporterDependency) -> li
                 file_name=result.file_name,
                 status=result.status,
                 message=result.message,
-                receipt_id=result.receipt_id,
+                receipt=result.receipt,
                 unrecognized_lines=list(result.unrecognized_lines),
             )
         )

@@ -19,6 +19,8 @@ from app.services.price_formats import number_formats
 
 MIN_PURCHASES = 5
 MAX_PURCHASES = 10
+# Entre muchas bandejas, alguna repite el importe de la anterior por casualidad.
+MAX_REPEATED_SHARE = 0.05
 
 # Valores de la t de Student para un intervalo del 80 %, según el número de compras.
 T_INTERVAL_80 = {5: 1.533, 6: 1.476, 7: 1.440, 8: 1.415, 9: 1.397, 10: 1.383}
@@ -75,7 +77,8 @@ def has_variable_weight(observations: Sequence[PriceObservation]) -> bool:
     ]
     if len(prices) < MIN_PURCHASES:
         return False
-    return all(previous != current for previous, current in pairwise(prices))
+    repeated = sum(previous == current for previous, current in pairwise(prices))
+    return repeated <= MAX_REPEATED_SHARE * (len(prices) - 1)
 
 
 def estimate_typical_price(prices: Sequence[int]) -> TypicalPrice | None:

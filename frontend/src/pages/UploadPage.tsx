@@ -1,23 +1,14 @@
 import { type DragEvent, useState } from 'react'
 import { Link } from 'react-router'
 import { useUploadFiles } from '../api/queries'
-import type { ImportResult, ImportStatus } from '../api/types'
+import type { ImportResult } from '../api/types'
 import { ActionError } from '../components/ActionError'
+import { UploadResults } from '../components/UploadResults'
 import { isDemo } from '../demo'
 import { PageHeader } from '../components/PageHeader'
 
 /** Se envían por partes para poder mostrar el avance. */
 const FILES_PER_REQUEST = 25
-
-/** De lo que necesita atención a lo que ha ido bien. */
-const STATUSES: { status: ImportStatus; label: string; className: string }[] = [
-  { status: 'error', label: 'Error', className: 'tag-error' },
-  { status: 'not_recognized', label: 'No reconocido', className: 'tag-error' },
-  { status: 'scanned', label: 'Escaneado', className: 'tag-error' },
-  { status: 'needs_review', label: 'Por revisar', className: 'tag-warning' },
-  { status: 'imported', label: 'Importado', className: '' },
-  { status: 'duplicate', label: 'Ya estaba', className: '' },
-]
 
 export function UploadPage() {
   const upload = useUploadFiles()
@@ -46,13 +37,20 @@ export function UploadPage() {
     <>
       <PageHeader
         name="Subir tickets"
-        lead="Elige los PDF que Mercadona te envía por correo. No se guardan: solo se conservan los datos de la compra, sin los de la tarjeta."
+        lead="Elige los PDF de tus tickets digitales de Mercadona o Consum. No se guardan: solo se conservan los datos de la compra, sin los de la tarjeta ni los de socio."
       />
       {isDemo && <ExampleFiles />}
       <DropArea isDisabled={isUploading} onFiles={(files) => void uploadFiles(files)} />
       <p role="status">{describeProgress(results, pendingCount)}</p>
       <ActionError error={upload.error} />
-      {results.length > 0 && <ResultList results={results} />}
+      {results.length > 0 && (
+        <>
+          <UploadResults results={results} />
+          <Link to="/" className="button upload-next">
+            Ver el resumen
+          </Link>
+        </>
+      )}
     </>
   )
 }
@@ -122,47 +120,4 @@ function describeProgress(results: ImportResult[], pendingCount: number): string
   return imported === 1
     ? `Se ha importado 1 ticket de ${results.length}.`
     : `Se han importado ${imported} tickets de ${results.length}.`
-}
-
-function ResultList({ results }: { results: ImportResult[] }) {
-  const position = (result: ImportResult) =>
-    STATUSES.findIndex(({ status }) => status === result.status)
-  const sorted = [...results].sort((a, b) => position(a) - position(b))
-
-  return (
-    <>
-      <ul className="upload-results panel">
-        {sorted.map((result, index) => (
-          <UploadResult key={index} result={result} />
-        ))}
-      </ul>
-      <Link to="/" className="button">
-        Ver el resumen
-      </Link>
-    </>
-  )
-}
-
-function UploadResult({ result }: { result: ImportResult }) {
-  const status = STATUSES.find((item) => item.status === result.status)
-  return (
-    <li>
-      <span className={`tag ${status?.className ?? ''}`}>{status?.label}</span>
-      <div>
-        {result.receipt_id === null ? (
-          result.file_name
-        ) : (
-          <Link to={`/tickets/${result.receipt_id}`}>{result.file_name}</Link>
-        )}
-        <p className="muted">{result.message}</p>
-        {result.unrecognized_lines.length > 0 && (
-          <ul className="raw-name">
-            {result.unrecognized_lines.map((line, index) => (
-              <li key={index}>{line}</li>
-            ))}
-          </ul>
-        )}
-      </div>
-    </li>
-  )
 }

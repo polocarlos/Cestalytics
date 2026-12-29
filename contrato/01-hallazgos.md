@@ -1,6 +1,6 @@
 # Hallazgos en los PDF
 
-> La v1 solo cubre Mercadona. Lo relativo a Consum se conserva para cuando se retome.
+> La v1 solo cubría Mercadona. Consum se añadió en la fase 10: ver [11-supermercados.md](11-supermercados.md).
 
 Se han analizado los 209 tickets disponibles: 196 de Mercadona y 13 de Consum. La lectura se hizo con un prototipo desechable que no forma parte del proyecto.
 

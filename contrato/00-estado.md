@@ -4,7 +4,7 @@
 
 ## En una frase
 
-La aplicación está completa para uso personal: lee los tickets de Mercadona, analiza el gasto y los precios, y los compara con el IPC y con el catálogo actual. La demo pública está lista para publicarse. Queda añadir funciones con IA.
+La aplicación está completa para uso personal: lee los tickets de Mercadona y Consum, analiza el gasto y los precios, y los compara con el IPC y con el catálogo actual. La demo está publicada en Internet. Queda facilitar la instalación y añadir funciones con IA.
 
 ## Fases
 
@@ -14,8 +14,10 @@ La aplicación está completa para uso personal: lee los tickets de Mercadona, a
 | 6 | Rediseño de la interfaz | Terminada |
 | 7 | Índice de precios personal y compras en otra fecha | Terminada |
 | 8 | Catálogo de Mercadona | Terminada |
-| 9 | Demo pública en Internet, con datos inventados | Preparada y probada. Falta publicarla |
-| 10 | Funciones con IA | Sin empezar. Necesita su propio contrato |
+| 9 | Demo pública en Internet, con datos inventados | Terminada: <https://polocarlos.github.io/Cestalytics/> |
+| 10 | Varios supermercados: Consum | Terminada |
+| 11 | Instalación más sencilla | Sin empezar |
+| 12 | Funciones con IA | Sin empezar. Necesita su propio contrato |
 
 ## Qué hace hoy
 
@@ -27,7 +29,7 @@ La aplicación está completa para uso personal: lee los tickets de Mercadona, a
 - **Mapa:** compras por tienda.
 - **Control:** corregir categorías, unir nombres, elegir parejas del catálogo, exportar a CSV y borrarlo todo.
 
-## Resultados con los 196 tickets reales
+## Resultados con los 196 tickets reales de Mercadona
 
 | Medida | Resultado |
 |---|---|
@@ -39,12 +41,13 @@ La aplicación está completa para uso personal: lee los tickets de Mercadona, a
 
 ## Calidad
 
-- 192 tests del backend, 35 de la web y 16 recorridos en un navegador, 3 de ellos de la demo pública. Estos últimos comprueban también el contraste, el teclado y el ancho de un móvil.
+- 213 tests del backend, 37 de la web y 17 recorridos en un navegador, 3 de ellos de la demo pública. Estos últimos comprueban también el contraste, el teclado y el ancho de un móvil.
 - La integración continua repite las comprobaciones en cada subida, construye la imagen de Docker y vigila que no se cuelen tickets ni claves.
 
 ## Límites conocidos
 
-- Solo lee tickets digitales de Mercadona. No lee tickets escaneados ni de otras cadenas.
+- Solo lee tickets digitales de Mercadona y Consum. No lee tickets escaneados ni de otras cadenas.
+- El lector de Consum se ha probado con 13 tickets: puede faltar alguna variante.
 - El ticket no indica el peso de las bandejas, así que su cambio de precio es una estimación.
 - Dos formatos con el mismo nombre se separan por sus precios. Si la diferencia es pequeña, pueden mezclarse.
 - En las compras vistas en otra fecha, algo más de la mitad del importe es estimado.
@@ -53,5 +56,5 @@ La aplicación está completa para uso personal: lee los tickets de Mercadona, a
 
 ## Pendiente
 
-1. Publicar la demo en GitHub Pages.
-2. Fase 10: escribir su contrato. La primera función prevista es decidir las parejas dudosas del catálogo.
+1. Fase 11: facilitar la instalación.
+2. Fase 12: escribir su contrato. La primera función prevista es decidir las parejas dudosas del catálogo.

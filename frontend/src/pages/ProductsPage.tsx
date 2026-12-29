@@ -1,3 +1,4 @@
+import { useContext } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import {
   useCatalog,
@@ -14,6 +15,8 @@ import { EmptyState } from '../components/EmptyState'
 import { LocalOnly } from '../components/LocalOnly'
 import { PageHeader } from '../components/PageHeader'
 import { QueryState } from '../components/QueryState'
+import { SupermarketFilter } from '../components/SupermarketFilter'
+import { SupermarketContext } from '../supermarket'
 import { ALL_TIME } from '../period'
 import {
   findChange,
@@ -53,6 +56,7 @@ function ProductList({ products, categories }: { products: Product[]; categories
   const aisleFilter = parameters.get('pasillo') ?? ''
   const priceFilter = (parameters.get('precio') ?? '') as PriceFilter
   const getCategoryKey = useCategoryKeys()
+  const { chain } = useContext(SupermarketContext)
   const { data: changes = [] } = usePriceChanges(ALL_TIME.period)
 
   const changeFilter = (name: string, value: string) => {
@@ -72,7 +76,9 @@ function ProductList({ products, categories }: { products: Product[]; categories
 
   const matching = products.filter(
     (product) =>
-      matchesSearch(product, search) && matchesPrice(findChange(product, changes), priceFilter),
+      (chain === '' || product.chain === chain) &&
+      matchesSearch(product, search) &&
+      matchesPrice(findChange(product, changes), priceFilter),
   )
   const allAisles = groupByAisle(matching, categories, getCategoryKey)
   const visibleAisles = groupByAisle(
@@ -118,6 +124,7 @@ function ProductList({ products, categories }: { products: Product[]; categories
                 <option value="baja">Ha bajado</option>
               </select>
             </label>
+            <SupermarketFilter />
             <PlaceSelect
               aisles={allAisles}
               value={categoryFilter ? `categoria:${categoryFilter}` : `pasillo:${aisleFilter}`}
@@ -155,7 +162,13 @@ function ProductList({ products, categories }: { products: Product[]; categories
 
 /** Acceso al catálogo, con lo que falta por confirmar. */
 function CatalogLink() {
+  const { chain, present } = useContext(SupermarketContext)
   const { data: catalog } = useCatalog()
+  // Solo se ofrece si se está viendo un supermercado que lo tenga.
+  const hasCatalog = present.some(
+    (supermarket) => supermarket.has_catalog && (chain === '' || supermarket.key === chain),
+  )
+  if (!hasCatalog) return null
   const pendingCount = catalog?.pending_count ?? 0
   return (
     <Link to="/catalogo" className="button-secondary">

@@ -13,7 +13,7 @@ export function EmptyState({ pageName }: { pageName: string }) {
       <PageHeader
         name={pageName}
         title="Sube tus tickets y mira en qué se va la compra"
-        lead="Cestalytics lee los tickets digitales de Mercadona en PDF y te enseña cuánto gastas, en qué y cómo cambian los precios."
+        lead="Cestalytics lee los tickets digitales de Mercadona y Consum en PDF y te enseña cuánto gastas, en qué y cómo cambian los precios."
         controls={
           <div className="button-row">
             <Link to="/subir" className="button">

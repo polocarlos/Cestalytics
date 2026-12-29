@@ -4,6 +4,7 @@ import {
   type TimeMachineSource,
   useCategoryKeys,
   usePriceIndex,
+  useProducts,
   useReceipts,
   useTimeMachine,
 } from '../api/queries'
@@ -23,6 +24,7 @@ import {
   formatShare,
 } from '../format'
 import { getRandomSeed } from '../publicDemo'
+import { useSupermarketNames } from '../supermarket'
 import { compareWithOfficial, describePercent } from '../priceIndex'
 
 const PRODUCTS_PER_LIST = 5
@@ -185,6 +187,9 @@ function Method({ index }: { index: PriceIndex }) {
 
 function InfluenceList({ title, products }: { title: string; products: IndexProduct[] }) {
   const getCategoryKey = useCategoryKeys()
+  const getSupermarketName = useSupermarketNames()
+  const { data: allProducts } = useProducts()
+  const findChain = (productId: number) => allProducts?.find(({ id }) => id === productId)?.chain
   return (
     <section className="panel">
       <h2>{title}</h2>
@@ -212,7 +217,12 @@ function InfluenceList({ title, products }: { title: string; products: IndexProd
                       categoryKey={getCategoryKey(product.category_id)}
                       productName={product.display_name}
                     />
-                    <Link to={`/productos/${product.product_id}`}>{product.display_name}</Link>
+                    <div>
+                      <Link to={`/productos/${product.product_id}`}>{product.display_name}</Link>
+                      <span className="row-detail">
+                        {getSupermarketName(findChain(product.product_id))}
+                      </span>
+                    </div>
                   </div>
                 </td>
                 <td className="number">{formatChange(product.percent)}</td>

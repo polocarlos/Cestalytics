@@ -18,6 +18,7 @@ from app.db.models import (
     ValueSource,
 )
 from app.parsers.base import Unit
+from app.parsers.registry import CHAINS_WITH_CATALOG
 from app.services.catalog_download import CatalogVersion, DownloadedProduct
 from app.services.catalog_matching import CatalogEntry, CatalogMatcher, TicketProduct
 from app.services.price_history import PriceHistory, load_price_histories
@@ -140,6 +141,8 @@ def _load_ticket_products(session: Session) -> list[TicketProduct]:
     # De cada producto se usa lo último que se compró.
     latest: dict[int, PriceHistory] = {}
     for history in load_price_histories(session):
+        if history.chain not in CHAINS_WITH_CATALOG:
+            continue
         known = latest.get(history.product_id)
         if known is None or history.prices[-1].purchased_at > known.prices[-1].purchased_at:
             latest[history.product_id] = history

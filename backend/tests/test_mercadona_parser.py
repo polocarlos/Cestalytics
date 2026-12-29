@@ -3,7 +3,8 @@ from datetime import datetime
 import pytest
 
 from app.parsers.base import ReceiptFormatError, ReceiptKind, Unit, UnitPriceSource
-from app.parsers.mercadona import UNRECOGNIZED_PLACEHOLDER, MercadonaParser
+from app.parsers.common import UNRECOGNIZED_PLACEHOLDER
+from app.parsers.mercadona import MercadonaParser
 from tests.sample_receipts import (
     CLASSIC_RECEIPT,
     NEW_LAYOUT_RECEIPT,

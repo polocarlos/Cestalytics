@@ -25,17 +25,24 @@ Crea `backend/app/parsers/nombre.py` con una clase que cumpla `ReceiptParser`, d
 - `matches(text)`: indica si el ticket es de este supermercado. Lo más fiable es buscar su NIF.
 - `parse(text)`: devuelve un `ParsedReceipt` o lanza `ReceiptFormatError`.
 
-`backend/app/parsers/mercadona.py` sirve de modelo. Ten en cuenta:
+Los de Mercadona y Consum sirven de modelo, y `backend/app/parsers/common.py` tiene las piezas que comparten. Ten en cuenta:
 
 - El dinero va en céntimos y las cantidades, en milésimas, siempre como enteros.
+- Si el ticket no trae la dirección de la tienda, rellena `name`.
 - `store_code` debe identificar la tienda aunque su dirección se escriba de otra forma.
-- `receipt_number` debe ser único en cada tienda: es lo que evita contar un ticket dos veces.
+- `receipt_number` debe ser único en cada tienda: es lo que evita contar un ticket dos veces. Compruébalo con varios tickets de la misma caja: en Consum, el primer candidato era el código del empleado.
 - Las líneas de producto que no entiendas van en `unrecognized_lines`. No las ignores.
 - `sanitized_text` solo puede contener datos permitidos. Descarta tarjeta, teléfono, número de socio, DNI y nombres de personas.
 
 ## 4. Regístralo
 
-Añade una instancia a `PARSERS`, en `backend/app/parsers/registry.py`. Actualiza también el mensaje «No parece un ticket de Mercadona», en `backend/app/services/importer.py`, y los textos de la web que nombran a Mercadona.
+Añade una línea a `SUPERMARKETS`, en `backend/app/parsers/registry.py`:
+
+```python
+Supermarket("Nombre", NombreParser()),
+```
+
+Con eso ya se importa, aparece en los filtros y se suma al resto. Después, menciónalo en los textos que enumeran los supermercados admitidos: la pantalla vacía, la de subida, la de instalación y el README.
 
 ## 5. Pruébalo
 
@@ -45,6 +52,6 @@ Como mínimo, comprueba para cada variante que:
 - volver a leer el texto saneado da el mismo resultado;
 - el texto saneado no contiene datos personales.
 
-`backend/tests/test_mercadona_parser.py` ya incluye estas pruebas y puedes partir de ellas.
+`backend/tests/test_mercadona_parser.py` y `test_consum_parser.py` ya incluyen estas pruebas y puedes partir de ellas.
 
 Los productos nuevos se clasifican con `backend/app/categorization/catalog.toml`. Añade las palabras que falten, siempre genéricas.

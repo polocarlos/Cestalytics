@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { createHashRouter, Link, RouterProvider } from 'react-router'
 import { Layout } from './components/Layout'
+import { SupermarketProvider } from './components/SupermarketProvider'
 import { isPublicDemo } from './publicDemo'
 import { PageHeader } from './components/PageHeader'
 import { BasketPage } from './pages/BasketPage'
@@ -39,7 +40,9 @@ export function App() {
   const [selection, setSelection] = useState<PeriodSelection>(ALL_TIME)
   return (
     <PeriodContext value={{ selection, setSelection }}>
-      <RouterProvider router={router} />
+      <SupermarketProvider>
+        <RouterProvider router={router} />
+      </SupermarketProvider>
     </PeriodContext>
   )
 }

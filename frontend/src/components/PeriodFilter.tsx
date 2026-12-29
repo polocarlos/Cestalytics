@@ -1,4 +1,5 @@
 import type { Period } from '../api/types'
+import { SupermarketFilter } from './SupermarketFilter'
 import { getToday, isPublicDemo } from '../publicDemo'
 import { getPresetPeriod, type PeriodPreset, usePeriod } from '../period'
 
@@ -63,6 +64,7 @@ export function PeriodFilter() {
           </label>
         </>
       )}
+      <SupermarketFilter />
     </div>
   )
 }

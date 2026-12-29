@@ -31,9 +31,12 @@ class UnitPriceSource(StrEnum):
 class ParsedStore:
     chain: str
     store_code: str
-    address: str
-    postal_code: str
-    city: str
+    # Vacíos si el ticket no trae la dirección.
+    address: str = ""
+    postal_code: str = ""
+    city: str = ""
+    # Nombre corto de la tienda, si el ticket lo trae.
+    name: str | None = None
 
 
 @dataclass(frozen=True)

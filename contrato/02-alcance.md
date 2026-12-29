@@ -11,7 +11,7 @@
 - Subir varios PDF a la vez, arrastrando o con selector.
 - Resultado por fichero: importado, duplicado, no reconocido o con error. Cada error explica la causa y qué hacer.
 - Un fichero que falla no detiene a los demás.
-- Los PDF de otros supermercados se rechazan con un mensaje claro.
+- Se admiten tickets de Mercadona y Consum. Los de otros supermercados se rechazan con un mensaje claro.
 - Los tickets escaneados o fotografiados muestran un aviso: la v1 no los lee.
 - Un ticket que no cuadra se importa marcado «por revisar» y no cuenta en los análisis hasta aceptarlo.
 

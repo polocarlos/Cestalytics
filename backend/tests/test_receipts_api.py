@@ -33,8 +33,10 @@ def count_rows(engine: Engine, table: type[Base]) -> int:
 def test_import_and_read_a_receipt(client: TestClient) -> None:
     [result] = upload(client, ("ticket.pdf", make_pdf(CLASSIC_RECEIPT)))
     assert result["status"] == "imported"
+    assert result["receipt"]["chain"] == "mercadona"
+    assert (result["receipt"]["line_count"], result["receipt"]["total_cents"]) == (4, 562)
 
-    receipt = client.get(f"/api/receipts/{result['receipt_id']}").json()
+    receipt = client.get(f"/api/receipts/{result['receipt']['id']}").json()
     assert receipt["total_cents"] == 562
     assert receipt["purchased_at"] == "2026-02-27T15:44:00"
     assert receipt["store"]["city"] == "VILLAEJEMPLO"
@@ -82,7 +84,7 @@ def test_same_file_with_another_name_is_a_duplicate(client: TestClient) -> None:
 
     assert [result["status"] for result in results] == ["imported", "duplicate", "duplicate"]
     assert "original.pdf" in results[1]["message"]
-    receipt = client.get(f"/api/receipts/{results[0]['receipt_id']}").json()
+    receipt = client.get(f"/api/receipts/{results[0]['receipt']['id']}").json()
     assert [file["file_name"] for file in receipt["files"]] == ["original.pdf", "copia.pdf"]
 
 
@@ -131,7 +133,7 @@ def test_unbalanced_receipt_waits_for_review(client: TestClient) -> None:
     assert result["status"] == "needs_review"
     assert result["unrecognized_lines"] == ["1 LINEA SIN IMPORTE"]
 
-    accept_url = f"/api/receipts/{result['receipt_id']}/accept"
+    accept_url = f"/api/receipts/{result['receipt']['id']}/accept"
     assert client.post(accept_url).json()["status"] == "accepted"
     assert client.post(accept_url).status_code == 409
 
@@ -140,7 +142,7 @@ def test_deleted_receipt_can_be_uploaded_again(client: TestClient, engine: Engin
     file = ("ticket.pdf", make_pdf(CLASSIC_RECEIPT))
     [result] = upload(client, file)
 
-    assert client.delete(f"/api/receipts/{result['receipt_id']}").status_code == 204
+    assert client.delete(f"/api/receipts/{result['receipt']['id']}").status_code == 204
     for table in (Receipt, ReceiptLine, ReceiptVat, ImportedFile):
         assert count_rows(engine, table) == 0
     assert count_rows(engine, Store) == 1

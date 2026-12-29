@@ -95,6 +95,44 @@ Importe: -3,50 €
 """
 
 
+# Consum: sin dirección, con un producto anulado, uno al peso, puntos del programa
+# de socios y una donación, que se cobra aparte del total.
+CONSUM_RECEIPT = """\
+901 - V.Ejemplo
+Tlf.960000002
+C:0901 07/000123 03.10.2026 14:23 654321
+TOTAL
+CANT ARTICULO PVP EUROS
+----------------------------------------
+1 PAN INVENTADO 250GR 1,20
+2 PIZZA IMAGINARIA 1,75 3,50
+-1 PIZZA IMAGINARIA -1,75
+Acumula al cheque 0,18
+0,200 MORTADELA FICTICIA 2,50
+1 BOLSA COMPRA RECICL 0,15
+DNI Socio-Cliente: 00000000T
+----------------------------------------
+Total factura: 5,60
+IMPORTE A ABONAR 6,60
+Tarj. Crédito 6,60
+Cambio 0,00
+Cobros por cuenta ajena
+1 DONACIÓN IMAGINARIA 1,00
+Total cobros por cuenta ajena: 1,00
+-------Venta Tarjeta Bancaria-------
+AJENAS BANCO C:0901 Tarjeta:************0000
+IMPORTE: 6,60 € Autori:000001 00/A0000000000000
+FACTURA SIMPLIFICADA
+Base IVA Cuota Importe
+3,86 10,00 0,39 4,25
+1,15 4,00 0,05 1,20
+0,12 21,00 0,03 0,15
+CONSUM, S.COOP.V.
+N.I.F.F46078986
+Te ha atendido: PERSONA INVENTADA
+"""
+
+
 def make_pdf(text: str, comment: str = "") -> bytes:
     """Crea un PDF con el texto dado. El comentario cambia el fichero, no el ticket."""
     buffer = io.BytesIO()

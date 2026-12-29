@@ -1,10 +1,14 @@
 # Cestalytics
 
-Aplicación local que lee tus tickets de Mercadona en PDF y te enseña en qué se va el dinero y cómo cambian los precios. Tus datos se quedan en tu ordenador.
+Aplicación local que lee tus tickets digitales de supermercado en PDF y te enseña en qué se va el dinero y cómo cambian los precios. Tus datos se quedan en tu ordenador.
+
+Admite tickets de **Mercadona** y **Consum**, y está preparada para [añadir otros](docs/nuevo-supermercado.md).
+
+**[Pruébala en Internet](https://polocarlos.github.io/Cestalytics/)**, con compras inventadas y sin instalar nada.
 
 ![Resumen: gasto por mes y productos que más suben y bajan de precio](docs/capturas/resumen.png)
 
-## Pruébala
+## Instálala
 
 Solo necesitas [Docker](https://docs.docker.com/get-started/get-docker/). Desde la carpeta del proyecto:
 
@@ -14,17 +18,17 @@ docker compose up --build
 
 Abre <http://localhost:8080> y pulsa **Probar con datos de ejemplo**. No hace falta tener tickets: la demo usa compras inventadas y una base de datos aparte.
 
-Para usarla con los tuyos, pulsa **Subir tickets** y elige los PDF que Mercadona envía por correo cuando activas el ticket digital. Puedes subirlos todos a la vez.
+Para usarla con los tuyos, pulsa **Subir tickets** y elige los PDF de tu ticket digital. Puedes subirlos todos a la vez.
 
 Para pararla, pulsa `Ctrl+C`. Tus datos se conservan entre una sesión y otra, salvo que ejecutes `docker compose down -v`, que los borra.
 
 ## Qué hace
 
-- **Resumen:** gasto por mes y productos que más suben y bajan de precio.
+- **Resumen:** gasto por mes y por supermercado, y productos que más suben y bajan de precio.
 - **Productos:** evolución del precio de cada uno.
 - **Cesta:** gasto por categoría, porcentaje de primera necesidad e IVA pagado.
 - **Precios:** cuánto ha subido tu compra habitual frente al IPC de alimentos, y cuánto costaría cualquier ticket en otra fecha.
-- **Catálogo de Mercadona**, opcional: nombre completo, formato y precio actual de tus productos.
+- **Catálogo de Mercadona**, opcional: nombre completo, formato y precio actual de los productos que compras allí.
 - **Mapa:** compras por tienda, sobre OpenStreetMap.
 - **Tickets:** detalle de cada compra. Los repetidos no cuentan dos veces.
 
@@ -61,7 +65,7 @@ Todas las capturas son de la demo, con compras inventadas.
 
 ## Privacidad
 
-- Los PDF no se guardan. Los datos de la tarjeta se descartan al leerlos.
+- Los PDF no se guardan. Los datos de la tarjeta y el número de socio se descartan al leerlos.
 - La aplicación solo es accesible desde tu ordenador.
 - Solo usa Internet en dos casos:
   - **Mapa.** Descarga el fondo de OpenStreetMap y, si pulsas «Buscar tiendas», envía la dirección de las tiendas y el nombre del supermercado a su buscador, Nominatim.
@@ -69,7 +73,8 @@ Todas las capturas son de la demo, con compras inventadas.
 
 ## Limitaciones
 
-- Solo lee tickets digitales de Mercadona, no escaneados ni fotografiados.
+- Solo lee tickets digitales de Mercadona y Consum, no escaneados ni fotografiados.
+- No compara precios entre supermercados: cada uno abrevia los nombres a su manera.
 - El ticket no indica el tamaño de los envases, así que un cambio de formato puede parecer un cambio de precio.
 - El gasto mostrado es el de los tickets que subas.
 
@@ -83,4 +88,4 @@ Python, FastAPI, SQLAlchemy y SQLite en la API; React, TypeScript, Recharts y Le
 
 ## Licencia
 
-[MIT](LICENSE). Proyecto independiente, sin relación con Mercadona. IPC: Instituto Nacional de Estadística (INE). Catálogo: copia de [datania](https://github.com/datania/mercadona-catalog), que no se incluye en este repositorio. Mapas © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright).
+[MIT](LICENSE). Proyecto independiente, sin relación con Mercadona ni con Consum. IPC: Instituto Nacional de Estadística (INE). Catálogo: copia de [datania](https://github.com/datania/mercadona-catalog), que no se incluye en este repositorio. Mapas © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright).

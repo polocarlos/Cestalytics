@@ -34,6 +34,7 @@ class PriceHistory:
     """Precios comparables entre sí: misma unidad y mismo formato."""
 
     product_id: int
+    chain: str
     display_name: str
     category_id: int | None
     category_key: str | None
@@ -73,6 +74,7 @@ def load_price_histories(session: Session) -> list[PriceHistory]:
         if key not in histories:
             histories[key] = PriceHistory(
                 product_id=product.id,
+                chain=product.chain,
                 display_name=product.display_name,
                 category_id=product.category_id,
                 category_key=category_key,

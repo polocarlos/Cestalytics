@@ -1,7 +1,7 @@
 """Generación de los tickets inventados de la demo.
 
-Los tickets se crean como texto con el formato de Mercadona y pasan por el mismo
-parser que los reales. Las tiendas no existen.
+Los tickets se crean como texto, con el formato de cada supermercado, y pasan por
+los mismos parsers que los reales. Las tiendas no existen.
 """
 
 import random
@@ -12,15 +12,23 @@ from datetime import date, datetime, timedelta
 
 from app.demo.products import DEMO_PRODUCTS, DemoProduct, SaleType
 
+# En Consum se compra menos variedad, y sin bandejas de peso variable.
+CONSUM_PRODUCTS = tuple(
+    product for product in DEMO_PRODUCTS[::2] if product.sale_type is not SaleType.TRAY
+)
+
 # La misma semilla produce siempre la misma demo para una misma fecha.
 SEED = 2026
 DAYS_OF_HISTORY = 730
 TRAY_WEIGHT_VARIATION = 0.06
+# Consum corta los nombres de producto.
+CONSUM_NAME_LENGTH = 19
 
 
 @dataclass(frozen=True)
 class DemoStore:
     code: str
+    # Dirección, o nombre corto si el ticket no la trae.
     address: str
     postal_code: str
     city: str
@@ -31,18 +39,24 @@ class DemoStore:
     popularity: int
 
 
-DEMO_STORES = (
+MERCADONA_STORES = (
     DemoStore("9001", "C/ INVENTADA, 12", "50999", "VILLAEJEMPLO", 41.6488, -0.8891, 60),
     DemoStore("9002", "AVDA. DE LA DEMO, 45", "50999", "VILLAEJEMPLO", 41.6561, -0.9010, 25),
     DemoStore("9003", "PASEO FICTICIO, 3", "50998", "VILLAEJEMPLO", 41.6350, -0.8800, 12),
     DemoStore("9004", "C/ DEL MAR IMAGINARIO, 8", "43999", "PLAYAEJEMPLO", 41.1189, 1.2445, 3),
 )
+# El ticket de Consum solo da un nombre corto, así que no hay dirección.
+CONSUM_STORES = (DemoStore("0901", "V.Ejemplo", "", "", 41.6440, -0.9080, 30),)
+DEMO_STORES = MERCADONA_STORES + CONSUM_STORES
 
 
 @dataclass(frozen=True)
 class DemoLine:
-    # Una o dos líneas de texto, tal como se imprimen.
-    text: str
+    name: str
+    # Gramos si se pesa en caja, y unidades en otro caso.
+    quantity: int
+    is_weighed: bool
+    unit_price_cents: int
     amount_cents: int
     vat_bp: int
 
@@ -51,24 +65,30 @@ def generate_receipts(today: date) -> list[str]:
     """Devuelve los textos de unos dos años de compras, hasta ayer."""
     generator = random.Random(SEED)
     first_day = today - timedelta(days=DAYS_OF_HISTORY)
+    # Cada supermercado cambia sus precios por su cuenta.
     price_histories = {
-        product.name: _generate_prices(generator, product, first_day) for product in DEMO_PRODUCTS
+        (is_consum, product.name): _generate_prices(generator, product, first_day)
+        for is_consum in (False, True)
+        for product in DEMO_PRODUCTS
     }
 
     receipts: list[str] = []
     day = first_day
     while day < today:
         store = generator.choices(DEMO_STORES, [store.popularity for store in DEMO_STORES])[0]
+        is_consum = store in CONSUM_STORES
         lines = [
-            generate_line(generator, product, _find_price(price_histories[product.name], day))
-            for product in DEMO_PRODUCTS
+            generate_line(
+                generator, product, _find_price(price_histories[is_consum, product.name], day)
+            )
+            for product in (CONSUM_PRODUCTS if is_consum else DEMO_PRODUCTS)
             if generator.random() < product.frequency
         ]
         moment = datetime(
             day.year, day.month, day.day, generator.randint(10, 20), generator.randint(0, 59)
         )
-        number = f"{store.code}-0{generator.randint(10, 25)}-{len(receipts) + 1:06}"
-        receipts.append(format_receipt(store, moment, number, lines))
+        format_receipt = format_consum_receipt if is_consum else format_mercadona_receipt
+        receipts.append(format_receipt(store, moment, len(receipts) + 1, lines))
         day += timedelta(days=generator.randint(4, 9))
     return receipts
 
@@ -99,53 +119,100 @@ def generate_line(generator: random.Random, product: DemoProduct, price: float) 
         price_per_kilo = round(price)
         grams = generator.randint(250, 1400)
         amount = round(price_per_kilo * grams / 1000)
-        weight = f"{grams // 1000},{grams % 1000:03}"
-        text = (
-            f"1 {product.name}\n"
-            f"{weight} kg {_format_cents(price_per_kilo)} €/kg {_format_cents(amount)}"
-        )
-        return DemoLine(text, amount, product.vat_bp)
+        return DemoLine(product.name, grams, True, price_per_kilo, amount, product.vat_bp)
 
     if product.sale_type is SaleType.TRAY:
         amount = round(price * generator.gauss(1, TRAY_WEIGHT_VARIATION))
-        return DemoLine(f"1 {product.name} {_format_cents(amount)}", amount, product.vat_bp)
+        return DemoLine(product.name, 1, False, amount, amount, product.vat_bp)
 
     # Los precios fijos se redondean a cinco céntimos.
     unit_price = max(5, 5 * round(price / 5))
     quantity = generator.choices([1, 2, 3], [80, 15, 5])[0]
-    amount = unit_price * quantity
-    printed_unit_price = f" {_format_cents(unit_price)}" if quantity > 1 else ""
-    text = f"{quantity} {product.name}{printed_unit_price} {_format_cents(amount)}"
-    return DemoLine(text, amount, product.vat_bp)
+    return DemoLine(
+        product.name, quantity, False, unit_price, unit_price * quantity, product.vat_bp
+    )
 
 
-def format_receipt(
-    store: DemoStore, moment: datetime, number: str, lines: Sequence[DemoLine]
+def format_mercadona_receipt(
+    store: DemoStore, moment: datetime, number: int, lines: Sequence[DemoLine]
 ) -> str:
-    total_by_rate: defaultdict[int, int] = defaultdict(int)
-    for line in lines:
-        total_by_rate[line.vat_bp] += line.amount_cents
-
-    vat_lines = []
-    for rate_bp, total in sorted(total_by_rate.items()):
-        base = round(total / (1 + rate_bp / 10_000))
-        vat_lines.append(f"{rate_bp // 100}% {_format_cents(base)} {_format_cents(total - base)}")
-
+    vat_lines = [
+        f"{rate_bp // 100}% {_format_cents(base)} {_format_cents(tax)}"
+        for rate_bp, base, tax in _sum_vat(lines)
+    ]
     return "\n".join(
         [
             "MERCADONA, S.A. A-46103834",
             store.address,
             f"{store.postal_code} {store.city}",
             f"{moment:%d/%m/%Y %H:%M} OP: 1",
-            f"FACTURA SIMPLIFICADA: {number}",
+            f"FACTURA SIMPLIFICADA: {store.code}-010-{number:06}",
             "Descripción P. Unit Importe",
-            *(line.text for line in lines),
+            *(_format_mercadona_line(line) for line in lines),
             f"TOTAL (€) {_format_cents(sum(line.amount_cents for line in lines))}",
             "IVA BASE IMPONIBLE (€) CUOTA (€)",
             *vat_lines,
             "TICKET DE EJEMPLO INVENTADO, SIN VALOR",
         ]
     )
+
+
+def _format_mercadona_line(line: DemoLine) -> str:
+    amount = _format_cents(line.amount_cents)
+    unit_price = _format_cents(line.unit_price_cents)
+    if line.is_weighed:
+        return f"1 {line.name}\n{_format_kilos(line.quantity)} kg {unit_price} €/kg {amount}"
+    return f"{line.quantity} {line.name}{_format_unit_price(line)} {amount}"
+
+
+def format_consum_receipt(
+    store: DemoStore, moment: datetime, number: int, lines: Sequence[DemoLine]
+) -> str:
+    vat_lines = [
+        " ".join(_format_cents(value) for value in (base, rate_bp, tax, base + tax))
+        for rate_bp, base, tax in _sum_vat(lines)
+    ]
+    return "\n".join(
+        [
+            f"{int(store.code)} - {store.address}",
+            f"C:{store.code} 01 {moment:%d.%m.%Y %H:%M} {number:06}",
+            "CANT ARTICULO PVP EUROS",
+            *(_format_consum_line(line) for line in lines),
+            f"Total factura: {_format_cents(sum(line.amount_cents for line in lines))}",
+            "Base IVA Cuota Importe",
+            *vat_lines,
+            "CONSUM, S.COOP.V. F46078986",
+            "TICKET DE EJEMPLO INVENTADO, SIN VALOR",
+        ]
+    )
+
+
+def _format_consum_line(line: DemoLine) -> str:
+    quantity = _format_kilos(line.quantity) if line.is_weighed else str(line.quantity)
+    name = line.name[:CONSUM_NAME_LENGTH].strip()
+    return f"{quantity} {name}{_format_unit_price(line)} {_format_cents(line.amount_cents)}"
+
+
+def _format_unit_price(line: DemoLine) -> str:
+    """El precio unitario solo se imprime si hay varias unidades."""
+    has_several = not line.is_weighed and line.quantity > 1
+    return f" {_format_cents(line.unit_price_cents)}" if has_several else ""
+
+
+def _sum_vat(lines: Sequence[DemoLine]) -> list[tuple[int, int, int]]:
+    """Devuelve el tipo, la base y la cuota de cada tipo de IVA."""
+    total_by_rate: defaultdict[int, int] = defaultdict(int)
+    for line in lines:
+        total_by_rate[line.vat_bp] += line.amount_cents
+    result = []
+    for rate_bp, total in sorted(total_by_rate.items()):
+        base = round(total / (1 + rate_bp / 10_000))
+        result.append((rate_bp, base, total - base))
+    return result
+
+
+def _format_kilos(grams: int) -> str:
+    return f"{grams // 1000},{grams % 1000:03}"
 
 
 def _format_cents(cents: int) -> str:

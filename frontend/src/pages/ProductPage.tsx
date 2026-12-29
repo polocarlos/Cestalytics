@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useContext, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import {
   useCategories,
@@ -18,6 +18,8 @@ import { PriceHistoryChart } from '../components/PriceHistoryChart'
 import { PriceTag } from '../components/PriceTag'
 import { ProductIcon } from '../components/ProductIcon'
 import { QueryState } from '../components/QueryState'
+import { SupermarketName } from '../components/SupermarketFilter'
+import { SupermarketContext } from '../supermarket'
 import { formatDate, formatMoney, formatShare, formatUnit } from '../format'
 
 const MIN_DATES_FOR_CHART = 3
@@ -52,6 +54,8 @@ export function ProductPage() {
 
 function ProductDetail({ product, allProducts }: { product: Product; allProducts: Product[] }) {
   const prices = useProductPrices(product.id)
+  const { present } = useContext(SupermarketContext)
+  const hasCatalog = present.some(({ key, has_catalog }) => key === product.chain && has_catalog)
 
   return (
     <>
@@ -59,6 +63,7 @@ function ProductDetail({ product, allProducts }: { product: Product; allProducts
         name={product.display_name}
         lead={
           <>
+            <SupermarketName chain={product.chain} />
             {formatMoney(product.spent_cents)} en{' '}
             {product.receipt_count === 1 ? '1 ticket' : `${product.receipt_count} tickets`}
           </>
@@ -68,7 +73,7 @@ function ProductDetail({ product, allProducts }: { product: Product; allProducts
         {(data) => <PriceSection product={product} prices={data} />}
       </QueryState>
       <LocalOnly>
-        <CatalogPanel product={product} />
+        {hasCatalog && <CatalogPanel product={product} />}
         <Corrections product={product} allProducts={allProducts} />
       </LocalOnly>
     </>
@@ -272,7 +277,7 @@ function MergeForm({ product, allProducts }: { product: Product; allProducts: Pr
   const merge = useMergeProduct(product.id)
   const [sourceId, setSourceId] = useState('')
   const candidates = allProducts
-    .filter(({ id }) => id !== product.id)
+    .filter(({ id, chain }) => id !== product.id && chain === product.chain)
     .sort((a, b) => a.display_name.localeCompare(b.display_name, 'es'))
 
   if (candidates.length === 0) return null

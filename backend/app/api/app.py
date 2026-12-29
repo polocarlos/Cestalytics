@@ -20,6 +20,7 @@ from app.api import (
     products,
     receipts,
     stores,
+    supermarkets,
 )
 from app.db.database import apply_migrations, create_database_engine
 from app.services.catalog_download import CatalogClient
@@ -41,6 +42,7 @@ def create_api(title: str) -> FastAPI:
         analytics,
         prices,
         stores,
+        supermarkets,
         data,
     ):
         api.include_router(module.router)

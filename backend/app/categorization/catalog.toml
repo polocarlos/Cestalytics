@@ -26,6 +26,7 @@ keywords = [
     "relleno fajitas", "pollo patatas", "pollo teriyaki", "pollo rebozado", "crunchy chicken",
     "chicken", "pure patatas", "salmon verduras", "rolls", "seitan", "tofu", "paella",
     "fabada", "cocido madrileno", "sushi", "kebab*",
+    "croq", "emp ternera", "emp atun", "emp carne", "ensa pollo", "vichyssoise", "crema vichyssoise", "san mixto", "sand", "tort fresca",
 ]
 
 [[categories]]
@@ -47,6 +48,7 @@ keywords = [
     "bolsa basura", "b basura", "pila", "vela", "vaso*", "hermetico", "recipientes", "moldes",
     "envase", "perfumador", "varitas", "rasqueta", "borrador", "ambientador", "fregona",
     "escoba", "quitamanchas", "friegasuelos", "bombilla*",
+    "amb",
 ]
 
 [[categories]]
@@ -59,6 +61,7 @@ keywords = [
     "cargador", "maquinilla*", "colonia", "maquillaje", "agua oxigenada", "tapones oidos",
     "pinza punta", "toalla turbante", "esponja bano", "crema hidratante", "crema manos",
     "laca", "esmalte", "tinte", "protector solar",
+    "prof", "prof durex",
 ]
 
 [[categories]]
@@ -71,6 +74,7 @@ keywords = [
     "dentifrico", "pasta dental", "cepillo dent*", "cepillo medio", "enj", "enjuague", "jabon",
     "compresa*", "tampon*", "salvaslip*", "panal*", "panuelos", "toallita*", "toa bebe",
     "acondicionador",
+    "hig", "pan comp", "toal*",
 ]
 
 [[categories]]
@@ -89,6 +93,7 @@ keywords = [
     "pan", "barra", "baguette", "chapata", "brioche", "hogaza", "regana*", "picos",
     "rosegones", "colines", "anitines", "tortilla trigo", "tortillas mexicanas",
     "integral trigo", "t 100 integrales",
+    "p molde", "p tost", "molde",
 ]
 
 [[categories]]
@@ -127,6 +132,7 @@ keywords = [
     "gallet*", "gall", "marias", "cookie*", "croissant*", "magdalena*", "bizcocho*", "sobao*",
     "fartons", "napolitana*", "napo", "tarta", "muffin*", "donut*", "palmera*", "rosquilla*",
     "ensaimada*", "panettone", "velvet",
+    "bizcochada*", "pastel",
 ]
 
 [[categories]]
@@ -137,6 +143,7 @@ essential = false
 keywords = [
     "yogur*", "yog", "griego", "kefir", "natillas", "flan", "mousse", "nata", "mantequilla",
     "margarina", "proteina natural", "cuajada", "arroz leche",
+    "y natural", "y griego", "mous", "mous cafe",
 ]
 
 [[categories]]
@@ -147,6 +154,7 @@ essential = false
 keywords = [
     "cafe", "cap", "capsula*", "espresso", "descafeinado", "cacao", "muesli", "avena", "copo*",
     "cereales", "manzanilla", "te", "infusion*",
+    "latte", "caffe", "c trigo", "c trigo choco",
 ]
 
 [[categories]]
@@ -158,6 +166,7 @@ keywords = [
     "atun", "salmon", "merluza", "corvina", "calamar*", "chipiron*", "pulpo", "poton",
     "boqueron*", "boq", "anchoa*", "gamb*", "langostino*", "mejillon*", "bacalao", "lubina",
     "dorada", "sardin*", "sepia", "trucha", "surimi", "caballa", "almeja*", "berberecho*",
+    "merlu",
 ]
 
 [[categories]]
@@ -170,6 +179,7 @@ keywords = [
     "feta", "camembert", "fuet", "salchichon", "chorizo", "salchicha*", "bacon", "cintas bacon",
     "pate", "lonchas", "taquito*", "mortadela", "sobrasada", "cecina", "salami", "pechuga 92",
     "red sal", "m pavo", "morcilla",
+    "paleta*", "espetec", "phila*",
 ]
 
 [[categories]]
@@ -183,6 +193,7 @@ keywords = [
     "longaniza*", "panceta", "secreto", "brocheta", "pincho", "alas", "lagrimitas", "cachopo",
     "carrillada", "carrillera*", "costilla*", "conejo", "cordero", "pavo", "medallon*",
     "filete marinado", "picada", "albondiga*", "entrecot", "chuleta*",
+    "pech", "burg", "longaniz",
 ]
 
 [[categories]]
@@ -199,6 +210,7 @@ keywords = [
     "gominola*", "cintas fresa", "tubos fresa", "palomit*", "palomit* mantequilla", "nachos",
     "patatas", "pat", "p tubo", "tortita*", "barrita*", "barrita cereal*", "barrita muesli",
     "mini saladas", "snack", "datil*",
+    "surt goma", "mix azuc", "surtido navid*", "pat jamon",
 ]
 
 [[categories]]
@@ -210,6 +222,7 @@ essential = false
 keywords = [
     "cacahuete*", "almendra*", "nuez", "nueces", "pistacho*", "avellana*", "anacardo*",
     "macadamia", "pinon*", "pipa", "pipas", "pi calabaza", "cocktail", "frutos secos", "tostado",
+    "almen",
 ]
 
 [[categories]]
@@ -223,6 +236,7 @@ keywords = [
     "pepinillo*", "guindilla*", "jalapeno*", "cebollitas", "alcaparra*", "altramuz*",
     "pimiento piquillo", "maiz", "melocoton alm*", "pina almibar", "tomate natural",
     "tomate triturado", "tomate concentrado",
+    "tomat concent",
 ]
 
 [[categories]]
@@ -234,6 +248,7 @@ keywords = [
     "spaghetti", "espagueti*", "macarron*", "helices", "tortelloni", "ravioli", "medialunas",
     "gnocchi", "tallarines", "fideos", "pasta", "arroz", "quinoa", "cuscus", "lenteja*",
     "garbanzo*", "alubia*",
+    "tortel",
 ]
 
 [[categories]]
@@ -262,6 +277,7 @@ keywords = [
     "aroma", "harina", "levadura", "azucar", "sacarina", "edulcorante", "miel", "sirope",
     "sirope avellana", "caramelo liquido", "mermelada", "leche conden*", "leche evaporada",
     "tomate frito", "tom receta", "cebolla crujiente", "cebolla caramelizada", "coco rallado",
+    "sa", "sriracha", "con fresa", "confitura*",
 ]
 
 [[categories]]
@@ -278,4 +294,5 @@ keywords = [
     "naranja*", "platano*", "banana*", "manzana*", "pera*", "uva*", "fresa*", "frambuesa*",
     "arandano*", "mango", "melon", "sandia", "melocoton*", "nectarina*", "cereza*", "granada*",
     "frutas",
+    "shiitake", "e gourmet", "4 estac*", "iv estac*",
 ]

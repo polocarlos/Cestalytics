@@ -20,10 +20,12 @@ from app.db.models import (
     ReceiptVat,
     Store,
 )
+from app.parsers.registry import get_supermarket_name
 from app.services.products import sync_categories
 
 CSV_HEADER = [
     "fecha",
+    "supermercado",
     "tienda",
     "factura",
     "estado",
@@ -64,7 +66,8 @@ def export_csv(session: Session) -> str:
             writer.writerow(
                 [
                     receipt.purchased_at.strftime("%Y-%m-%d %H:%M"),
-                    _protect_text(f"{receipt.store.address}, {receipt.store.city}"),
+                    get_supermarket_name(receipt.store.chain),
+                    _protect_text(_describe_store(receipt.store)),
                     receipt.receipt_number,
                     receipt.status.value,
                     _protect_text(line.raw_name),
@@ -79,6 +82,10 @@ def export_csv(session: Session) -> str:
                 ]
             )
     return buffer.getvalue()
+
+
+def _describe_store(store: Store) -> str:
+    return f"{store.address}, {store.city}" if store.address else store.name or store.store_code
 
 
 def _protect_text(value: str) -> str:

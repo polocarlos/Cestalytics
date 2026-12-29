@@ -1,4 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useContext } from 'react'
+import { SupermarketContext } from '../supermarket'
 import { request, requestJson } from './client'
 import type {
   CatalogProduct,
@@ -18,17 +20,21 @@ import type {
   ReceiptListItem,
   StoreActivity,
   Summary,
+  Supermarket,
   TimeMachine,
   VatTotal,
 } from './types'
 
-function usePeriodQuery<Result>(path: string, period: Period) {
+/** Consulta limitada al periodo y al supermercado que se hayan elegido. */
+function useFilteredQuery<Result>(path: string, period: Period) {
+  const { chain } = useContext(SupermarketContext)
   const parameters = new URLSearchParams()
   if (period.start) parameters.set('start', period.start)
   if (period.end) parameters.set('end', period.end)
+  if (chain) parameters.set('chain', chain)
 
   return useQuery({
-    queryKey: [path, period.start, period.end],
+    queryKey: [path, period.start, period.end, chain],
     queryFn: () => request<Result>(`${path}?${parameters}`),
     // Al cambiar el periodo se mantiene lo anterior hasta tener los datos nuevos.
     placeholderData: keepPreviousData,
@@ -36,10 +42,10 @@ function usePeriodQuery<Result>(path: string, period: Period) {
 }
 
 function useAnalysis<Result>(name: string, period: Period) {
-  return usePeriodQuery<Result>(`/analytics/${name}`, period)
+  return useFilteredQuery<Result>(`/analytics/${name}`, period)
 }
 
-export const useStores = (period: Period) => usePeriodQuery<StoreActivity[]>('/stores', period)
+export const useStores = (period: Period) => useFilteredQuery<StoreActivity[]>('/stores', period)
 export const useSummary = (period: Period) => useAnalysis<Summary>('summary', period)
 export const useBasket = (period: Period) => useAnalysis<CategorySpending[]>('basket', period)
 export const useEssentials = (period: Period) => useAnalysis<Essentials>('essentials', period)
@@ -50,6 +56,13 @@ export const usePriceChanges = (period: Period) =>
 /** La API las devuelve en el orden de las reglas; en pantalla van por orden alfabético. */
 const sortByName = (categories: Category[]) =>
   categories.toSorted((a, b) => a.name.localeCompare(b.name, 'es'))
+
+export function useSupermarkets() {
+  return useQuery({
+    queryKey: ['supermarkets'],
+    queryFn: () => request<Supermarket[]>('/supermarkets'),
+  })
+}
 
 export function useCategories() {
   return useQuery({

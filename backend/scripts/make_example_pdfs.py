@@ -7,7 +7,7 @@ import random
 from datetime import datetime
 from pathlib import Path
 
-from app.demo.generator import DEMO_STORES, SEED, format_receipt, generate_line
+from app.demo.generator import DEMO_STORES, SEED, format_mercadona_receipt, generate_line
 from app.demo.products import DEMO_PRODUCTS
 from tests.sample_receipts import make_pdf
 
@@ -25,7 +25,7 @@ def main() -> None:
     for index, moment in enumerate(MOMENTS, start=1):
         products = generator.sample(DEMO_PRODUCTS, 14)
         lines = [generate_line(generator, product, product.price_cents) for product in products]
-        text = format_receipt(DEMO_STORES[0], moment, f"9001-030-90000{index}", lines)
+        text = format_mercadona_receipt(DEMO_STORES[0], moment, 900000 + index, lines)
         (OUTPUT_DIR / f"ticket-de-ejemplo-{index}.pdf").write_bytes(make_pdf(text))
 
 

@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import { useCategoryKeys, useProducts } from '../api/queries'
 import type { Product, ProductPriceChange } from '../api/types'
 import { formatChange, formatMoney } from '../format'
+import { useSupermarketNames } from '../supermarket'
 import { ProductIcon } from './ProductIcon'
 import { Sparkline } from './Sparkline'
 
@@ -53,7 +54,12 @@ interface ChangeRowProps {
 function ChangeRow({ change, product }: ChangeRowProps) {
   const getCategoryKey = useCategoryKeys()
   const prices = product?.prices ?? []
+  const getSupermarketName = useSupermarketNames()
   const suffix = change.unit === 'kg' ? ' el kilo' : ''
+  const previousPrice =
+    change.first_price_cents === null
+      ? 'Estimado: su peso varía'
+      : `Antes ${formatMoney(change.first_price_cents)}${suffix}`
   return (
     <tr>
       <td>
@@ -65,9 +71,7 @@ function ChangeRow({ change, product }: ChangeRowProps) {
           <div>
             <Link to={`/productos/${change.product_id}`}>{change.display_name}</Link>
             <span className="row-detail">
-              {change.first_price_cents === null
-                ? 'Estimado: su peso varía'
-                : `Antes ${formatMoney(change.first_price_cents)}${suffix}`}
+              {[previousPrice, getSupermarketName(product?.chain)].filter(Boolean).join(', ')}
             </span>
           </div>
         </div>

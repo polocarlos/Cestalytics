@@ -44,7 +44,7 @@ Las versiones se fijan en la fase 0. El `.venv` actual usa Python 3.15; se compr
 backend/
   app/
     api/          rutas HTTP, sin lógica de negocio
-    parsers/      uno por supermercado; en la v1, Mercadona
+    parsers/      uno por supermercado y la lista de los admitidos
     services/     importación, IVA, categorías, geocodificación, análisis
     db/           modelos y migraciones
     demo/         generador de tickets inventados
@@ -64,12 +64,13 @@ contrato/  docs/
 | `GET /api/products`, `PATCH /api/products/{id}` | Lista con los precios pagados y corrección |
 | `POST /api/products/{id}/merge`, `/unmerge` | Une o separa nombres |
 | `GET /api/products/{id}/prices` | Evolución del precio |
-| `GET /api/analytics/{summary,basket,essentials,vat,price-changes}` | Análisis, con filtro de fecha |
+| `GET /api/analytics/{summary,basket,essentials,vat,price-changes}` | Análisis, con filtro de fecha y de supermercado |
 | `GET /api/prices/index` | Índice de precios personal e IPC |
 | `GET /api/prices/receipts/{id}`, `GET /api/prices/sample?seed=` | Un ticket, o productos al azar, con los precios de cada mes |
 | `GET /api/catalog`, `POST /api/catalog/update` | Estado y descarga del catálogo de Mercadona |
 | `GET /api/catalog/pending`, `GET /api/catalog/search?q=` | Productos por confirmar y búsqueda |
 | `GET`, `PUT` y `DELETE /api/products/{id}/catalog` | Pareja de un producto, elección y vuelta a la automática |
+| `GET /api/supermarkets` | Supermercados admitidos y cuántos tickets hay de cada uno |
 | `GET /api/categories`, `PATCH /api/categories/{id}` | Categorías y cuáles son básicas |
 | `GET /api/stores`, `PATCH /api/stores/{id}` | Tiendas y corrección de posición |
 | `POST /api/stores/{id}/geocode` | Busca coordenadas |

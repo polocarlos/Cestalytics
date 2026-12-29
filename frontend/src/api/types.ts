@@ -6,24 +6,45 @@ export type ReceiptStatus = 'ok' | 'needs_review' | 'accepted'
 export type ImportStatus =
   'imported' | 'needs_review' | 'duplicate' | 'scanned' | 'not_recognized' | 'error'
 
+/** Lo justo para reconocer un ticket recién subido. */
+export interface ImportedReceipt {
+  id: number
+  chain: string
+  purchased_at: string
+  line_count: number
+  total_cents: number
+}
+
 export interface ImportResult {
   file_name: string
   status: ImportStatus
   message: string
-  receipt_id: number | null
+  /** Nulo si el fichero no contiene un ticket que se pueda leer. */
+  receipt: ImportedReceipt | null
   unrecognized_lines: string[]
+}
+
+export interface Supermarket {
+  key: string
+  name: string
+  has_catalog: boolean
+  receipt_count: number
 }
 
 export interface Store {
   id: number
+  /** Clave del supermercado. */
   chain: string
+  /** Nombre corto. Lo dan los tickets que no traen dirección. */
+  name: string | null
+  /** Vacía si el ticket no la trae. */
   address: string
   postal_code: string
   city: string
 }
 
 /** Tienda con las compras del periodo elegido. */
-export interface StoreActivity extends Omit<Store, 'chain'> {
+export interface StoreActivity extends Store {
   lat: number | null
   lon: number | null
   location_source: 'nominatim' | 'approximate' | 'manual' | null
@@ -83,6 +104,7 @@ export interface Category {
 
 export interface Product {
   id: number
+  chain: string
   display_name: string
   raw_names: string[]
   category_id: number | null
@@ -124,6 +146,8 @@ export interface Summary {
   average_purchase_cents: number | null
   needs_review_count: number
   months: { month: string; spent_cents: number; purchase_count: number }[]
+  /** De mayor a menor gasto. */
+  chains: { chain: string; spent_cents: number; purchase_count: number }[]
 }
 
 export interface CategorySpending {

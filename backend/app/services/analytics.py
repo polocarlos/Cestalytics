@@ -20,6 +20,7 @@ from app.db.models import (
     ReceiptLine,
     ReceiptStatus,
     ReceiptVat,
+    Store,
 )
 from app.parsers.base import ReceiptKind, Unit
 from app.services.catalog_sizes import load_size_prices
@@ -31,19 +32,25 @@ MONTH = func.strftime("%Y-%m", Receipt.purchased_at)
 
 
 @dataclass(frozen=True)
-class Period:
-    """Fechas incluidas. None significa sin límite."""
+class ReceiptFilter:
+    """Tickets que cuentan en un análisis. None significa sin límite."""
 
+    # Fechas incluidas.
     start: date | None = None
     end: date | None = None
+    # Clave de un supermercado.
+    chain: str | None = None
 
-    def as_filters(self) -> list[ColumnElement[bool]]:
+    def as_conditions(self) -> list[ColumnElement[bool]]:
         filters: list[ColumnElement[bool]] = [Receipt.status != ReceiptStatus.NEEDS_REVIEW]
         if self.start is not None:
             filters.append(Receipt.purchased_at >= datetime.combine(self.start, time.min))
         if self.end is not None:
             next_day = self.end + timedelta(days=1)
             filters.append(Receipt.purchased_at < datetime.combine(next_day, time.min))
+        if self.chain is not None:
+            stores = select(Store.id).where(Store.chain == self.chain)
+            filters.append(Receipt.store_id.in_(stores))
         return filters
 
 
@@ -56,12 +63,21 @@ class MonthSummary:
 
 
 @dataclass(frozen=True)
+class ChainSummary:
+    chain: str
+    spent_cents: int
+    purchase_count: int
+
+
+@dataclass(frozen=True)
 class Summary:
     spent_cents: int
     purchase_count: int
     average_purchase_cents: int | None
     needs_review_count: int
     months: list[MonthSummary]
+    # De mayor a menor gasto.
+    chains: list[ChainSummary]
 
 
 @dataclass
@@ -110,7 +126,7 @@ class ProductPriceChange:
     last_date: date
 
 
-def get_summary(session: Session, period: Period) -> Summary:
+def get_summary(session: Session, receipt_filter: ReceiptFilter) -> Summary:
     is_purchase = Receipt.kind == ReceiptKind.PURCHASE
     query = (
         select(
@@ -119,7 +135,7 @@ def get_summary(session: Session, period: Period) -> Summary:
             func.count().filter(is_purchase),
             func.coalesce(func.sum(Receipt.total_cents).filter(is_purchase), 0),
         )
-        .where(*period.as_filters())
+        .where(*receipt_filter.as_conditions())
         .group_by(MONTH)
         .order_by(MONTH)
     )
@@ -137,10 +153,26 @@ def get_summary(session: Session, period: Period) -> Summary:
         average_purchase_cents=round(purchase_cents / purchase_count) if purchase_count else None,
         needs_review_count=needs_review_count or 0,
         months=[MonthSummary(month, spent, count) for month, spent, count, _ in rows],
+        chains=_get_spending_by_chain(session, receipt_filter),
     )
 
 
-def get_spending_by_category(session: Session, period: Period) -> list[CategorySpending]:
+def _get_spending_by_chain(session: Session, receipt_filter: ReceiptFilter) -> list[ChainSummary]:
+    spent = func.sum(Receipt.total_cents)
+    purchase_count = func.count().filter(Receipt.kind == ReceiptKind.PURCHASE)
+    query = (
+        select(Store.chain, spent, purchase_count)
+        .join(Receipt, Receipt.store_id == Store.id)
+        .where(*receipt_filter.as_conditions())
+        .group_by(Store.chain)
+        .order_by(spent.desc())
+    )
+    return [ChainSummary(chain, cents, count) for chain, cents, count in session.execute(query)]
+
+
+def get_spending_by_category(
+    session: Session, receipt_filter: ReceiptFilter
+) -> list[CategorySpending]:
     """Devuelve el gasto por categoría, de mayor a menor."""
     query = (
         select(Category, MONTH, func.sum(ReceiptLine.amount_cents))
@@ -149,7 +181,7 @@ def get_spending_by_category(session: Session, period: Period) -> list[CategoryS
         .join(ReceiptLine.alias)
         .join(ProductAlias.product)
         .outerjoin(Category, Category.id == Product.category_id)
-        .where(*period.as_filters())
+        .where(*receipt_filter.as_conditions())
         .group_by(Category.id, MONTH)
         .order_by(MONTH)
     )
@@ -169,8 +201,8 @@ def _create_category_spending(category: Category | None) -> CategorySpending:
     return CategorySpending(category.id, category.name, category.group_name, category.is_essential)
 
 
-def get_essentials(session: Session, period: Period) -> Essentials:
-    categories = get_spending_by_category(session, period)
+def get_essentials(session: Session, receipt_filter: ReceiptFilter) -> Essentials:
+    categories = get_spending_by_category(session, receipt_filter)
     essential_by_month: defaultdict[str, int] = defaultdict(int)
     spent_by_month: defaultdict[str, int] = defaultdict(int)
     for category in categories:
@@ -190,19 +222,19 @@ def get_essentials(session: Session, period: Period) -> Essentials:
     )
 
 
-def get_vat_totals(session: Session, period: Period) -> list[VatTotal]:
+def get_vat_totals(session: Session, receipt_filter: ReceiptFilter) -> list[VatTotal]:
     """Suma el IVA impreso en los tickets. Es un dato exacto."""
     query = (
         select(ReceiptVat.rate_bp, func.sum(ReceiptVat.base_cents), func.sum(ReceiptVat.tax_cents))
         .join(Receipt, Receipt.id == ReceiptVat.receipt_id)
-        .where(*period.as_filters())
+        .where(*receipt_filter.as_conditions())
         .group_by(ReceiptVat.rate_bp)
         .order_by(ReceiptVat.rate_bp)
     )
     return [VatTotal(rate, base, tax) for rate, base, tax in session.execute(query)]
 
 
-def get_price_changes(session: Session, period: Period) -> list[ProductPriceChange]:
+def get_price_changes(session: Session, receipt_filter: ReceiptFilter) -> list[ProductPriceChange]:
     """Devuelve los productos cuyo precio ha cambiado, de mayor subida a mayor bajada.
 
     En los productos de precio fijo se compara la primera compra con la última.
@@ -215,7 +247,7 @@ def get_price_changes(session: Session, period: Period) -> list[ProductPriceChan
         .join(ReceiptLine.alias)
         .join(ProductAlias.product)
         .where(
-            *period.as_filters(),
+            *receipt_filter.as_conditions(),
             Receipt.kind == ReceiptKind.PURCHASE,
             ReceiptLine.amount_cents > 0,
         )

@@ -8,6 +8,8 @@ import { PageHeader } from '../components/PageHeader'
 import { PeriodFilter } from '../components/PeriodFilter'
 import { PriceChangeTable } from '../components/PriceChangeTable'
 import { QueryState } from '../components/QueryState'
+import { SpendingBySupermarket } from '../components/SpendingBySupermarket'
+import { SupermarketName } from '../components/SupermarketFilter'
 import { formatDate, formatMoney, formatMonth, formatPurchases, toIsoDate } from '../format'
 import { ALL_TIME, usePeriod } from '../period'
 import { getToday } from '../publicDemo'
@@ -40,6 +42,7 @@ export function SummaryPage() {
                 <div className="two-columns">
                   <SpendingByAisle />
                   <div>
+                    <SpendingBySupermarket chains={data.chains} />
                     <PriceIndexSummary />
                     <LatestPurchases />
                   </div>
@@ -133,6 +136,7 @@ function LatestPurchases() {
                 <Link to={`/tickets/${receipt.id}`}>{formatDate(receipt.purchased_at)}</Link>
               </td>
               <td className="muted">
+                <SupermarketName chain={receipt.store.chain} />
                 {receipt.line_count === 1 ? '1 producto' : `${receipt.line_count} productos`}
               </td>
               <td className="number">{formatMoney(receipt.total_cents)}</td>

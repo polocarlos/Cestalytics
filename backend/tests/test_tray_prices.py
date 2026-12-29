@@ -97,3 +97,12 @@ def test_constant_prices_have_no_change() -> None:
 
     assert change is not None
     assert not change.is_significant
+
+
+def test_one_repeated_price_among_many_is_a_coincidence() -> None:
+    prices = [500 + 7 * (index % 5) for index in range(40)]
+    prices[20] = prices[19]
+
+    assert has_variable_weight(observe(prices))
+    # En pocas compras no se admite: un precio fijo se repite enseguida.
+    assert not has_variable_weight(observe(prices[15:25]))

@@ -68,7 +68,7 @@ export function Layout() {
           {isPublicDemo
             ? 'Tiendas, compras y precios inventados.'
             : 'Tus datos se quedan en este ordenador.'}{' '}
-          Proyecto independiente, sin relación con Mercadona.
+          Proyecto independiente, sin relación con los supermercados.
         </p>
         {!isDemo && <EnterDemoButton className="link-button" />}
       </footer>

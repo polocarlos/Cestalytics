@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import 'leaflet/dist/leaflet.css'
 import type { StoreActivity } from '../api/types'
 import { formatPurchases } from '../format'
+import { getStoreName } from '../supermarket'
 
 export interface Position {
   lat: number
@@ -174,7 +175,7 @@ function createTooltip(store: StoreActivity): HTMLElement {
   const purchases = document.createElement('strong')
   purchases.textContent = formatPurchases(store.purchase_count)
   const address = document.createElement('div')
-  address.textContent = store.address
+  address.textContent = getStoreName(store)
   tooltip.append(purchases, address)
   return tooltip
 }

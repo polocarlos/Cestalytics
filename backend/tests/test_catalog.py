@@ -26,6 +26,11 @@ def test_category_keys_are_unique() -> None:
         # El alcohol va aparte: el IPC de alimentos no lo incluye.
         ("CERVEZA PACK", "alcohol"),
         ("REFRESCO COLA", "drinks"),
+        # Abreviaturas de Consum. «PAÑ.» son pañuelos, no pan.
+        ("PAÑ. COMP.INVENTADOS", "hygiene"),
+        ("P.MOLDE INVENTADO", "bread"),
+        ("Y.NATURAL INVENTADO", "yogurt_desserts"),
+        ("CROQ.INVENTADAS", "prepared"),
         ("GALLETAS DE AVENA", "pastries"),
         ("PATATA MALLA", "fruit_vegetables"),
         ("PATATAS ONDULADAS", "sweets_snacks"),

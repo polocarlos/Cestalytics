@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useContext, useEffect, useRef } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { useCategoryKeys, useDeleteAllData, useReceipt, useReceipts } from '../api/queries'
 import type { ReceiptListItem } from '../api/types'
@@ -11,6 +11,8 @@ import { LocalOnly } from '../components/LocalOnly'
 import { PageHeader } from '../components/PageHeader'
 import { QueryState } from '../components/QueryState'
 import { ReceiptPaper } from '../components/ReceiptPaper'
+import { SupermarketFilter, SupermarketName } from '../components/SupermarketFilter'
+import { getStoreAddress, getStoreName, SupermarketContext } from '../supermarket'
 import { API_BASE } from '../demo'
 import { formatDate, formatMoney, formatMonthOfYear, parseLocalDate } from '../format'
 import { ReceiptDetails } from './ReceiptDetails'
@@ -19,14 +21,16 @@ import { ReceiptDetails } from './ReceiptDetails'
 export function ReceiptsPage() {
   const receipts = useReceipts()
   const { receiptId } = useParams()
+  const { chain } = useContext(SupermarketContext)
   return (
     <QueryState query={receipts}>
       {(data) => {
         if (data.length === 0) return <EmptyState pageName="Tickets" />
-        if (receiptId === undefined) return <ReceiptOverview receipts={data} />
+        const fromChain = data.filter(({ store }) => chain === '' || store.chain === chain)
+        if (receiptId === undefined) return <ReceiptOverview receipts={fromChain} />
         const selected = data.find(({ id }) => id === Number(receiptId))
         return selected ? (
-          <SelectedReceipt receipts={data} selected={selected} />
+          <SelectedReceipt receipts={fromChain} selected={selected} />
         ) : (
           <PageHeader
             name="Ticket"
@@ -59,20 +63,23 @@ function ReceiptOverview({ receipts }: { receipts: ReceiptListItem[] }) {
           </>
         }
         controls={
-          (pending.length > 0 || onlyPending) && (
-            <label className="checkbox-label">
-              <input
-                type="checkbox"
-                checked={onlyPending}
-                onChange={(event) =>
-                  setParameters(event.target.checked ? { estado: 'revisar' } : {}, {
-                    replace: true,
-                  })
-                }
-              />
-              Ver solo los pendientes de revisar ({pending.length})
-            </label>
-          )
+          <div className="filters">
+            <SupermarketFilter />
+            {(pending.length > 0 || onlyPending) && (
+              <label className="checkbox-label">
+                <input
+                  type="checkbox"
+                  checked={onlyPending}
+                  onChange={(event) =>
+                    setParameters(event.target.checked ? { estado: 'revisar' } : {}, {
+                      replace: true,
+                    })
+                  }
+                />
+                Ver solo los pendientes de revisar ({pending.length})
+              </label>
+            )}
+          </div>
         }
       />
       <div className="receipt-columns">
@@ -101,7 +108,8 @@ function SelectedReceipt({ receipts, selected }: SelectedReceiptProps) {
         title={`${isRefund ? 'Devolución' : 'Compra'} de ${formatMoney(Math.abs(selected.total_cents))}`}
         lead={
           <>
-            {store.address}, {store.postal_code} {store.city}
+            <SupermarketName chain={store.chain} />
+            {getStoreAddress(store)}
             <br />
             <Link to="/tickets">Ver todos los tickets</Link>
           </>
@@ -159,7 +167,10 @@ function ReceiptList({ receipts, selectedId }: ReceiptListProps) {
                   <span className="tag tag-warning">Por revisar</span>
                 )}
               </span>
-              <span className="row-detail">{receipt.store.address}</span>
+              <span className="row-detail">
+                <SupermarketName chain={receipt.store.chain} />
+                {getStoreName(receipt.store)}
+              </span>
               <AisleMix aisles={sumReceiptByAisle(receipt, getCategoryKey)} />
             </span>
             <span className="receipt-stub-total">{formatMoney(receipt.total_cents)}</span>

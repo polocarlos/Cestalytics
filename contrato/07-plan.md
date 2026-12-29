@@ -107,13 +107,25 @@ La aplicación en Internet con compras inventadas, según [10-demo-publica.md](1
 - [x] No admite tickets reales ni guarda datos de quien la visita.
 - [x] Todas las pantallas tienen sus datos y pasan las mismas pruebas de accesibilidad.
 - [x] Se publica a mano, después de pasar sus pruebas.
-- [ ] Está publicada en GitHub Pages.
+- [x] Está publicada en GitHub Pages.
+
+## Fase 10. Varios supermercados
+Tickets de Consum y todo lo necesario para que Mercadona sea un caso más, según [11-supermercados.md](11-supermercados.md).
+
+**Aceptación**
+- [x] Los 13 tickets reales de Consum se importan y cuadran al céntimo.
+- [x] Ningún dato personal de Consum llega a la base de datos.
+- [x] El gasto se suma y se puede ver por supermercado. Los productos de cada cadena van separados.
+- [x] El catálogo solo aparece si hay tickets de Mercadona.
+- [x] Los tickets de Mercadona ya importados dan los mismos resultados.
+- [x] El autor da el visto bueno con sus propios tickets.
 
 ## Fases posteriores
 
 El orden está aprobado. Cada fase concreta su alcance antes de empezar.
 
-- **Fase 10. Funciones con IA:** decidir las parejas dudosas del catálogo, clasificar los productos dudosos, unir nombres y preguntar en lenguaje natural. Requiere su propio contrato.
+- **Fase 11. Instalación:** imagen ya preparada para no compilar, arranque con doble clic en Windows, guía con capturas y copia de seguridad de los datos.
+- **Fase 12. Funciones con IA:** decidir las parejas dudosas del catálogo, clasificar los productos dudosos, unir nombres y preguntar en lenguaje natural. Requiere su propio contrato.
 
 ## Riesgos
 

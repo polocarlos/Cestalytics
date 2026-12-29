@@ -15,6 +15,7 @@ function getCategoryKey(categoryId: number | null) {
 function makeProduct(name: string, categoryId: number | null, cents: number): Product {
   return {
     id: cents,
+    chain: 'mercadona',
     display_name: name,
     raw_names: [name.toUpperCase()],
     category_id: categoryId,

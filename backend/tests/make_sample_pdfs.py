@@ -6,7 +6,13 @@ Uso: python -m tests.make_sample_pdfs CARPETA
 import sys
 from pathlib import Path
 
-from tests.sample_receipts import CLASSIC_RECEIPT, make_pdf, make_scanned_pdf, make_simple_receipt
+from tests.sample_receipts import (
+    CLASSIC_RECEIPT,
+    CONSUM_RECEIPT,
+    make_pdf,
+    make_scanned_pdf,
+    make_simple_receipt,
+)
 
 
 def main(output_dir: Path) -> None:
@@ -16,6 +22,7 @@ def main(output_dir: Path) -> None:
         "compra-2.pdf": make_pdf(make_simple_receipt(12, [("PAN", 110), ("LECHE", 90)])),
         "compra-3.pdf": make_pdf(make_simple_receipt(19, [("PAN", 125), ("LECHE", 90)])),
         "compra-4.pdf": make_pdf(CLASSIC_RECEIPT),
+        "consum.pdf": make_pdf(CONSUM_RECEIPT),
         "escaneado.pdf": make_scanned_pdf(),
     }
     for name, content in files.items():

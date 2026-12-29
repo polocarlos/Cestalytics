@@ -21,7 +21,7 @@ from app.db.models import (
     Store,
 )
 from app.parsers.base import ParsedReceipt, ParsedStore, ReceiptFormatError, ReceiptParser
-from app.parsers.registry import find_parser
+from app.parsers.registry import SUPERMARKETS, find_parser
 from app.services.pdf_text import PdfReadError, PdfTextReader, ScannedPdfError
 from app.services.products import find_or_create_aliases, refresh_derived_data
 
@@ -40,11 +40,23 @@ class ImportStatus(StrEnum):
 
 
 @dataclass(frozen=True)
+class ImportedReceipt:
+    """Lo justo para reconocer el ticket sin abrirlo."""
+
+    id: int
+    chain: str
+    purchased_at: datetime
+    line_count: int
+    total_cents: int
+
+
+@dataclass(frozen=True)
 class ImportResult:
     file_name: str
     status: ImportStatus
     message: str
-    receipt_id: int | None = None
+    # Nulo si el fichero no contiene un ticket que se pueda leer.
+    receipt: ImportedReceipt | None = None
     # Solo para mostrarlas al subir el fichero: no se guardan.
     unrecognized_lines: tuple[str, ...] = ()
 
@@ -100,7 +112,8 @@ class ReceiptImporter:
 def _save_receipt(session: Session, file_name: str, file_sha256: str, text: str) -> ImportResult:
     parser = find_parser(text)
     if parser is None:
-        message = "No parece un ticket de Mercadona."
+        names = " o ".join(market.name for market in SUPERMARKETS)
+        message = f"No parece un ticket digital de {names}."
         return ImportResult(file_name, ImportStatus.NOT_RECOGNIZED, message)
 
     parsed = parser.parse(text)
@@ -119,6 +132,16 @@ def _save_receipt(session: Session, file_name: str, file_sha256: str, text: str)
     session.add(receipt)
     session.flush()
     return _describe_import(file_name, receipt, parsed)
+
+
+def _summarize(receipt: Receipt) -> ImportedReceipt:
+    return ImportedReceipt(
+        id=receipt.id,
+        chain=receipt.store.chain,
+        purchased_at=receipt.purchased_at,
+        line_count=len(receipt.lines),
+        total_cents=receipt.total_cents,
+    )
 
 
 def _clean_file_name(original_name: str) -> str:
@@ -150,7 +173,7 @@ def _register_duplicate(receipt: Receipt, file_name: str, file_sha256: str) -> I
         receipt.files.append(
             ImportedFile(file_name=file_name, file_sha256=file_sha256, imported_at=datetime.now())
         )
-    return ImportResult(file_name, ImportStatus.DUPLICATE, message, receipt.id)
+    return ImportResult(file_name, ImportStatus.DUPLICATE, message, _summarize(receipt))
 
 
 def _find_or_create_store(session: Session, parsed: ParsedStore) -> Store:
@@ -160,6 +183,7 @@ def _find_or_create_store(session: Session, parsed: ParsedStore) -> Store:
         store = Store(
             chain=parsed.chain,
             store_code=parsed.store_code,
+            name=parsed.name,
             address=parsed.address,
             postal_code=parsed.postal_code,
             city=parsed.city,
@@ -174,6 +198,7 @@ def _refresh_address(session: Session, store: Store, parsed: ParsedReceipt) -> N
     query = select(func.max(Receipt.purchased_at)).where(Receipt.store_id == store.id)
     latest_purchase = session.scalar(query)
     if latest_purchase is None or parsed.purchased_at >= latest_purchase:
+        store.name = parsed.store.name
         store.address = parsed.store.address
         store.postal_code = parsed.store.postal_code
         store.city = parsed.store.city
@@ -231,11 +256,13 @@ def _find_review_reason(parsed: ParsedReceipt) -> str | None:
 
 def _describe_import(file_name: str, receipt: Receipt, parsed: ParsedReceipt) -> ImportResult:
     if receipt.review_reason is None:
-        return ImportResult(file_name, ImportStatus.IMPORTED, "Ticket importado.", receipt.id)
+        return ImportResult(
+            file_name, ImportStatus.IMPORTED, "Ticket importado.", _summarize(receipt)
+        )
     return ImportResult(
         file_name,
         ImportStatus.NEEDS_REVIEW,
         f"Importado, pero hay que revisarlo. {receipt.review_reason}",
-        receipt.id,
+        _summarize(receipt),
         parsed.unrecognized_lines,
     )

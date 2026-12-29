@@ -16,7 +16,7 @@ Los parsers reciben texto y devuelven datos, sin tocar la base de datos ni el PD
 
 1. Comprobar tamaño y formato.
 2. Extraer el texto. Si no hay, es un documento escaneado: se rechaza con el aviso «Este PDF parece escaneado y todavía no se puede leer. Sube el ticket digital original».
-3. Elegir el parser por el NIF y la estructura del ticket. Si ninguno coincide, error «No parece un ticket de Mercadona». Así se rechaza cualquier otro documento.
+3. Elegir el parser por el NIF y la estructura del ticket. Si ninguno coincide, error «No parece un ticket digital de Mercadona o Consum». Así se rechaza cualquier otro documento.
 4. Leer, validar las sumas y buscar duplicados.
 5. Guardar todo en una transacción.
 6. Clasificar productos y calcular el IVA por línea.
@@ -46,7 +46,7 @@ Periodos fiscales, según los tipos observados: hasta septiembre de 2024 (0 y 5 
 
 El ticket solo da el importe de la bandeja, no su peso. Como los envases suelen ser parecidos, se estudia el **importe habitual por bandeja**.
 
-**Detección.** Un producto se marca como variable si tiene dos importes distintos el mismo día en la misma tienda, o si en 5 compras o más nunca repite precio entre compras seguidas. El usuario puede corregirlo.
+**Detección.** Un producto se marca como variable si tiene dos importes distintos el mismo día en la misma tienda, o si en 5 compras o más casi nunca repite precio entre compras seguidas: como mucho, el 5 % de las veces. El usuario puede corregirlo.
 
 **Importe habitual.** Con al menos 5 compras y usando las 10 últimas, se muestra la mediana y el intervalo donde se espera la próxima compra en 8 de cada 10 casos.
 

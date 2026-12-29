@@ -38,6 +38,7 @@ class PricePoint(BaseModel):
 
 class ProductResponse(BaseModel):
     id: int
+    chain: str
     display_name: str
     raw_names: list[str]
     category_id: int | None
@@ -263,6 +264,7 @@ def _load_products(session: Session) -> list[ProductResponse]:
     return [
         ProductResponse(
             id=product.id,
+            chain=product.chain,
             display_name=product.display_name,
             raw_names=[alias.raw_name for alias in product.aliases],
             category_id=product.category_id,

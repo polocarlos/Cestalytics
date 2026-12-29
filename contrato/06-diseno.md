@@ -90,7 +90,7 @@ En una bandeja de peso variable, la etiqueta dice «Unos 5,10 € por bandeja, n
 - **Productos:** con todos los pasillos a la vista se enseñan 8 productos de cada uno. Al elegir uno, buscar o filtrar, se ven todos.
 - **Tickets en móvil:** la lista y el ticket son pantallas separadas.
 - **Sin datos:** dos acciones, «Subir tickets» y «Probar con datos de ejemplo».
-- **Subida:** una fila por fichero con su resultado. Los errores quedan arriba.
+- **Subida:** arriba, los ficheros con problemas y qué hacer con cada uno. Después, una tabla con los tickets importados: fecha, supermercado, productos y total. Los repetidos van plegados al final.
 - **Modo demo:** aviso fijo con la acción «Salir de la demo».
 
 ## Gráficos

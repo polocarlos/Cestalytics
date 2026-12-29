@@ -67,6 +67,9 @@ class Store(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     chain: Mapped[str]
     store_code: Mapped[str]
+    # Nombre corto de la tienda. Lo dan los tickets que no traen dirección.
+    name: Mapped[str | None]
+    # Vacíos si el ticket no trae la dirección.
     address: Mapped[str]
     postal_code: Mapped[str]
     city: Mapped[str]

@@ -7,6 +7,7 @@ import { ALL_TIME } from '../period'
 import { type AisleProducts, findChange } from '../productFilters'
 import { ProductIcon } from './ProductIcon'
 import { Sparkline } from './Sparkline'
+import { SupermarketName } from './SupermarketFilter'
 
 interface AisleSectionProps extends AisleProducts {
   /** Si se ha elegido una categoría, el rótulo la añade al pasillo. */
@@ -85,6 +86,7 @@ function ProductRow({ product, changes }: { product: Product; changes: ProductPr
           <div>
             <Link to={`/productos/${product.id}`}>{product.display_name}</Link>
             <span className="row-detail">
+              <SupermarketName chain={product.chain} />
               {product.receipt_count === 1 ? '1 ticket' : `${product.receipt_count} tickets`}, el
               último el {formatDate(product.last_purchased_at)}
             </span>

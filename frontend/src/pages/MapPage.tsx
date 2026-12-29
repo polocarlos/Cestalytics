@@ -7,6 +7,8 @@ import { LocalOnly } from '../components/LocalOnly'
 import { PageHeader } from '../components/PageHeader'
 import { PeriodFilter } from '../components/PeriodFilter'
 import { QueryState } from '../components/QueryState'
+import { SupermarketName } from '../components/SupermarketFilter'
+import { getStoreAddress, getStoreName } from '../supermarket'
 import { type Position, StoreMap } from '../components/StoreMap'
 import { formatMoney } from '../format'
 import { ALL_TIME, usePeriod } from '../period'
@@ -53,8 +55,8 @@ function StoresOnMap({ stores }: { stores: StoreActivity[] }) {
       {storeToPlace && (
         <div className="notice" role="status">
           <p>
-            Haz clic en el mapa donde está <strong>{storeToPlace.address}</strong>, o muévelo hasta
-            allí y pulsa «Situar en el centro del mapa».
+            Haz clic en el mapa donde está <strong>{getStoreName(storeToPlace)}</strong>, o muévelo
+            hasta allí y pulsa «Situar en el centro del mapa».
           </p>
           <button
             type="button"
@@ -89,7 +91,9 @@ function SearchPanel({ stores }: { stores: StoreActivity[] }) {
   const geocodeStore = useGeocodeStore()
   const [pendingCount, setPendingCount] = useState(0)
   const [failedCount, setFailedCount] = useState(0)
-  const unlocated = stores.filter((store) => store.lat === null)
+  // Sin dirección no hay nada que buscar: esas tiendas se sitúan a mano.
+  const unlocated = stores.filter((store) => store.lat === null && store.address !== '')
+  const withoutAddress = stores.filter((store) => store.lat === null && store.address === '')
 
   const searchAll = async () => {
     setFailedCount(0)
@@ -108,7 +112,14 @@ function SearchPanel({ stores }: { stores: StoreActivity[] }) {
   if (pendingCount > 0) {
     return <p role="status">Buscando tiendas. Quedan {pendingCount}.</p>
   }
-  if (unlocated.length === 0) return null
+  if (unlocated.length === 0) {
+    return withoutAddress.length > 0 ? (
+      <p className="notice">
+        Los tickets de algunas tiendas no traen su dirección. Pulsa «Situar a mano» en la lista para
+        verlas en el mapa.
+      </p>
+    ) : null
+  }
   return (
     <div className="notice">
       <p>
@@ -153,13 +164,14 @@ function StoreTable({ stores, onChoose, onFocus }: StoreTableProps) {
           {stores.map((store) => (
             <tr key={store.id}>
               <td>
-                {store.address}, {store.postal_code} {store.city}
+                <SupermarketName chain={store.chain} />
+                {getStoreAddress(store)}
                 <div className="store-actions">
                   {store.lat !== null && (
                     <button
                       type="button"
                       className="link-button"
-                      aria-label={`Ver en el mapa: ${store.address}`}
+                      aria-label={`Ver en el mapa: ${getStoreName(store)}`}
                       onClick={() => onFocus(store)}
                     >
                       Ver en el mapa
@@ -172,7 +184,7 @@ function StoreTable({ stores, onChoose, onFocus }: StoreTableProps) {
                     <button
                       type="button"
                       className="link-button"
-                      aria-label={`${store.lat === null ? 'Situar a mano' : 'Corregir posición'}: ${store.address}`}
+                      aria-label={`${store.lat === null ? 'Situar a mano' : 'Corregir posición'}: ${getStoreName(store)}`}
                       onClick={() => onChoose(store.id)}
                     >
                       {store.lat === null ? 'Situar a mano' : 'Corregir posición'}

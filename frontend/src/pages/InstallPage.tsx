@@ -21,7 +21,7 @@ export function InstallPage() {
         <h2>Qué necesitas</h2>
         <ol>
           <li>Docker, gratuito para uso personal.</li>
-          <li>Los tickets digitales en PDF que Mercadona envía por correo.</li>
+          <li>Tus tickets digitales en PDF, de Mercadona o de Consum.</li>
           <li>Unos minutos: se instala con una sola orden.</li>
         </ol>
         <p>Allí también podrás corregir categorías, unir productos y exportar tus datos.</p>

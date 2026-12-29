@@ -23,7 +23,7 @@ def make_history(
     amount_cents: int = 100,
 ) -> PriceHistory:
     history = PriceHistory(
-        product_id, f"Producto {product_id}", 1, category_key, Unit.UNIT, is_tray
+        product_id, "mercadona", f"Producto {product_id}", 1, category_key, Unit.UNIT, is_tray
     )
     for month, price in prices.items():
         purchased_at = datetime.fromisoformat(f"{month}-10T12:00:00")
@@ -128,7 +128,7 @@ def test_receipt_uses_the_prices_paid_and_estimates_the_rest(client: TestClient)
     ]
     files = [("files", (f"{i}.pdf", make_pdf(text))) for i, text in enumerate(texts)]
     result = client.post("/api/imports", files=files).json()[1]
-    moved = client.get(f"/api/prices/receipts/{result['receipt_id']}").json()
+    moved = client.get(f"/api/prices/receipts/{result['receipt']['id']}").json()
 
     assert (moved["base_month"], moved["months"][0], len(moved["months"])) == (
         "2026-01",
@@ -187,7 +187,7 @@ def test_receipt_compares_each_format_with_itself(client: TestClient) -> None:
         ("files", (f"{day}.pdf", make_pdf(make_simple_receipt(day, [("CERVEZA", price)]))))
         for day, price in prices
     ]
-    pack_id = client.post("/api/imports", files=files).json()[0]["receipt_id"]
+    pack_id = client.post("/api/imports", files=files).json()[0]["receipt"]["id"]
 
     [line] = client.get(f"/api/prices/receipts/{pack_id}").json()["lines"]
     assert {amount["amount_cents"] for amount in line["amounts"]} == {792}
@@ -204,7 +204,7 @@ def test_refunds_cannot_be_moved(client: TestClient) -> None:
         ("files", (f"{i}.pdf", make_pdf(text)))
         for i, text in enumerate([CLASSIC_RECEIPT, REFUND_RECEIPT])
     ]
-    refund_id = client.post("/api/imports", files=files).json()[1]["receipt_id"]
+    refund_id = client.post("/api/imports", files=files).json()[1]["receipt"]["id"]
 
     assert client.get(f"/api/prices/receipts/{refund_id}").status_code == 409
     assert client.get("/api/prices/receipts/9999").status_code == 404

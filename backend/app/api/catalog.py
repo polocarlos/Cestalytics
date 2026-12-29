@@ -16,6 +16,7 @@ from app.db.models import (
     Product,
     ValueSource,
 )
+from app.parsers.registry import CHAINS_WITH_CATALOG
 from app.services.catalog_download import CatalogDownloadError
 from app.services.catalog_store import (
     choose_match,
@@ -151,8 +152,11 @@ def reset_match(product_id: int, session: SessionDependency) -> ProductMatch:
 
 
 def _check_product(session: Session, product_id: int) -> None:
-    if session.get(Product, product_id) is None:
+    product = session.get(Product, product_id)
+    if product is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Este producto no existe.")
+    if product.chain not in CHAINS_WITH_CATALOG:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Su supermercado no tiene catálogo.")
 
 
 def _select_candidates() -> Select[int, CatalogProduct]:

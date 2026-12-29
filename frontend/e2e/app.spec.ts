@@ -198,6 +198,34 @@ test('el catálogo se descarga a petición y se confirman las dudas', async ({ p
   await expect(page.locator('.lead').getByText('Leche entera inventada')).toBeVisible()
 })
 
+test('dos supermercados se suman y se pueden ver por separado', async ({ page }) => {
+  await uploadFiles(page, RECEIPTS)
+  await page.goto('/#/')
+  // Con un solo supermercado no hay nada que elegir.
+  await expect(page.getByRole('heading', { name: 'Últimas compras' })).toBeVisible()
+  await expect(page.getByLabel('Supermercado')).toHaveCount(0)
+
+  await uploadFiles(page, ['consum.pdf'])
+  await page.goto('/#/')
+  await expect(page.getByText('suman 19,37 € en 5 compras')).toBeVisible()
+  await expect(page.getByRole('row', { name: /^Consum 1 compra/ })).toContainText('5,60')
+  await expectAccessible(page)
+
+  await page.getByLabel('Supermercado').selectOption('Consum')
+  await expect(page.getByText('suman 5,60 € en 1 compra')).toBeVisible()
+  // La elección se mantiene al cambiar de pantalla.
+  await page.getByRole('link', { name: 'Productos', exact: true }).click()
+  await expect(page.getByRole('link', { name: 'Pizza imaginaria' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Leche', exact: true })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: /^Catálogo/ })).toHaveCount(0)
+
+  await page.getByRole('link', { name: 'Mapa' }).click()
+  await expect(page.getByText('no traen su dirección')).toBeVisible()
+  await page.getByRole('button', { name: 'Situar a mano: V.Ejemplo' }).click()
+  await page.getByRole('button', { name: 'Situar en el centro del mapa' }).click()
+  await expect(page.locator('path.leaflet-interactive')).toHaveCount(1)
+})
+
 test('todas las pantallas son accesibles y caben en un móvil', async ({ page }) => {
   await uploadFiles(page, RECEIPTS)
   await page.setViewportSize({ width: 360, height: 740 })
