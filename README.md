@@ -10,7 +10,7 @@ Admite tickets de **Mercadona** y **Consum**, y está preparada para [añadir ot
 
 ## Instálala
 
-**En Windows**, descarga `Cestalytics-Windows.zip` de [la última versión](https://github.com/polocarlos/Cestalytics/releases/latest), descomprímelo y haz doble clic en **Cestalytics**. No hay que instalar nada más.
+**En Windows**, descarga `Cestalytics-Windows.zip` de [la última versión](https://github.com/polocarlos/Cestalytics/releases/latest), descomprímelo y haz doble clic en **Cestalytics**. Se abre en su propia ventana. No hay que instalar nada más.
 
 **En Mac y Linux**, instala [Docker Desktop](https://www.docker.com/products/docker-desktop/), descarga `Cestalytics-Docker.zip`, descomprímelo, escribe `docker compose up --detach --no-build --wait` en esa carpeta y abre <http://localhost:8080>.
 
@@ -78,7 +78,7 @@ Todas las capturas son de la demo, con compras inventadas.
 
 ## Tecnología
 
-Python, FastAPI, SQLAlchemy y SQLite en la API; React, TypeScript, Recharts y Leaflet en la web. Todo se ejecuta en un único contenedor.
+Python, FastAPI, SQLAlchemy y SQLite en la API; React, TypeScript, Recharts y Leaflet en la web. Todo se ejecuta en un único contenedor o, en Windows, en un programa con su propia ventana, hecho con pywebview.
 
 - [Guía de desarrollo](docs/desarrollo.md)
 - [Cómo añadir un supermercado](docs/nuevo-supermercado.md)

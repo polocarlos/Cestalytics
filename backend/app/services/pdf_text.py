@@ -1,9 +1,11 @@
 """Extracción del texto de un PDF, con límites para ficheros problemáticos."""
 
 import io
+import os
 from concurrent.futures import ProcessPoolExecutor
 from concurrent.futures.process import BrokenProcessPool
-from multiprocessing import get_context
+from multiprocessing import get_context, parent_process
+from threading import Thread
 
 import pdfplumber
 
@@ -71,7 +73,24 @@ class PdfTextReader:
 
 def _create_executor() -> ProcessPoolExecutor:
     # «spawn» crea un proceso limpio, sin copiar los hilos del servidor.
-    return ProcessPoolExecutor(max_workers=1, mp_context=get_context("spawn"))
+    return ProcessPoolExecutor(
+        max_workers=1, mp_context=get_context("spawn"), initializer=_end_with_parent
+    )
+
+
+def _end_with_parent() -> None:
+    """Termina este proceso si la aplicación acaba de golpe y no llega a cerrarlo.
+
+    Suelto, impediría sustituir la carpeta del programa de Windows al actualizarlo.
+    """
+    parent = parent_process()
+
+    def wait_for_parent() -> None:
+        if parent is not None:
+            parent.join()
+            os._exit(1)
+
+    Thread(target=wait_for_parent, daemon=True).start()
 
 
 def _extract_pages(content: bytes) -> list[str] | None:

@@ -13,15 +13,15 @@ Se prepara una vez y después se abre como cualquier otro programa. Tus datos se
 
 Es posible que Windows avise de que no reconoce el programa, porque no está firmado: la firma exige un certificado de pago. Pulsa «Más información» y «Ejecutar de todas formas».
 
-Se abrirán una ventana pequeña y el navegador. Pulsa **Subir tickets** y elige tus PDF, o prueba antes con los datos de ejemplo.
+Se abrirá en su propia ventana. Pulsa **Subir tickets** y elige tus PDF, o prueba antes con los datos de ejemplo.
 
 ![Resumen de Cestalytics](capturas/resumen.png)
 
-**Para cerrarla**, cierra la ventana pequeña. Cerrar solo el navegador no la detiene.
+**Para cerrarla**, cierra la ventana. Si se están importando tickets, te preguntará antes.
 
 **Para tenerla a mano**, haz clic derecho en el programa y crea un acceso directo. No saques el programa de su carpeta: necesita lo que hay en ella.
 
-**Para actualizarla**, cierra Cestalytics, descarga la versión nueva y sustituye la carpeta. Tus datos están en otro sitio y se conservan, pero es buena idea guardar antes una copia.
+**Para actualizarla**, cierra Cestalytics, descarga la versión nueva y sustituye la carpeta. En la versión 1.0.0, se cierra desde su ventana pequeña, no desde el navegador. Tus datos están en otro sitio y se conservan, pero es buena idea guardar antes una copia.
 
 **Para desinstalarla**, borra la carpeta. Tus datos seguirán en `%LOCALAPPDATA%\Cestalytics`: escríbelo en la barra de direcciones del Explorador de archivos y borra también esa carpeta si no los quieres.
 
@@ -68,9 +68,15 @@ Sirve también para cambiar de ordenador, o para **pasar de Docker al programa d
 
 **El antivirus lo bloquea.** Puede desconfiar de los programas nuevos sin firmar. Comprueba que lo has descargado de la página de versiones de este repositorio. Si prefieres no permitirlo, usa la instalación con Docker.
 
+**Se abre en el navegador.** A tu Windows le falta WebView2, que normalmente viene instalado. Puedes usar Cestalytics así: deja abierta la ventana pequeña mientras la uses y ciérrala para detenerla. Si prefieres la ventana propia, instala [WebView2](https://developer.microsoft.com/microsoft-edge/webview2/), de Microsoft, y vuelve a abrirla.
+
+**La ventana se queda en blanco.** Abre Cestalytics en el navegador: en la carpeta del programa, escribe `cmd` en la barra de direcciones del Explorador de archivos y pulsa Intro. En la ventana negra que aparece, escribe `Cestalytics.exe --navegador`.
+
+**«Hay abierta una versión anterior».** Cierra la ventana pequeña de la versión 1.0.0 y vuelve a abrir la nueva.
+
 **«Otro programa está usando el puerto 8421».** Reinicia el ordenador. Si continúa, usa la instalación con Docker.
 
-**«No se ha podido abrir».** El motivo queda en `%LOCALAPPDATA%\Cestalytics\errores.log`.
+**«Ha ocurrido un error».** El motivo queda en `%LOCALAPPDATA%\Cestalytics\errores.log`.
 
 ### Docker
 

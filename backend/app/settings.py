@@ -7,7 +7,7 @@ from pathlib import Path
 DEFAULT_DATABASE_PATH = "data/cestalytics.db"
 DEFAULT_NOMINATIM_URL = "https://nominatim.openstreetmap.org"
 DEFAULT_CATALOG_URL = "https://huggingface.co"
-# Al preparar una versión se sustituye por su número. Ver Dockerfile y desktop.py.
+# Al preparar una versión se sustituye por su número. Ver Dockerfile y desktop/server.py.
 DEVELOPMENT_VERSION = "desarrollo"
 
 

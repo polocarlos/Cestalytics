@@ -15,6 +15,17 @@ REPOSITORY = BACKEND.parent
 WEB = REPOSITORY / "frontend" / "dist"
 ICON = REPOSITORY / "instalacion" / "windows" / "cestalytics.ico"
 WORK = BACKEND / "build"
+DIST = BACKEND / "dist"
+
+# Windows marca los ficheros de un .zip descargado, y .NET se niega a cargar bibliotecas marcadas.
+# Las necesita la ventana del programa, así que hay que permitirlo de forma expresa.
+NET_CONFIG = """<?xml version="1.0" encoding="utf-8"?>
+<configuration>
+  <runtime>
+    <loadFromRemoteSources enabled="true" />
+  </runtime>
+</configuration>
+"""
 
 
 def main() -> None:
@@ -31,7 +42,7 @@ def main() -> None:
 
     PyInstaller.__main__.run(
         [
-            str(BACKEND / "app" / "desktop.py"),
+            str(BACKEND / "app" / "desktop" / "main.py"),
             "--name=Cestalytics",
             "--noconfirm",
             "--clean",
@@ -41,7 +52,7 @@ def main() -> None:
             "--windowed",
             f"--icon={ICON}",
             f"--paths={BACKEND}",
-            f"--distpath={BACKEND / 'dist'}",
+            f"--distpath={DIST}",
             f"--workpath={WORK}",
             f"--specpath={WORK}",
             # Lo que se carga por su nombre y PyInstaller no puede descubrir solo.
@@ -56,6 +67,7 @@ def main() -> None:
             f"--add-data={version_file};.",
         ]
     )
+    (DIST / "Cestalytics" / "Cestalytics.exe.config").write_text(NET_CONFIG, encoding="utf-8")
 
 
 if __name__ == "__main__":

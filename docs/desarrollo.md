@@ -43,6 +43,7 @@ Son las mismas que ejecuta la integración continua.
 - `backend/app/categorization/`: categorías y palabras que las identifican, en `catalog.toml`.
 - `backend/app/db/`: tablas y migraciones.
 - `backend/app/demo/`: tickets inventados de la demo.
+- `backend/app/desktop/`: programa de Windows, con su ventana y su servidor.
 - `backend/tests/`: tests con tickets inventados.
 - `frontend/src/pages/`: una pantalla por fichero.
 - `frontend/src/components/`: piezas que comparten las pantallas.
@@ -115,7 +116,7 @@ uv run --group desktop python -m scripts.build_desktop
 uv run python -m scripts.check_desktop dist/Cestalytics/Cestalytics.exe
 ```
 
-La prueba usa una carpeta de datos temporal, no la tuya. Hay que crearlo con el Python que descarga uv: con otros puede faltar una biblioteca.
+La prueba usa una carpeta de datos temporal, no la tuya. Si tienes Cestalytics abierta, define antes `CESTALYTICS_PORT` con otro puerto, por ejemplo 8521. Hay que crearlo con el Python que descarga uv: con otros puede faltar una biblioteca.
 
 ## Datos personales
 

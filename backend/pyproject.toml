@@ -15,6 +15,7 @@ dependencies = [
 [dependency-groups]
 desktop = [
     "pyinstaller>=6,<7",
+    "pywebview>=6.2.1,<7",
 ]
 dev = [
     "httpx2>=2.18,<3",
@@ -39,6 +40,12 @@ addopts = "-n 4 --dist loadfile"
 [tool.mypy]
 strict = true
 files = ["app", "scripts", "tests"]
+
+# Solo se instala para crear el programa de Windows, y la CI revisa el código en Linux.
+[[tool.mypy.overrides]]
+module = ["webview.*"]
+follow_imports = "skip"
+ignore_missing_imports = true
 
 [tool.ruff]
 line-length = 100

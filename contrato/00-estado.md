@@ -1,10 +1,10 @@
 # Estado del proyecto
 
-**A 29 de diciembre de 2026.** Este documento resume hasta dónde se ha llegado y por dónde seguir. El detalle de cada tema está en su propio documento.
+**A 31 de diciembre de 2026.** Este documento resume hasta dónde se ha llegado y por dónde seguir. El detalle de cada tema está en su propio documento.
 
 ## En una frase
 
-La aplicación está completa para uso personal: lee los tickets de Mercadona y Consum, analiza el gasto y los precios, y los compara con el IPC y con el catálogo actual. La demo está publicada en Internet y la versión 1.0.0 se puede descargar. Queda añadir funciones con IA.
+La aplicación está completa para uso personal: lee los tickets de Mercadona y Consum, analiza el gasto y los precios, y los compara con el IPC y con el catálogo actual. La demo está publicada en Internet y la aplicación se puede descargar. En Windows se abre en su propia ventana desde la versión 1.1.0. Queda añadir funciones con IA.
 
 ## Fases
 
@@ -16,7 +16,7 @@ La aplicación está completa para uso personal: lee los tickets de Mercadona y 
 | 8 | Catálogo de Mercadona | Terminada |
 | 9 | Demo pública en Internet, con datos inventados | Terminada: <https://polocarlos.github.io/Cestalytics/> |
 | 10 | Varios supermercados: Consum | Terminada |
-| 11 | Instalación más sencilla y copia de seguridad | Versión 1.0.0 [publicada](https://github.com/polocarlos/Cestalytics/releases). Falta el visto bueno del autor |
+| 11 | Instalación más sencilla y copia de seguridad | [Publicada](https://github.com/polocarlos/Cestalytics/releases). La versión 1.1.0 añade la ventana propia en Windows. Falta el visto bueno del autor |
 | 12 | Funciones con IA | Sin empezar. Necesita su propio contrato |
 
 ## Qué hace hoy
@@ -41,7 +41,7 @@ La aplicación está completa para uso personal: lee los tickets de Mercadona y 
 
 ## Calidad
 
-- 230 tests del backend, 37 de la web y 18 recorridos en un navegador, 3 de ellos de la demo pública. Estos últimos comprueban también el contraste, el teclado y el ancho de un móvil.
+- 238 tests del backend, 37 de la web y 18 recorridos en un navegador, 3 de ellos de la demo pública. Estos últimos comprueban también el contraste, el teclado y el ancho de un móvil.
 - La integración continua repite las comprobaciones en cada subida, construye la imagen de Docker, crea y prueba el programa de Windows, y vigila que no se cuelen tickets ni claves.
 
 ## Límites conocidos
@@ -52,6 +52,7 @@ La aplicación está completa para uso personal: lee los tickets de Mercadona y 
 - Dos formatos con el mismo nombre se separan por sus precios. Si la diferencia es pequeña, pueden mezclarse.
 - En las compras vistas en otra fecha, algo más de la mitad del importe es estimado.
 - El IPC se actualiza a mano, con un script.
+- La ventana propia necesita WebView2, que Windows 11 ya trae. Si falta, se usa el navegador.
 - El programa de Windows no está firmado, y Windows avisa al abrirlo por primera vez.
 - El catálogo lo publica un tercero a partir de una API no oficial: puede dejar de estar disponible. La aplicación funciona sin él.
 

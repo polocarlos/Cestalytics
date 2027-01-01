@@ -124,7 +124,7 @@ Tickets de Consum y todo lo necesario para que Mercadona sea un caso más, segú
 Instalar, actualizar y guardar copias sin conocimientos técnicos, según [12-instalacion.md](12-instalacion.md).
 
 **Aceptación**
-- [x] En Windows, un doble clic arranca la aplicación y la abre en el navegador.
+- [x] En Windows, un doble clic arranca la aplicación y la muestra en su propia ventana.
 - [x] Una copia de seguridad recupera tickets y correcciones, también si es de una versión anterior.
 - [x] Un fichero dañado o ajeno se rechaza sin cambiar nada.
 - [x] En Windows funciona sin Docker ni otros programas.

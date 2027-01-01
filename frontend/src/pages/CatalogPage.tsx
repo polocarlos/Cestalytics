@@ -52,8 +52,11 @@ function UpdatePanel({ status }: { status: CatalogStatus | null }) {
           productos se buscan en este ordenador, así que nadie sabe qué compras.
         </p>
         <p>
-          Lo publica cada lunes <a href="https://github.com/datania/mercadona-catalog">datania</a>,
-          un proyecto sin relación con Mercadona. Los precios son de la tienda online y pueden
+          Lo publica cada lunes{' '}
+          <a href="https://github.com/datania/mercadona-catalog" target="_blank" rel="noreferrer">
+            datania
+          </a>
+          , un proyecto sin relación con Mercadona. Los precios son de la tienda online y pueden
           cambiar en la tuya.
         </p>
       </div>

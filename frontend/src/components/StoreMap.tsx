@@ -11,8 +11,10 @@ export interface Position {
 }
 
 const TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
+// Los enlaces se abren aparte: el programa de Windows no tiene botón para volver.
 const ATTRIBUTION =
-  '© colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+  '© colaboradores de <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>'
+const LEAFLET_LINK = '<a href="https://leafletjs.com" target="_blank" rel="noreferrer">Leaflet</a>'
 const SPAIN: L.LatLngTuple = [40, -3.7]
 const USUAL_AREA_METERS = 25_000
 const MIN_RADIUS = 9
@@ -43,7 +45,7 @@ export function StoreMap({ stores, storeToPlace, focusedStore, onPlace }: StoreM
       zoomAnimation: animate,
       fadeAnimation: animate,
     }).setView(SPAIN, 5)
-    newMap.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>')
+    newMap.attributionControl.setPrefix(LEAFLET_LINK)
     L.tileLayer(TILE_URL, { maxZoom: 19, attribution: ATTRIBUTION })
       .on('tileerror', () => setHasTileError(true))
       .on('tileload', () => setHasTileError(false))

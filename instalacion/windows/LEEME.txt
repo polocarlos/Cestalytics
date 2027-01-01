@@ -1,7 +1,9 @@
 CESTALYTICS
 
-Doble clic en «Cestalytics». Se abre una ventana pequeña y, después, el navegador.
-Para cerrarla, cierra esa ventana.
+Doble clic en «Cestalytics». Se abre en su propia ventana. Al cerrarla, se detiene.
+
+Si tu Windows no tiene WebView2, se abre en el navegador, junto a una ventana pequeña.
+En ese caso, para cerrar Cestalytics, cierra la ventana pequeña.
 
 La carpeta «_internal» es necesaria: no la borres ni saques el programa de aquí.
 

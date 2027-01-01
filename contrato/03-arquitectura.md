@@ -34,6 +34,7 @@ El código sigue separado en `frontend/` y `backend/`. Para desarrollar con reca
 | Datos en la web | TanStack Query y React Router | Evitan escribir a mano la caché y la navegación |
 | Gráficos | Recharts | Suficiente para líneas y barras |
 | Mapa | Leaflet, sin `react-leaflet` | La licencia Hippocratic de `react-leaflet` añade condiciones propias |
+| Programa de Windows | PyInstaller y pywebview | Un ejecutable con ventana propia que usa el motor de Edge ya instalado, sin incluir otro navegador |
 | Calidad | pytest, Ruff, mypy, Vitest y Playwright | Tests por capa y un recorrido completo |
 
 Las versiones se fijan en la fase 0. El `.venv` actual usa Python 3.15; se comprobará que todas las dependencias lo soportan en la imagen Linux.
@@ -48,6 +49,7 @@ backend/
     services/     importación, IVA, categorías, geocodificación, análisis
     db/           modelos y migraciones
     demo/         generador de tickets inventados
+    desktop/      programa de Windows: ventana y servidor
     ai/           solo la interfaz, en su fase
   tests/
 frontend/src/     pantallas, componentes, cliente de la API

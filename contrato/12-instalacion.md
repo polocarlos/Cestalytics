@@ -16,14 +16,18 @@ La aplicación es la misma. Los puertos son distintos para poder tener las dos a
 
 ## Programa de Windows
 
-PyInstaller reúne en una carpeta Python, la API y la web compilada. El código propio está en `backend/app/desktop.py`:
+PyInstaller reúne en una carpeta Python, la API y la web compilada. El código propio está en `backend/app/desktop/`:
 
-- Arranca el servidor y abre el navegador.
-- Muestra una ventana pequeña. Al cerrarla, Cestalytics se detiene.
-- No se abre dos veces: la segunda solo vuelve a abrir el navegador.
+- Arranca el servidor y muestra la web en su propia ventana, con pywebview y WebView2, el motor de Edge que trae Windows. Al cerrarla, Cestalytics se detiene.
+- Si se están importando tickets, pregunta antes de cerrar. Los que ya se han leído quedan guardados.
+- No se abre dos veces: la segunda pone delante la ventana que ya existe.
+- Si falta WebView2, abre la web en el navegador y muestra una ventana pequeña para cerrarla.
+- Los enlaces externos se abren en el navegador, porque la ventana no tiene botón para volver.
 - Guarda los errores en un fichero, porque no hay consola.
 
-GitHub lo crea en cada cambio y lo prueba: abre el programa, importa los tickets de ejemplo, guarda y recupera una copia, lo cierra y comprueba que los datos siguen ahí.
+pywebview solo se instala para crear este programa: no forma parte de la imagen de Docker ni de las pruebas en Linux.
+
+GitHub lo crea en cada cambio y lo prueba con los ficheros marcados como descargados de Internet: comprueba que la web se ve en su ventana, importa los tickets de ejemplo, guarda y recupera una copia, lo cierra y comprueba que los datos siguen ahí.
 
 ## Docker
 
@@ -49,6 +53,7 @@ La primera vez hay que hacer pública la imagen, en la página del paquete en Gi
 
 ## Límites
 
+- La ventana propia necesita WebView2. Windows 11 lo trae; en algún Windows 10 puede faltar.
 - El programa y los accesos de Windows no están firmados. Windows puede avisar al abrirlos, y algún antivirus, desconfiar. Firmarlos exige un certificado de pago.
 - Los accesos de Windows para Docker no llevan acentos: con ellos, Windows se salta letras al leerlos.
 - Mac y Linux se manejan desde el terminal.

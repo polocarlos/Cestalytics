@@ -27,7 +27,7 @@ export function InstallPage() {
         <h2>En Windows, en tres pasos</h2>
         <ol>
           <li>Descarga Cestalytics-Windows.zip y descomprímelo.</li>
-          <li>Haz doble clic en «Cestalytics». Se abrirá en el navegador.</li>
+          <li>Haz doble clic en «Cestalytics». Se abrirá en su propia ventana.</li>
           <li>Pulsa «Subir tickets» y elige tus PDF.</li>
         </ol>
         <p>En Mac y Linux hace falta Docker. La guía explica cómo.</p>
